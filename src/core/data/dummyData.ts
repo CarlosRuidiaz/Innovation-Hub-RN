@@ -40,6 +40,9 @@ export class DummyData {
   projectTypes: Row[] = [];
   applicationMessages: Row[] = [];
 
+  // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
+  prototypes: Row[] = [];
+
   // Quien tiene la sesion abierta, o `null`.
   session: Row | null = null;
 
@@ -322,6 +325,7 @@ export class DummyData {
         author_name: "Mariana Pérez",
         text: "Excelente propuesta. ¿El tablero se puede ver desde el celular?",
         is_team: false,
+        kind: "question",
         created_at: this.at(-3 * day),
       },
       {
@@ -333,6 +337,17 @@ export class DummyData {
         parent_id: "c1",
         is_team: true,
         created_at: this.at(-2 * day),
+      },
+      {
+        // T10: una sugerencia, para que los filtros de la vitrina tengan que separar.
+        _id: "c3",
+        project_id: "3",
+        author_id: "u8",
+        author_name: "Felipe Gómez",
+        text: "Las lecturas se entienden rápido. Pondría el color de alerta más grande.",
+        is_team: false,
+        kind: "suggestion",
+        created_at: this.at(-1 * day),
       },
     );
 
@@ -356,6 +371,26 @@ export class DummyData {
       { _id: "pt2", project_id: "3", innovation_type: "tecnologica" },
       { _id: "pt3", project_id: "6", innovation_type: "educativa" },
     );
+
+    // T10: el prototipo publicado del proyecto 3, con sus detalles para que la
+    // pagina muestre «Detalles del prototipo» y «Ver colores».
+    this.prototypes.push({
+      _id: "proto1",
+      project_id: "3",
+      author_id: "u5",
+      name: "Sensor de agua v1",
+      description:
+        "Un sensor de pH y turbidez con su tablero de lecturas. Queremos saber si las lecturas se entienden sin explicación.",
+      image_uris: list([]),
+      link: "",
+      feedback_wanted: list(["usability", "visualDesign", "feasibility"]),
+      size: "Alto 12 cm · Ancho 8 cm",
+      colors: list(["#3C00A0", "#A855F7", "#F0E9FF"]),
+      materials: "Carcasa impresa en PLA reciclado",
+      features: "Resistente al agua, con batería de una semana.",
+      file_name: "ficha-tecnica.pdf",
+      created_at: this.at(-4 * day),
+    });
 
     this.applicationMessages.push({
       _id: "am1",

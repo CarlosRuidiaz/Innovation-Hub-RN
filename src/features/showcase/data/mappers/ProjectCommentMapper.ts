@@ -14,12 +14,14 @@ export const ProjectCommentMapper = {
       text: textOf(row.text),
       parentId: row.parent_id == null ? null : String(row.parent_id),
       isTeam: boolOf(row.is_team),
+      // Columna nueva de T10: falta en las filas de antes.
+      kind: row.kind === "suggestion" || row.kind === "question" ? row.kind : null,
       // Sin fecha, o una que no se lee: ahora mismo, como Flutter.
       createdAt: dateOrNull(row.created_at) ?? new Date(),
     };
   },
 
-  // `parent_id` solo va cuando es una respuesta.
+  // `parent_id` solo va cuando es una respuesta, y `kind` solo cuando se eligio.
   toNewRow(c: ProjectComment): Row {
     return {
       project_id: c.projectId,
@@ -27,6 +29,7 @@ export const ProjectCommentMapper = {
       author_name: c.authorName,
       text: c.text,
       ...(c.parentId != null ? { parent_id: c.parentId } : {}),
+      ...(c.kind != null ? { kind: c.kind } : {}),
       is_team: c.isTeam,
       created_at: toFlutterIso(c.createdAt),
     };

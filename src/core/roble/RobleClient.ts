@@ -44,6 +44,10 @@ export class RobleClient {
   static readonly projectTypes = "project_types";
   static readonly applicationMessages = "application_messages";
 
+  // T10: los prototipos publicados en la vitrina. La tabla `comments` recibe
+  // ademas la columna `kind` (sugerencia o duda).
+  static readonly prototypes = "prototypes";
+
   // El `userId` de la sesion, sacado del token sin ir al servidor.
   get currentUserId(): string | null {
     return this.db.currentUserId();
