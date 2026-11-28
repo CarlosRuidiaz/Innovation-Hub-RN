@@ -12,6 +12,9 @@ autenticación son de **Roble**.
 Es la migración de la app Flutter del grupo, hecha como `f_market` → `r_market`: sobre el template
 `rn-uninorte-expo-template` del curso y con el paquete `roble-client`.
 
+**Trabajo en equipo:** el estado del proyecto, el tablero de tareas y el protocolo están en
+[`CONTEXTO.md`](CONTEXTO.md). El diseño a implementar está en [`docs/diseno/`](docs/diseno/).
+
 ## Correrla
 
 Hace falta Node.js 24 (mínimo 22.13).
