@@ -11,6 +11,7 @@ import { MemberAvatar } from "@/src/core/components/MemberAvatar";
 import { PaperCard } from "@/src/core/components/PaperCard";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { joinedLine } from "../applicantLine";
 
 // «¡Ana se ha unido a tu proyecto!», despues de aceptar una postulacion.
 export default function MemberJoinedScreen() {
@@ -34,7 +35,7 @@ export default function MemberJoinedScreen() {
             <MemberAvatar name={application.applicantName} size="large" />
             <View style={styles.flex}>
               <Text style={AppTypography.titleMedium}>{application.applicantName}</Text>
-              <Text style={AppTypography.bodySmall}>{`Estudiante de ${application.applicantProgram}`}</Text>
+              <Text style={AppTypography.bodySmall}>{joinedLine(application)}</Text>
             </View>
           </View>
         </PaperCard>

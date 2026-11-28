@@ -1,15 +1,14 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { SecondaryButton } from "@/src/core/components/Buttons";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// La fila de "Explorar proyectos": el campo de busqueda y el boton que abre
-// los filtros, con el numero de grupos marcados. Reemplaza a
-// `explore_search_row.dart`.
+// La fila de "Explorar proyectos" (Figma, «Inicio · Explorar proyectos»): el
+// campo de búsqueda y el botón «Filtros» con un círculo naranja que dice
+// cuántos grupos hay marcados. Reemplaza a `explore_search_row.dart`.
 //
 // No filtra nada por su cuenta: escribe la busqueda en el contexto, que es
 // quien deriva las listas. El campo muestra lo del contexto, asi "Limpiar
@@ -17,53 +16,87 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 export function ExploreSearchRow() {
   const { searchQuery, setSearchQuery, activeFilterCount } = useProjects();
   const navigation = useNavigation();
+  const label = activeFilterCount > 0 ? `Filtros, ${activeFilterCount} ${activeFilterCount === 1 ? "activo" : "activos"}` : "Filtros";
 
   return (
     <View style={styles.row}>
-      <View style={styles.searchContainer}>
-        <MaterialIcons name="search" size={AppTokens.iconSize} color={AppColors.secondary} />
+      <View style={styles.search}>
+        <MaterialIcons name="search" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
         <TextInput
           testID={ExploreSearchRow.searchFieldKey}
           style={styles.input}
           placeholder="Buscar proyectos..."
-          placeholderTextColor={AppColors.secondary}
+          placeholderTextColor={AppColors.muted}
+          selectionColor={AppColors.primary}
           value={searchQuery}
           onChangeText={setSearchQuery}
           returnKeyType="search"
         />
       </View>
-      <SecondaryButton
+      <Pressable
         testID={ExploreSearchRow.filtersButtonKey}
-        icon="tune"
-        label={activeFilterCount > 0 ? `Filtros (${activeFilterCount})` : "Filtros"}
+        accessibilityRole="button"
+        accessibilityLabel={label}
         onPress={() => navigation.navigate("ProjectFilters")}
-      />
+        style={styles.filters}
+      >
+        <Text style={styles.filtersLabel}>Filtros</Text>
+        {activeFilterCount > 0 ? (
+          <View testID={ExploreSearchRow.badgeKey} style={styles.badge}>
+            <Text style={styles.badgeLabel}>{activeFilterCount}</Text>
+          </View>
+        ) : null}
+      </Pressable>
     </View>
   );
 }
 
 ExploreSearchRow.searchFieldKey = "TextFieldSearch";
 ExploreSearchRow.filtersButtonKey = "ButtonFilters";
+ExploreSearchRow.badgeKey = "BadgeFilters";
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: AppTokens.gapL,
-    paddingTop: AppTokens.gapM,
-    paddingBottom: AppTokens.gapS,
-    gap: AppTokens.gapM,
+    paddingTop: AppTokens.gapS,
+    paddingBottom: AppTokens.gapM,
+    gap: AppTokens.gapS,
   },
-  searchContainer: {
+  search: {
     flex: 1,
+    height: AppTokens.fieldHeight,
     flexDirection: "row",
     alignItems: "center",
-    gap: AppTokens.gapXs,
-    backgroundColor: AppColors.card,
+    gap: AppTokens.gapS,
+    paddingHorizontal: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
-    paddingHorizontal: AppTokens.gapS,
+    borderRadius: AppTokens.fieldRadius,
   },
-  input: { flex: 1, paddingVertical: AppTokens.gapM, ...AppTypography.bodyMedium },
+  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink },
+  filters: {
+    height: AppTokens.fieldHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: AppTokens.gapS,
+    paddingHorizontal: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.fieldRadius,
+  },
+  filtersLabel: AppTypography.labelLarge,
+  badge: {
+    minWidth: AppTokens.filterBadgeSize,
+    height: AppTokens.filterBadgeSize,
+    borderRadius: AppTokens.filterBadgeSize / 2,
+    paddingHorizontal: AppTokens.gapXs,
+    backgroundColor: AppColors.orange,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeLabel: { ...AppTypography.small, color: AppColors.white },
 });

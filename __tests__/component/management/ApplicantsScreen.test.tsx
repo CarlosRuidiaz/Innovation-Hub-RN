@@ -192,6 +192,18 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     expect(screen.queryByText("Daniela Cárdenas")).toBeNull();
   });
 
+  it("quien no es estudiante no muestra semestre", async () => {
+    const docente = { ...pendiente("a1", "Laura Gil"), applicantProgram: "Ingeniería", applicantSemester: 0 };
+    const { render } = renderApplicants({ project: baseProject, apps: [docente] });
+    render();
+
+    expect(await screen.findByText("Ingeniería")).toBeTruthy();
+    expect(screen.queryByText(/semestre/)).toBeNull();
+    fireEvent.press(screen.getByTestId("Accept_a1"));
+    expect(await screen.findByText("¡Laura se ha unido a tu proyecto!")).toBeTruthy();
+    expect(screen.queryByText(/Estudiante de/)).toBeNull();
+  });
+
   it("con el equipo lleno no se puede aceptar", async () => {
     const { render, appsList } = renderApplicants({
       project: { ...baseProject, currentMembers: 6 },

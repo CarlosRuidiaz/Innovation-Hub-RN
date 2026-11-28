@@ -19,6 +19,7 @@ import { isFull } from "@/src/features/project/domain/entities/Project";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { applicantLine } from "../applicantLine";
 import { useApplicantProfileViewModel } from "../viewmodels/useApplicantProfileViewModel";
 import { useManagementViewModel } from "../viewmodels/useManagementViewModel";
 
@@ -78,7 +79,7 @@ export default function ApplicantProfileScreen() {
               <View style={styles.flex}>
                 <Text style={AppTypography.titleLarge}>{application.applicantName}</Text>
                 <Text style={AppTypography.bodySmall}>
-                  {`${application.applicantProgram} · ${application.applicantSemester}.º semestre`}
+                  {applicantLine(application)}
                 </Text>
                 {projects != null ? (
                   <Text style={styles.active}>

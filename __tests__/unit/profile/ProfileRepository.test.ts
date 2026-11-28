@@ -27,6 +27,8 @@ describe("ProfileRepository", () => {
       semester: 2,
       skills: ["Gestión"],
       bio: null,
+      role: null,
+      photoUri: null,
     });
   });
 

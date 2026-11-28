@@ -20,6 +20,7 @@ import { isFull } from "@/src/features/project/domain/entities/Project";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { applicantLine } from "../applicantLine";
 import { useManagementViewModel } from "../viewmodels/useManagementViewModel";
 
 type Filter = "pending" | "accepted";
@@ -49,8 +50,11 @@ export default function ApplicantsScreen() {
   const [filter, setFilter] = useState<Filter>("pending");
   const [confirmClose, setConfirmClose] = useState(false);
   const [failed, setFailed] = useState(false);
-  // Un segundo toque mientras se guarda no decide dos veces.
+  // Mientras se guarda una decision los botones se apagan: un segundo toque no
+  // decide dos veces, y el cupo se comprueba con el equipo ya actualizado. La
+  // referencia cubre el toque que llega antes del siguiente render.
   const busy = useRef(false);
+  const [deciding, setDeciding] = useState(false);
 
   const isLeader = profile?.id != null && initialProject.leaderId === profile.id;
 
@@ -104,6 +108,7 @@ export default function ApplicantsScreen() {
   const onDecide = async (application: Application, decision: ApplicationStatus) => {
     if (application.id == null || busy.current) return;
     busy.current = true;
+    setDeciding(true);
     try {
       await decide(application.id, decision);
     } catch {
@@ -111,6 +116,7 @@ export default function ApplicantsScreen() {
       return;
     } finally {
       busy.current = false;
+      setDeciding(false);
     }
     // La cartelera y el detalle guardan su propia copia de los proyectos.
     refreshProjects();
@@ -184,6 +190,7 @@ export default function ApplicantsScreen() {
               key={application.id ?? application.applicantId}
               application={application}
               full={isFull(project)}
+              busy={deciding}
               onDecide={(decision) => onDecide(application, decision)}
               onOpen={() => navigation.navigate("ApplicantProfile", { project, application })}
             />
@@ -237,11 +244,13 @@ function Notice({ children }: { children: React.ReactNode }) {
 function ApplicantCard({
   application,
   full,
+  busy,
   onDecide,
   onOpen,
 }: {
   application: Application;
   full: boolean;
+  busy: boolean;
   onDecide: (decision: ApplicationStatus) => void;
   onOpen: () => void;
 }) {
@@ -264,7 +273,7 @@ function ApplicantCard({
             <View style={styles.flex}>
               <Text style={AppTypography.itemTitle}>{application.applicantName}</Text>
               <Text style={AppTypography.bodySmall}>
-                {`${application.applicantProgram} · ${application.applicantSemester}.º semestre`}
+                {applicantLine(application)}
               </Text>
             </View>
           </Pressable>
@@ -274,6 +283,7 @@ function ApplicantCard({
                 testID={`Reject_${application.id}`}
                 label={`Rechazar a ${application.applicantName}`}
                 icon="close"
+                disabled={busy}
                 onPress={() => onDecide("rejected")}
               />
               <RoundButton
@@ -281,7 +291,7 @@ function ApplicantCard({
                 label={full ? "El equipo está lleno" : `Aceptar a ${application.applicantName}`}
                 icon="check"
                 filled
-                disabled={full}
+                disabled={full || busy}
                 onPress={() => onDecide("accepted")}
               />
             </>

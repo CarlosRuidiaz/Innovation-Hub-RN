@@ -18,14 +18,19 @@ export type TabParamList = {
 // Las rutas de la pila. Los parametros de cada una son los mismos
 // `Get.arguments` que recibe esa pagina en Flutter (`lib/core/app_routes.dart`).
 export type RootStackParamList = {
-  // Sin sesion.
+  // Sin sesion. KORA abre en la bienvenida.
+  Welcome: undefined;
   Login: undefined;
   Signup: undefined;
+  RecoverPassword: undefined;
   // Las credenciales del paso 1 viajan al paso 2, como el constructor de
   // `CompleteProfilePage` en Flutter: la cuenta se crea alli, con todo junto.
   CompleteProfile: { email: string; password: string };
 
-  // Con sesion.
+  // Con sesion. Recien creada la cuenta, primero «¡Todo listo!» y la
+  // bienvenida a la comunidad.
+  ProfileReady: undefined;
+  CommunityWelcome: undefined;
   Tabs: NavigatorScreenParams<TabParamList>;
   // Pantalla 07.
   ProjectDetail: { project: Project };

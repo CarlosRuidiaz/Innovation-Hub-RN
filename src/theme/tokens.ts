@@ -222,6 +222,29 @@ export const AppTokens = {
   // La barrita de las hojas de confirmacion.
   sheetHandleWidth: 36,
   sheetHandleHeight: 4,
+
+  // T05 · Entrar y registro (Figma, «Tarea 1» y «Tarea 2»). La K de KORA: alto
+  // de 44 con trazos de 11. El logotipo de la bienvenida (44) y el de la carga
+  // (52), con el punto naranja de la A. La raya naranja de 72 bajo el logo, los
+  // números de 22 de la lista de la bienvenida, las casillas de 44 del
+  // semestre (seis por fila), la foto de 132 con su botón de cámara de 34 y el
+  // alto mínimo del recuadro «Información adicional».
+  logoMarkHeight: 44,
+  logoMarkStroke: 11,
+  wordmarkSize: 44,
+  wordmarkSizeLarge: 52,
+  wordmarkDotSize: 9,
+  welcomeRuleWidth: 72,
+  welcomeRuleHeight: 3,
+  stepNumberSize: 22,
+  semesterCellSize: 44,
+  photoSize: 132,
+  photoButtonSize: 34,
+  bioAreaHeight: 240,
+  // T06 · Inicio. El círculo naranja con el número de filtros del botón
+  // «Filtros» y el alto de las pestañas en píldora de la cartelera.
+  filterBadgeSize: 20,
+  homeTabHeight: 38,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
@@ -289,9 +312,17 @@ export const AppTypography = {
   // Texto de una píldora o chip: etapas, habilidades, filtros.
   pill: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.ink, lineHeight: 14 },
   // «COMUNIDAD DE INNOVACIÓN» y la frase de abajo, sobre un bloque de color.
-  communityKicker: { fontFamily: AppFonts.bodySemiBold, fontSize: 10.5, color: AppColors.paperMuted, letterSpacing: 1.2 },
-  communityPhrase: { fontFamily: AppFonts.displaySemiBoldItalic, fontSize: 17, color: AppColors.background },
+  communityKicker: { fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.whiteMuted },
+  communityPhrase: { fontFamily: AppFonts.bodyBold, fontSize: 15, color: AppColors.white },
   // Cifras destacadas: «128 Proyectos · 34 Ideas · 51 Buscan equipo».
+  // T05: la etiqueta morada en mayúsculas sobre los títulos («REGÍSTRATE»,
+  // «¿OLVIDASTE TU CONTRASEÑA?»), los enlaces de texto, el logotipo KORA, el
+  // lema de la carga y el título grande del registro.
+  kicker: { fontFamily: AppFonts.bodyBold, fontSize: 11, color: AppColors.lilac, letterSpacing: 1 },
+  link: { fontFamily: AppFonts.bodySemiBold, fontSize: 13, color: AppColors.accent },
+  wordmark: { fontFamily: AppFonts.bodyExtraBold, fontSize: 44, color: AppColors.primary, letterSpacing: 1 },
+  tagline: { fontFamily: AppFonts.bodyBold, fontSize: 12, color: AppColors.orange, letterSpacing: 0.5 },
+  onboardingTitle: { fontFamily: AppFonts.displayBold, fontSize: 28, color: AppColors.ink },
   statNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.primary },
   statLabel: { fontFamily: AppFonts.bodyMedium, fontSize: 11, color: AppColors.ink, lineHeight: 14 },
   // Los contadores 👤 y ♡ de las tarjetas.

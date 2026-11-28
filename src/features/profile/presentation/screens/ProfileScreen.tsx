@@ -10,6 +10,7 @@ import { CompactProjectCard } from "@/src/features/myProjects/presentation/compo
 import { useMyProjectsViewModel } from "@/src/features/myProjects/presentation/viewmodels/useMyProjectsViewModel";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { useProfile } from "../context/ProfileContext";
+import { isStudent } from "../../domain/entities/Profile";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter((p) => p.length > 0);
@@ -106,7 +107,7 @@ export default function ProfileScreen() {
               {profile.fullName}
             </Text>
             <Text testID={ProfileScreen.programKey} style={styles.program}>
-              {`${profile.academicProgram} · ${profile.semester}.º semestre`}
+              {isStudent(profile) ? `${profile.academicProgram} · ${profile.semester}.º semestre` : profile.academicProgram}
             </Text>
             <Text style={styles.activeCount}>
               {activeProjectsCount === 1 ? "1 proyecto activo" : `${activeProjectsCount} proyectos activos`}

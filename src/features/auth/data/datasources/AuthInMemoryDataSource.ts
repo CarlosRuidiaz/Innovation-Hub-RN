@@ -61,6 +61,12 @@ export class AuthInMemoryDataSource implements AuthDataSource {
     return user;
   }
 
+  // En memoria no hay correo que mandar: basta con que la cuenta exista.
+  async forgotPassword(email: string) {
+    await this.data.delay();
+    if (!this.find(email.trim().toLowerCase())) throw new RobleApiHttpException(404, "No hay una cuenta con ese correo");
+  }
+
   async logout() {
     await this.data.delay(0.5);
     this.data.session = null;

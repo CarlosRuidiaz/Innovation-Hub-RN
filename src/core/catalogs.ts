@@ -15,6 +15,17 @@ export const AppCatalogs = {
   skillMarketing: "Marketing",
   skillData: "Análisis de datos",
   skillManagement: "Gestión",
+  // Las diez que suma KORA (guía de estilo, sección 6).
+  skillProgramming: "Programación",
+  skillDesign: "Diseño",
+  skillTechnology: "Tecnología",
+  skillInnovation: "Innovación",
+  skillCreativity: "Creatividad",
+  skillCommunication: "Comunicación",
+  skillLeadership: "Liderazgo",
+  skillTeamwork: "Trabajo en equipo",
+  skillEntrepreneurship: "Emprendimiento",
+  skillProjectManagement: "Gestión de proyectos",
 
   tagEducation: "Educación",
   tagTutoring: "Tutorías",
@@ -30,14 +41,28 @@ export const AppCatalogs = {
   programPsychology: "Psicología",
 } as const;
 
+// La lista única de 17 habilidades de KORA, en el orden de la guía de estilo
+// (sección 6): el perfil, crear idea, los filtros y los proyectos usan esta.
+// Las siete de Flutter siguen escritas igual, así que los perfiles y proyectos
+// que ya existen siguen emparejando.
 export const skills: readonly string[] = [
   AppCatalogs.skillUx,
   AppCatalogs.skillWeb,
   AppCatalogs.skillPython,
-  AppCatalogs.skillResearch,
-  AppCatalogs.skillMarketing,
   AppCatalogs.skillData,
+  AppCatalogs.skillResearch,
+  AppCatalogs.skillProgramming,
+  AppCatalogs.skillDesign,
+  AppCatalogs.skillTechnology,
+  AppCatalogs.skillInnovation,
+  AppCatalogs.skillCreativity,
+  AppCatalogs.skillMarketing,
+  AppCatalogs.skillCommunication,
+  AppCatalogs.skillLeadership,
+  AppCatalogs.skillTeamwork,
+  AppCatalogs.skillEntrepreneurship,
   AppCatalogs.skillManagement,
+  AppCatalogs.skillProjectManagement,
 ];
 
 export const tags: readonly string[] = [
@@ -56,6 +81,56 @@ export const academicPrograms: readonly string[] = [
   AppCatalogs.programArchitecture,
   AppCatalogs.programPsychology,
 ];
+
+// ── Perfil por rol (KORA, «Tarea 2» de Figma) ─────────────────────────────
+//
+// El paso 2 del perfil pregunta el rol, y el paso 3 cambia según él. La clave
+// viaja a Roble en el `extra`; la etiqueta es de la interfaz.
+
+export type ProfileRoleKey = "student" | "teacher" | "worker" | "organization" | "graduate";
+
+export const profileRoles: readonly { key: ProfileRoleKey; label: string }[] = [
+  { key: "student", label: "Estudiante" },
+  { key: "teacher", label: "Docente" },
+  { key: "worker", label: "Trabajador" },
+  { key: "organization", label: "Organización" },
+  { key: "graduate", label: "Egresado" },
+];
+
+export const profileRoleLabel = (key: string | null | undefined) => profileRoles.find((r) => r.key === key)?.label ?? null;
+
+// «¿En qué departamento impartes clases?» (Docente).
+export const departments: readonly string[] = [
+  "Ingeniería",
+  "Diseño",
+  "Ciencias Administrativas",
+  "Arquitectura y Urbanismo",
+  "Psicología",
+  "Ciencias Básicas",
+  "Humanidades",
+];
+
+// «¿Cuánto tiempo llevas en esta empresa?» (Trabajador).
+export const workTenures: readonly string[] = ["Menos de 1 año", "1-3 años", "4-7 años", "Más de 7 años"];
+
+// «¿En qué sector se encuentra?» y «¿Cuál es el tipo de organización?» (Organización).
+export const organizationSectors: readonly string[] = [
+  "Tecnología",
+  "Educación",
+  "Salud",
+  "Ambiental",
+  "Financiero",
+  "Comercio",
+  "Social",
+  "Otro",
+];
+export const organizationTypes: readonly string[] = ["Empresa privada", "Entidad pública", "Organización sin ánimo de lucro"];
+
+// «¿En qué año te graduaste?» (Egresado): de este año hacia atrás, 30 años.
+export function graduationYears(now: Date = new Date()): string[] {
+  const year = now.getFullYear();
+  return Array.from({ length: 30 }, (_, i) => String(year - i));
+}
 
 // ── Tipos de innovacion (segunda fase) ───────────────────────────────────
 //
