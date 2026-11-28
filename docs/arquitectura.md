@@ -28,7 +28,7 @@ El objetivo es **separar responsabilidades** en capas, para que el código sea f
 | Capa de las diapositivas | En este repositorio |
 | --- | --- |
 | Entities | `domain/entities/` |
-| Use cases | métodos de los repositorios y lógica de los viewmodels (ver 3.4) |
+| Use cases | no se usan: métodos de los repositorios y lógica de los viewmodels (ver 3.4) |
 | Interface adapters | `data/` (mappers, repositorios Impl) y `presentation/viewmodels/` |
 | Frameworks and drivers | Roble (`core/roble`), React Native, Expo, `navigation/` |
 
@@ -93,9 +93,11 @@ Implementa los contratos del dominio.
 
 ### 3.4 Casos de uso
 
-Las diapositivas ponen los casos de uso en el dominio, uno por acción de negocio. **En este proyecto, como en la versión Flutter, no hay una carpeta `usecases`.** Cada acción de negocio es un método del contrato de repositorio, y la orquestación propia de una pantalla va en su viewmodel.
+Las diapositivas describen los casos de uso como una capa del dominio, uno por acción de negocio. **Este proyecto no los usa**, igual que la versión Flutter: no hay carpeta `usecases` ni se crea una.
 
-**Regla para lo nuevo:** si una acción combina **varios repositorios** o tiene una regla de negocio que no pertenece a una sola pantalla, crea `domain/usecases/<Accion>.ts`, una clase o función pura que recibe los repositorios por parámetro. Por ejemplo, «Aceptar postulante y agregarlo al equipo» toca la postulación y el workspace. Así esa regla queda en el dominio y se puede probar sin la interfaz. Registra en la sección 7 de `CONTEXTO.md` cada caso de uso que agregues.
+Seguimos la parte de MVVM de las mismas diapositivas:
+- **Cada acción de negocio es un método del contrato de repositorio**, por ejemplo `toggleFollow` o `countFollowers`. El repositorio es la fuente de verdad.
+- **La orquestación de una pantalla va en su viewmodel.** Si una acción toca varios repositorios, como «aceptar postulante y agregarlo al equipo», el viewmodel llama a cada repositorio en orden.
 
 ### 3.5 Inyección de dependencias
 
@@ -145,7 +147,7 @@ Para una funcionalidad **solo de interfaz** (por ejemplo, Ajustes y dispositivos
 
 | Capa | Qué se prueba | Carpeta |
 | --- | --- | --- |
-| Domain | Funciones de entidades y casos de uso | `__tests__/unit` |
+| Domain | Funciones de las entidades | `__tests__/unit` |
 | Data | Mappers y repositorios contra la fuente en memoria | `__tests__/unit` |
 | Presentation | Componentes y pantallas con datos falsos | `__tests__/component` |
 | Flujos | Recorridos completos con el contenedor local | `__tests__/integration` |
