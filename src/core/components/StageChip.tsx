@@ -1,7 +1,7 @@
 import React from "react";
 
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
-import { AppStageColors } from "@/src/theme/tokens";
+import { AppColors, AppStageColors } from "@/src/theme/tokens";
 import { Pill } from "./Pill";
 
 // La etapa de un proyecto, pintada como pildora. En Flutter vivia en `project`
@@ -10,8 +10,18 @@ import { Pill } from "./Pill";
 //
 // Traducir la etapa y darle color es trabajo de la interfaz: la entidad no sabe
 // de idiomas ni de colores.
-export function StageChip({ stage, testID }: { stage: ProjectStage; testID?: string }) {
-  return <Pill label={stageLabelOf(stage)} background={stageColorOf(stage)} testID={testID} />;
+//
+// En KORA (guia de estilo, seccion 1) la etapa es texto del color de la etapa
+// sobre una pildora blanca con borde de tinta. `filled` la pinta rellena del
+// color de la etapa, con texto blanco o de tinta segun el brillo, para cuando
+// va sobre la portada o necesita destacar.
+export function StageChip({ stage, filled = false, testID }: { stage: ProjectStage; filled?: boolean; testID?: string }) {
+  const color = stageColorOf(stage);
+  return filled ? (
+    <Pill label={stageLabelOf(stage)} background={color} testID={testID} />
+  ) : (
+    <Pill label={stageLabelOf(stage)} background={AppColors.surface} foreground={color} testID={testID} />
+  );
 }
 
 const LABELS: Record<ProjectStage, string> = {
