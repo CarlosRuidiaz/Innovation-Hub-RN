@@ -52,6 +52,10 @@ npm run start:local         # sin servidor, datos en memoria
                             # usuario: carlos.ruidiaz@uninorte.edu.co · clave: Clave!2026
 ```
 
+**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo) y T03 agrega `expo-linear-gradient`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+
+> **T03 y T04 están en revisión** en sus ramas: `feat/kora-componentes` (componentes base) y `feat/kora-navegacion` (barra inferior, Mi Perfil y Ajustes; sale de la rama de T03). Sus notas de traspaso y decisiones están en esas ramas y llegan a `main` con el merge. Hay que fusionar primero T03 y después T04.
+
 Pruebas y calidad (GitHub Actions las corre en cada push):
 
 ```bash
@@ -90,7 +94,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | En revisión | Carlos Ruidiaz | `docs/contexto-equipo` |
 | T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
 | T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | En revisión | Teffx410 | `feat/kora-componentes` |
-| T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Pendiente | | |
+| T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | En revisión | Teffx410 | `feat/kora-navegacion` |
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Pendiente | | |
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | Pendiente | | |
 | T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | Pendiente | | |
