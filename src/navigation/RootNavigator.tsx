@@ -16,6 +16,7 @@ import CreatePollScreen from "../features/poll/presentation/screens/CreatePollSc
 import PollResultsScreen from "../features/poll/presentation/screens/PollResultsScreen";
 import RespondPollScreen from "../features/poll/presentation/screens/RespondPollScreen";
 import ProfileScreen from "../features/profile/presentation/screens/ProfileScreen";
+import SettingsScreen from "../features/profile/presentation/screens/SettingsScreen";
 import CarteleraScreen from "../features/project/presentation/screens/CarteleraScreen";
 import CreateIdeaScreen from "../features/project/presentation/screens/CreateIdeaScreen";
 import IdeaPublishedScreen from "../features/project/presentation/screens/IdeaPublishedScreen";
@@ -70,7 +71,8 @@ function Tabs() {
         <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos" }} />
         <Tab.Screen name="Create" component={NoScreen} />
         <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
-        <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Perfil" }} />
+        {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}
+        <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Mi Perfil", headerShown: false }} />
       </Tab.Navigator>
     </View>
   );
@@ -103,6 +105,7 @@ export default function RootNavigator() {
           <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ title: "Crear Encuesta" }} />
           <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={({ route }) => ({ title: route.params.poll.title })} />
           <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ title: "Resultados" }} />
+          <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (
         <>
