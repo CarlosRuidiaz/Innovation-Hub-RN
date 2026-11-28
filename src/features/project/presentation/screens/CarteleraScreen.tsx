@@ -1,9 +1,12 @@
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/src/core/components/EmptyState";
+import { KoraMark } from "@/src/core/components/KoraLogo";
+import { useMyApplicationStatuses } from "@/src/features/application/presentation/hooks/useMyApplicationStatuses";
 import { ProfileSkillsLine } from "@/src/features/profile/presentation/components/ProfileSkillsLine";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { CommunityBanner } from "@/src/features/project/presentation/components/CommunityBanner";
@@ -18,24 +21,47 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 type Tab = 0 | 1;
 
-// La cartelera con sus dos pestañas. Reemplaza a `cartelera_view.dart`.
+// El inicio con sus dos pestañas (Figma, «Tarea 3 · Inicio»). Reemplaza a
+// `cartelera_view.dart`.
 //
-// En "Explorar", lo de arriba queda fijo (la busqueda, las cifras de Kora y el
-// banner) y solo la lista se desliza y se refresca. En "Para tus habilidades",
-// la frase de la comunidad (Kora) y "Proyectos que buscan…" van como
-// encabezado de la lista: al deslizar, toda la pantalla queda para los
-// proyectos.
+// Arriba, la K de KORA y las dos pestañas en píldora. En "Explorar", lo de
+// arriba queda fijo (la búsqueda, las cifras y el banner de la vitrina) y solo
+// la lista se desliza y se refresca. En "Para tus habilidades", la frase de la
+// comunidad y "Proyectos que buscan…" van como encabezado de la lista: al
+// deslizar, toda la pantalla queda para los proyectos.
+//
+// Cada tarjeta dice si ya te postulaste a ese proyecto y en qué va.
 export default function CarteleraScreen() {
   const [activeTab, setActiveTab] = useState<Tab>(0);
-  const { projects, isLoading, mySkills, projectsForMySkills, allVisibleProjects, refresh, clearFilters } =
+  const { projects, isLoading, mySkills, projectsForMySkills, allVisibleProjects, sortOrder, refresh, clearFilters } =
     useProjects();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { reload: reloadFollows } = useFollows();
-  // Deslizar recarga los proyectos y, con Kora, los conteos de seguidores de
-  // las tarjetas.
+  const insets = useSafeAreaInsets();
+  const { reload: reloadFollows, followersOf } = useFollows();
+  const { statuses, reload: reloadStatuses } = useMyApplicationStatuses();
+
+  // Al volver del detalle (donde uno se postula o cancela) la tarjeta tiene
+  // que decir lo nuevo.
+  useFocusEffect(
+    useCallback(() => {
+      reloadStatuses();
+    }, [reloadStatuses]),
+  );
+
+  // Deslizar recarga los proyectos, los contadores ♡ y las postulaciones.
   const onRefresh = useCallback(async () => {
-    await Promise.all([refresh(), reloadFollows()]);
-  }, [refresh, reloadFollows]);
+    await Promise.all([refresh(), reloadFollows(), reloadStatuses()]);
+  }, [refresh, reloadFollows, reloadStatuses]);
+
+  // «Más apoyadas»: por el contador ♡ de la tarjeta, de mayor a menor. El
+  // orden del repositorio desempata.
+  const explore = useMemo(() => {
+    if (sortOrder !== "supported") return allVisibleProjects;
+    return allVisibleProjects
+      .map((p, i) => ({ p, i }))
+      .sort((a, b) => followersOf(b.p.id) - followersOf(a.p.id) || a.i - b.i)
+      .map(({ p }) => p);
+  }, [allVisibleProjects, sortOrder, followersOf]);
 
   // El indicador a pantalla completa solo cuando todavia no hay nada que
   // mostrar; si no, la lista parpadea al refrescar.
@@ -51,21 +77,25 @@ export default function CarteleraScreen() {
         <ProjectCard
           testID={ProjectCard.keyFor(item)}
           project={item}
+          applicationStatus={item.id ? statuses[item.id] : null}
           onPress={() => navigation.navigate("ProjectDetail", { project: item })}
         />
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       contentContainerStyle={data.length === 0 ? styles.emptyList : styles.list}
-      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={onRefresh} colors={[AppColors.persimmon]} tintColor={AppColors.persimmon} />}
+      refreshControl={<RefreshControl refreshing={isLoading} onRefresh={onRefresh} colors={[AppColors.primary]} tintColor={AppColors.primary} />}
     />
   );
 
   return (
-    <View testID={CarteleraScreen.key} style={styles.root}>
-      <View style={styles.tabBar}>
-        <TabButton testID={CarteleraScreen.skillsTabKey} label="Para tus habilidades" active={activeTab === 0} onPress={() => setActiveTab(0)} />
-        <TabButton testID={CarteleraScreen.exploreTabKey} label="Explorar proyectos" active={activeTab === 1} onPress={() => setActiveTab(1)} />
+    <View testID={CarteleraScreen.key} style={[styles.root, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <KoraMark height={AppTokens.iconSize + AppTokens.gapS} />
+        <View style={styles.tabBar} accessibilityRole="tablist">
+          <TabButton testID={CarteleraScreen.skillsTabKey} label="Para tus habilidades" active={activeTab === 0} onPress={() => setActiveTab(0)} />
+          <TabButton testID={CarteleraScreen.exploreTabKey} label="Explorar proyectos" active={activeTab === 1} onPress={() => setActiveTab(1)} />
+        </View>
       </View>
 
       {activeTab === 0 ? (
@@ -104,7 +134,7 @@ export default function CarteleraScreen() {
             <Loading />
           ) : (
             list(
-              allVisibleProjects,
+              explore,
               CarteleraScreen.exploreListKey,
               <EmptyState
                 testID={CarteleraScreen.exploreEmptyKey}
@@ -122,13 +152,20 @@ export default function CarteleraScreen() {
   );
 }
 
-// Una pestaña de arriba (`tabBarTheme`): activa en tinta con la raya
-// persimmon a todo lo ancho; inactiva en gris.
+// Una pestaña de arriba en píldora (Figma): la activa con relleno `primary` y
+// texto blanco; la otra, blanca con borde de tinta.
 function TabButton({ label, active, onPress, testID }: { label: string; active: boolean; onPress: () => void; testID: string }) {
   return (
-    <Pressable testID={testID} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={styles.tab}>
-      <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]}>{label}</Text>
-      <View style={[styles.indicator, active ? styles.indicatorActive : null]} />
+    <Pressable
+      testID={testID}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={[styles.tab, active ? styles.tabActive : null]}
+    >
+      <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]} numberOfLines={1}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -136,7 +173,7 @@ function TabButton({ label, active, onPress, testID }: { label: string; active: 
 function Loading() {
   return (
     <View style={styles.center}>
-      <ActivityIndicator color={AppColors.persimmon} />
+      <ActivityIndicator color={AppColors.primary} />
     </View>
   );
 }
@@ -151,19 +188,24 @@ CarteleraScreen.skillsEmptyKey = "EmptyParaTusHabilidades";
 CarteleraScreen.exploreEmptyKey = "EmptyExplorar";
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: AppColors.paper },
+  root: { flex: 1, backgroundColor: AppColors.background },
   flex: { flex: 1 },
-  tabBar: {
-    flexDirection: "row",
-    borderBottomWidth: AppTokens.borderWidth,
-    borderBottomColor: AppColors.ink,
-    backgroundColor: AppColors.paper,
+  header: { paddingHorizontal: AppTokens.gapL, paddingTop: AppTokens.gapM, paddingBottom: AppTokens.gapS, gap: AppTokens.gapM },
+  tabBar: { flexDirection: "row", gap: AppTokens.gapS },
+  tab: {
+    flex: 1,
+    height: AppTokens.homeTabHeight,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: AppTokens.gapS,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.borderWidth,
+    borderColor: AppColors.ink,
+    backgroundColor: AppColors.surface,
   },
-  tab: { flex: 1, alignItems: "center", paddingTop: AppTokens.gapM },
-  tabLabel: { ...AppTypography.tab, color: AppColors.secondary, marginBottom: AppTokens.gapM },
-  tabLabelActive: { color: AppColors.ink },
-  indicator: { alignSelf: "stretch", height: AppTokens.navIndicatorHeight },
-  indicatorActive: { backgroundColor: AppColors.persimmon },
+  tabActive: { backgroundColor: AppColors.primary },
+  tabLabel: { ...AppTypography.labelLarge },
+  tabLabelActive: { color: AppColors.white },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { paddingTop: AppTokens.gapM },
   emptyList: { flexGrow: 1, paddingTop: AppTokens.gapM },

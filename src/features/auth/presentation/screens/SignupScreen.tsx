@@ -78,7 +78,9 @@ export default function SignupScreen() {
           error={errors.confirmation}
         />
         <View style={styles.terms}>
-          <Checkbox testID={SignupScreen.termsKey} checked={accepted} onChange={setAccepted} />
+          <View style={styles.termsBox}>
+            <Checkbox testID={SignupScreen.termsKey} checked={accepted} onChange={setAccepted} />
+          </View>
           <Text style={styles.termsText}>Acepto los </Text>
           <TextLink testID={SignupScreen.termsLinkKey} label="términos y condiciones" onPress={() => setShowTerms(true)} />
           <Text style={styles.termsText}> de uso</Text>
@@ -121,6 +123,7 @@ const styles = StyleSheet.create({
   header: { marginTop: AppTokens.gapL },
   fields: { gap: AppTokens.gapM, marginBottom: AppTokens.gapXl },
   terms: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", marginTop: AppTokens.gapXs },
+  termsBox: { marginRight: AppTokens.gapS },
   termsText: AppTypography.labelLarge,
   footer: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: AppTokens.gapL },
   footerText: AppTypography.bodySmall,

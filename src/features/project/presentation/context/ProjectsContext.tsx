@@ -32,6 +32,8 @@ export type ProjectsValue = {
   // el filtro "Buscan equipo", que deja solo los que aceptan postulaciones.
   typeFilters: InnovationTypeKey[];
   recruitingOnly: boolean;
+  // KORA: «Ordenar por» de los filtros. No cuenta como filtro: no quita nada.
+  sortOrder: SortOrder;
   // Kora: las cifras de Explorar, sobre la lista completa y sin filtros.
   stats: { projects: number; ideas: number; recruiting: number };
   // Cuantos GRUPOS tienen algo marcado (el numero del boton "Filtros").
@@ -55,6 +57,10 @@ export type ProjectsValue = {
   createProject: (project: Project) => Promise<Project>;
 };
 
+// «Más recientes» deja el orden del repositorio; «Más apoyadas» ordena por el
+// contador ♡ de la tarjeta, que la cartelera conoce.
+export type SortOrder = "recent" | "supported";
+
 // Lo que vuelca la pantalla de filtros. Los dos grupos de Kora son opcionales:
 // sin ellos, quedan como estaban.
 export type FilterSelection = {
@@ -64,6 +70,7 @@ export type FilterSelection = {
   tags: string[];
   types?: InnovationTypeKey[];
   recruiting?: boolean;
+  sort?: SortOrder;
 };
 
 const ProjectsContext = createContext<ProjectsValue | undefined>(undefined);
@@ -90,6 +97,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
   const [tagFilters, setTagFilters] = useState<string[]>([]);
   const [typeFilters, setTypeFilters] = useState<InnovationTypeKey[]>([]);
   const [recruitingOnly, setRecruitingOnly] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recent");
 
   // Solo vale la ultima peticion: una respuesta vieja no pisa la nueva.
   const requestRef = useRef(0);
@@ -148,23 +156,28 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       setTagFilters([]);
       setTypeFilters([]);
       setRecruitingOnly(false);
+      setSortOrder("recent");
       setSearchQueryState("");
     }
   }
 
   // --- Listas derivadas (calculadas, no almacenadas) ---
 
+  // KORA: tu propio proyecto no aparece en el inicio, porque no tiene sentido
+  // postularse a el (`decisiones-de-producto.md`). Se ve en Mis proyectos.
+  const othersProjects = useMemo(() => projects.filter((p) => !userId || p.leaderId !== userId), [projects, userId]);
+
   // Pestana "Para tus habilidades": los proyectos que piden alguna habilidad
   // del perfil. Parte de la lista completa, no de visibleProjects.
   const projectsForMySkills = useMemo(
-    () => projects.filter((p) => matchesAnySkill(p, mySkills)),
-    [projects, mySkills],
+    () => othersProjects.filter((p) => matchesAnySkill(p, mySkills)),
+    [othersProjects, mySkills],
   );
 
   // Pestana "Explorar": todos, recortados por busqueda y filtros.
   const allVisibleProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return projects.filter((p) => {
+    return othersProjects.filter((p) => {
       if (stageFilters.length > 0 && !stageFilters.includes(p.stage)) return false;
       if (programFilters.length > 0 && !programFilters.includes(p.academicProgram)) return false;
       if (skillFilters.length > 0 && !matchesAnySkill(p, skillFilters)) return false;
@@ -174,7 +187,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       if (q && !p.title.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [projects, searchQuery, skillFilters, programFilters, stageFilters, tagFilters, typeFilters, recruitingOnly]);
+  }, [othersProjects, searchQuery, skillFilters, programFilters, stageFilters, tagFilters, typeFilters, recruitingOnly]);
 
   // Las cifras de Explorar: con la lista ya cargada, sin otra consulta.
   const stats = useMemo(
@@ -212,6 +225,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       setTagFilters([...opts.tags]);
       if (opts.types) setTypeFilters([...opts.types]);
       if (opts.recruiting != null) setRecruitingOnly(opts.recruiting);
+      if (opts.sort) setSortOrder(opts.sort);
     },
     [],
   );
@@ -223,6 +237,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
     setTagFilters([]);
     setTypeFilters([]);
     setRecruitingOnly(false);
+    setSortOrder("recent");
     setSearchQueryState("");
   }, []);
 
@@ -255,6 +270,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       tagFilters,
       typeFilters,
       recruitingOnly,
+      sortOrder,
       stats,
       activeFilterCount,
       hasActiveFilters,
@@ -279,6 +295,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       tagFilters,
       typeFilters,
       recruitingOnly,
+      sortOrder,
       stats,
       activeFilterCount,
       hasActiveFilters,

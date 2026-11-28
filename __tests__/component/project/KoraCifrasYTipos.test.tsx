@@ -36,7 +36,11 @@ describe("la frase de la comunidad", () => {
 
 describe("las cifras en Explorar", () => {
   it("tocar Ideas filtra la lista y cuenta en el boton de filtros", async () => {
+    // Con una cuenta que no lidera ningun proyecto: el inicio no muestra los
+    // propios, y asi la lista y las cifras cuentan lo mismo.
     const data = signedIn();
+    data.session = data.users.find((u) => u.email === "ana.perez@uninorte.edu.co")!;
+    expect(data.projects.some((p) => p.leader_id === data.session!.userId)).toBe(false);
     renderScreen(CarteleraScreen, createLocalContainer(data));
     fireEvent.press(await screen.findByTestId(CarteleraScreen.exploreTabKey));
     const ideas = data.projects.filter((p) => p.stage === "idea").length;
@@ -44,11 +48,11 @@ describe("las cifras en Explorar", () => {
     expect(idea.props.accessibilityLabel).toBe(`${ideas} ${ideas === 1 ? "idea" : "ideas"}. Toca para ver solo las ideas`);
     fireEvent.press(idea);
     await waitFor(() => expect(screen.getAllByTestId(/^ProjectCard-/)).toHaveLength(ideas));
-    expect(screen.getByText("Filtros (1)")).toBeTruthy();
+    expect(screen.getByTestId(ExploreSearchRow.badgeKey)).toHaveTextContent("1");
     fireEvent.press(screen.getByTestId(CommunityStats.projectsKey));
     await waitFor(() => expect(screen.getAllByTestId(/^ProjectCard-/)).toHaveLength(data.projects.length));
     expect(screen.getByTestId(ExploreSearchRow.filtersButtonKey)).toBeTruthy();
-    expect(screen.queryByText("Filtros (1)")).toBeNull();
+    expect(screen.queryByTestId(ExploreSearchRow.badgeKey)).toBeNull();
   });
 });
 

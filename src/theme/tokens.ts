@@ -219,7 +219,7 @@ export const AppTokens = {
   semesterCellSize: 44,
   photoSize: 132,
   photoButtonSize: 34,
-  bioAreaHeight: 300,
+  bioAreaHeight: 240,
   // T06 · Inicio. El círculo naranja con el número de filtros del botón
   // «Filtros» y el alto de las pestañas en píldora de la cartelera.
   filterBadgeSize: 20,
@@ -291,8 +291,8 @@ export const AppTypography = {
   // Texto de una píldora o chip: etapas, habilidades, filtros.
   pill: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.ink, lineHeight: 14 },
   // «COMUNIDAD DE INNOVACIÓN» y la frase de abajo, sobre un bloque de color.
-  communityKicker: { fontFamily: AppFonts.bodySemiBold, fontSize: 10.5, color: AppColors.paperMuted, letterSpacing: 1.2 },
-  communityPhrase: { fontFamily: AppFonts.displaySemiBoldItalic, fontSize: 17, color: AppColors.background },
+  communityKicker: { fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.whiteMuted },
+  communityPhrase: { fontFamily: AppFonts.bodyBold, fontSize: 15, color: AppColors.white },
   // Cifras destacadas: «128 Proyectos · 34 Ideas · 51 Buscan equipo».
   // T05: la etiqueta morada en mayúsculas sobre los títulos («REGÍSTRATE»,
   // «¿OLVIDASTE TU CONTRASEÑA?»), los enlaces de texto, el logotipo KORA, el

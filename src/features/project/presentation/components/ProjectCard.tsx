@@ -2,8 +2,10 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { PaperCard } from "@/src/core/components/PaperCard";
+import { Pill } from "@/src/core/components/Pill";
 import { StageChip } from "@/src/core/components/StageChip";
 import { TypeTile } from "@/src/core/components/TypeTile";
+import { CardApplicationStatus } from "@/src/features/application/presentation/hooks/useMyApplicationStatuses";
 import { ProjectCounters } from "@/src/features/follow/presentation/components/ProjectCounters";
 import { acceptsApplications, isFull, Project } from "@/src/features/project/domain/entities/Project";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
@@ -15,13 +17,25 @@ import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/token
 // Con Kora: a la izquierda el icono del tipo con los contadores de miembros y
 // seguidores debajo, y a la derecha el titulo a todo el ancho y la etapa en la
 // fila del programa. Mas datos en una tarjeta mas baja.
+//
+// KORA: si el estudiante ya se postulo, la tarjeta lo dice abajo en una
+// pildora («Ya te postulaste · En revisión», «Postulación no aceptada»).
 type Props = {
   project: Project;
+  applicationStatus?: CardApplicationStatus | null;
   onPress?: () => void;
   testID?: string;
 };
 
-export function ProjectCard({ project, onPress, testID }: Props) {
+// El texto y los colores de la pildora de cada estado.
+const STATUS_PILL: Record<CardApplicationStatus, { label: string; background: string; foreground: string; border: string }> = {
+  pending: { label: "Ya te postulaste · En revisión", background: AppColors.lavender, foreground: AppColors.accent, border: AppColors.accent },
+  accepted: { label: "Ya eres parte del equipo", background: AppColors.primary, foreground: AppColors.white, border: AppColors.ink },
+  rejected: { label: "Postulación no aceptada", background: AppColors.divider, foreground: AppColors.muted, border: AppColors.muted },
+};
+
+export function ProjectCard({ project, applicationStatus, onPress, testID }: Props) {
+  const pill = applicationStatus ? STATUS_PILL[applicationStatus] : null;
   const accepts = acceptsApplications(project);
   const full = isFull(project);
 
@@ -51,6 +65,17 @@ export function ProjectCard({ project, onPress, testID }: Props) {
               {full ? "Equipo completo · reclutamiento cerrado" : "Reclutamiento cerrado"}
             </Text>
           )}
+          {pill ? (
+            <View style={styles.status}>
+              <Pill
+                testID={ProjectCard.statusKeyFor(project)}
+                label={pill.label}
+                background={pill.background}
+                foreground={pill.foreground}
+                borderColor={pill.border}
+              />
+            </View>
+          ) : null}
         </View>
       </View>
     </PaperCard>
@@ -65,7 +90,9 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS, marginBottom: AppTokens.gapS },
   meta: { ...AppTypography.bodyMedium, flex: 1 },
   skills: { ...AppTypography.bodySmall },
-  closed: { color: AppColors.persimmon, fontFamily: AppFonts.bodySemiBold },
+  status: { marginTop: AppTokens.gapS },
+  closed: { color: AppColors.orange, fontFamily: AppFonts.bodySemiBold },
 });
 
 ProjectCard.keyFor = (project: Project) => `ProjectCard-${project.id}`;
+ProjectCard.statusKeyFor = (project: Project) => `ProjectCardStatus-${project.id}`;

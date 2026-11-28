@@ -14,7 +14,8 @@ import { HomeTabKeys } from "@/src/navigation/BottomBar";
 jest.setTimeout(30000);
 configure({ asyncUtilTimeout: 8000 });
 
-const email = DummyData.demoEmail;
+// Una cuenta que no lidera ningun proyecto: el inicio no muestra los propios.
+const email = "ana.perez@uninorte.edu.co";
 const password = DummyData.demoPassword;
 
 function startApp() {

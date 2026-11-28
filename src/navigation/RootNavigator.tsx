@@ -71,7 +71,8 @@ function Tabs() {
         tabBar={(props) => <BottomBar {...props} />}
         screenOptions={{ ...headerLook, sceneStyle: { backgroundColor: AppColors.paper } }}
       >
-        <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Innovation Hub" }} />
+        {/* El inicio pinta su propia cabecera: la K de KORA y las pestañas en píldora. */}
+        <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Inicio", headerShown: false }} />
         <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos" }} />
         <Tab.Screen name="Create" component={NoScreen} />
         <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
@@ -109,7 +110,7 @@ export default function RootNavigator() {
           <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ title: "Idea publicada" }} />
           <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación" }} />
           <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes" }} />
-          <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros" }} />
+          <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros", headerShown: false }} />
           <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title })} />
           <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance" }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
