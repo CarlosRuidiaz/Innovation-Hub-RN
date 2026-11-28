@@ -52,6 +52,10 @@ npm run start:local         # sin servidor, datos en memoria
                             # usuario: carlos.ruidiaz@uninorte.edu.co · clave: Clave!2026
 ```
 
+**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo) y T03 agrega `expo-linear-gradient`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+
+> **T03 y T04 están en revisión** en sus ramas: `feat/kora-componentes` (componentes base) y `feat/kora-navegacion` (barra inferior, Mi Perfil y Ajustes; sale de la rama de T03). Sus notas de traspaso y decisiones están en esas ramas y llegan a `main` con el merge. Hay que fusionar primero T03 y después T04.
+
 Pruebas y calidad (GitHub Actions las corre en cada push):
 
 ```bash
