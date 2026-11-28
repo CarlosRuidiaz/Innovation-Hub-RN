@@ -220,6 +220,19 @@ describe("MyProjectsScreen (my_projects_view_test.dart y Kora 12KB)", () => {
     expect(screen.getByText("App de movilidad sostenible en el campus")).toBeTruthy();
   });
 
+  it("los filtros de creados cuentan y filtran", async () => {
+    const terminado = { ...baseProject, id: "p2", title: "Proyecto terminado", stage: "finished" as const };
+    const { render } = renderMyProjects({ projects: [baseProject, terminado] });
+    render();
+
+    expect(await screen.findByText("Todas (2)")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(MyProjectsScreen.filterKey("active")));
+    expect(screen.getByText("Mi primer proyecto")).toBeTruthy();
+    expect(screen.queryByText("Proyecto terminado")).toBeNull();
+    fireEvent.press(screen.getByTestId(MyProjectsScreen.filterKey("pending")));
+    expect(screen.getByText("No tienes proyectos con este filtro.")).toBeTruthy();
+  });
+
   it("estado de error muestra mensaje y reintentar", async () => {
     const { render } = renderMyProjects({ failing: true });
     render();
