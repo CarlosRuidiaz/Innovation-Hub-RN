@@ -154,6 +154,23 @@ Formato:
 - Falta, en orden: (1) pantalla **Publicar prototipo**, que necesita `expo-image-picker` y el botón de `TeamTools.tsx` de T09 (se espera el merge de T09, decidido el 2026-11-28); (2) «Ver todos los comentarios» debe abrir `ProjectComments` de T09 cuando se fusione (hoy baja a los comentarios); (3) probar publicar un prototipo contra Roble cuando exista la pantalla; (4) pull request con capturas. Crear encuesta ya se revisó en el navegador contra Roble (sin publicar).
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
+### 6.2 Pendientes entre tareas
+
+Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
+
+| Qué pasa | Le toca a | Solución propuesta |
+| --- | --- | --- |
+| «Ver todos los comentarios» de T10 piensa abrir `ProjectComments`, que es solo para el equipo: los demás verían «No tienes acceso» | T10 (con T07) | Abrirla solo si quien mira es del equipo; para los demás, la pantalla pública de comentarios de T07 |
+| Los comentarios tienen `kind` (T10), pero los que se escriben en «Comentarios de mi proyecto» (T09) van sin él | T10 | Tratar el vacío como «sin categoría» |
+| T09, T10 y T07 leen los mismos comentarios: la tabla solo distingue por proyecto, no entre la idea y el prototipo | T07 y T10 | Acordar si se separan y con qué campo |
+| La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
+| Hay dos pestañas en píldora: `TabButton` de la cartelera (38 de alto) y `PillTabs` de `core/components` (35) | T06 | Usar `PillTabs` en el inicio |
+| El ♡ de las tarjetas cuenta seguidores y «Más apoyadas» ordena por él | T07 | Cuando exista Apoyar, contar apoyos en `ProjectCounters` y ordenar por ellos en `CarteleraScreen` |
+| «Salir del proyecto» de `ApplicationStatusScreen` no hace nada | T07 | Abrir la hoja de confirmación, como en Figma (`LeaveProjectSheet` depende del workspace) |
+| `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
+| «al entrar se ve la cartelera con proyectos en Explorar» falló 1 de 10 veces en local, con la suite en paralelo | T06 o T14 | Darle más tiempo a la prueba si vuelve a fallar |
+| El selector de fotos de Publicar avance y de la Galería solo se probó en el navegador | T09 (Claudia Elias) | Probarlo en un teléfono |
+
 ## 7. Decisiones tomadas durante la implementación
 
 Registro de cualquier decisión que cambie o precise el diseño o el comportamiento. La más reciente arriba. Las decisiones de producto tomadas antes de empezar están en [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md).
