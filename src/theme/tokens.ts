@@ -222,6 +222,11 @@ export const AppTokens = {
   colorPreviewCount: 4,
   // El maximo de la opinion escrita: «0/ 500».
   opinionMaxLength: 500,
+  // Encuestas: cada opcion de responder mide 54 con un circulo de 20, y la
+  // barra de cada opcion en los resultados mide 22.
+  pollOptionHeight: 54,
+  pollRadioSize: 20,
+  pollResultBarHeight: 22,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y

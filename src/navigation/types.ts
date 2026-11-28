@@ -45,7 +45,8 @@ export type RootStackParamList = {
   // Pantalla 29.
   PrototypeDetail: { project: Project };
   CreatePoll: { project: Project };
-  RespondPoll: { poll: Poll };
+  // `projectTitle` va encima del titulo de la encuesta (T10).
+  RespondPoll: { poll: Poll; projectTitle?: string };
   PollResults: { poll: Poll };
   // «Ajustes y dispositivos», detras del engranaje de Mi Perfil.
   Settings: undefined;
