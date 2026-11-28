@@ -10,6 +10,7 @@ import { FollowRepository } from "@/src/features/follow/domain/repositories/Foll
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
+import SettingsScreen from "@/src/features/profile/presentation/screens/SettingsScreen";
 import { Project, newProject } from "@/src/features/project/domain/entities/Project";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
 import { fake } from "@/__tests__/support/fake";
@@ -77,7 +78,7 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
       .register(TOKENS.AuthRepo, authRepo);
 
     return {
-      render: () => renderScreen(ProfileScreen, container),
+      render: () => renderScreen(ProfileScreen, container, { routes: { Settings: SettingsScreen } }),
       isLoggedOut: () => loggedOut,
     };
   }
@@ -118,14 +119,42 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
     expect(await screen.findByText("Reintentar")).toBeTruthy();
   });
 
-  it("cerrar sesion pide confirmacion y cierra sesion", async () => {
+  it("muestra la presentacion si la hay", async () => {
+    const { render } = renderProfile({
+      profile: { id: "1", fullName: "Juan Pérez", academicProgram: "Ingeniería", semester: 5, skills: ["Dart"], bio: "Me gusta investigar con usuarios." },
+    });
+    render();
+    expect(await screen.findByText("Me gusta investigar con usuarios.")).toBeTruthy();
+  });
+
+  it("el engranaje abre Ajustes y dispositivos, tambien con el perfil fallando", async () => {
+    const { render } = renderProfile({ failingProfile: true });
+    render();
+    await screen.findByText("No pudimos cargar tu perfil");
+    fireEvent.press(screen.getByTestId(ProfileScreen.settingsKey));
+    expect(await screen.findByTestId(SettingsScreen.key)).toBeTruthy();
+    for (const row of ["Kora Touch", "Kora Pen", "Documentos", "Favoritos", "Cámara", "Carpetas", "Ajustes"]) {
+      expect(screen.getByLabelText(row)).toBeTruthy();
+    }
+  });
+
+  it("en Ajustes, una opcion sin pantalla avisa que llega pronto", async () => {
+    const { render } = renderProfile();
+    render();
+    fireEvent.press(await screen.findByTestId(ProfileScreen.settingsKey));
+    fireEvent.press(await screen.findByLabelText("Kora Touch"));
+    expect(await screen.findByText("Kora Touch estará disponible pronto.")).toBeTruthy();
+  });
+
+  it("cerrar sesion, desde Ajustes, pide confirmacion y cierra sesion", async () => {
     const { render, isLoggedOut } = renderProfile();
     render();
 
-    const logoutBtn = await screen.findByTestId(ProfileScreen.logoutButtonKey);
+    fireEvent.press(await screen.findByTestId(ProfileScreen.settingsKey));
+    const logoutBtn = await screen.findByTestId(SettingsScreen.logoutButtonKey);
     fireEvent.press(logoutBtn);
 
-    const confirmBtn = await screen.findByTestId(ProfileScreen.logoutConfirmButtonKey);
+    const confirmBtn = await screen.findByTestId(SettingsScreen.logoutConfirmButtonKey);
     fireEvent.press(confirmBtn);
 
     await waitFor(() => {
@@ -133,4 +162,3 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
     });
   });
 });
-

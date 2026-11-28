@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 
 import { AppRoot } from "@/App";
 import { DummyData } from "@/src/core/data/dummyData";
@@ -10,6 +11,7 @@ import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileSc
 import CarteleraScreen from "@/src/features/project/presentation/screens/CarteleraScreen";
 import CreateIdeaScreen from "@/src/features/project/presentation/screens/CreateIdeaScreen";
 import { HomeTabKeys } from "@/src/navigation/BottomBar";
+import { AppColors } from "@/src/theme/tokens";
 
 // `barra_inferior_test.dart`: la app con sesion, desde la barra inferior. Cada
 // pantalla se busca por la `Key` de su pagina en Flutter, que la pantalla
@@ -31,7 +33,7 @@ describe("barra inferior", () => {
 
   it("los cinco destinos estan visibles", async () => {
     await startSignedIn();
-    for (const label of ["Inicio", "Mis proyectos", "Crear", "Notificaciones", "Perfil"]) {
+    for (const label of ["Inicio", "Mis proyectos", "Crear", "Notificaciones", "Mi Perfil"]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
   });
@@ -49,6 +51,15 @@ describe("barra inferior", () => {
 
     fireEvent.press(screen.getByTestId(HomeTabKeys.profile));
     expect(await screen.findByTestId(ProfileScreen.key)).toBeTruthy();
+  });
+
+  it("la pestaña activa va en primary y las demas en tinta", async () => {
+    await startSignedIn();
+    fireEvent.press(screen.getByTestId(HomeTabKeys.profile));
+    await screen.findByTestId(ProfileScreen.key);
+    const colorOf = (label: string) => StyleSheet.flatten(screen.getByText(label).props.style).color;
+    expect(colorOf("Mi Perfil")).toBe(AppColors.primary);
+    expect(colorOf("Inicio")).toBe(AppColors.ink);
   });
 
   it("Crear abre la nueva idea encima y no cambia de pestaña", async () => {
