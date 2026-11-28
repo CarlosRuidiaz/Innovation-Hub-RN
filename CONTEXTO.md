@@ -52,7 +52,7 @@ npm run start:local         # sin servidor, datos en memoria
                             # usuario: carlos.ruidiaz@uninorte.edu.co · clave: Clave!2026
 ```
 
-**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo) y T03 agrega `expo-linear-gradient`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient` y T09, `expo-image-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
 
 Pruebas y calidad (GitHub Actions las corre en cada push):
 
@@ -79,6 +79,7 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T02 (en revisión, rama `feat/kora-tokens`):** `src/theme/tokens.ts` ya tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces. Toda la app cambia de paleta y de fuente, pero los componentes todavía tienen la forma de «Cartelera» (radio 4, sin la sombra nueva): eso es T03.
 - **T03 (hecha, PR #4):** los componentes de `src/core/components` tienen la forma KORA: botones en píldora con sombra dura, tarjeta de radio 20, píldora de 28 con borde de 1, etapa en su color sobre blanco, campo con la etiqueta arriba, hoja inferior con borde solo arriba y diálogo con su radio. Hay componentes nuevos: `HardShadow`, `SelectableChip`, `Checkbox`, `SectionTitle`, `SupportButton` (Apoyar) y `DetailHeader`. Las pantallas que ya usan los componentes cambian solas; las nuevas todavía no se usan en ninguna pantalla (eso es de T04 a T13).
 - **T04 (hecha, PR #5):** barra inferior KORA (blanca, raya de tinta arriba, 69 de alto, íconos de contorno, la pestaña activa en `primary`) con «Inicio, Mis proyectos, Crear, Notificaciones, Mi Perfil». Mi Perfil abre el perfil con su propia cabecera («Perfil» y el engranaje) y la presentación del estudiante; el engranaje lleva a la pantalla nueva **Ajustes y dispositivos** (Kora Touch, Kora Pen, Documentos, Favoritos, Cámara, Carpetas, Ajustes y «Cerrar sesión»). Revisado en web con `npm run start:local` frente a Figma.
+- **T09 (en revisión, rama `feat/kora-workspace`):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. El chat y las fotos se guardan solo en el dispositivo.
 
 ### Siguiente paso recomendado
 
@@ -98,7 +99,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | En curso | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | Pendiente | | |
 | T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | Pendiente | | |
-| T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | En curso | Claudia Elias | `feat/kora-workspace` |
+| T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | En revisión | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | Pendiente | | |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | Pendiente | | |
 | T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Pendiente | | |
@@ -130,12 +131,26 @@ Formato:
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
 
+#### T09 · Mis proyectos y Workspace (Claudia Elias, `feat/kora-workspace`, 2026-11-28)
+- Hecho: todas las pantallas de T09 de `pantallas.md`, con `typecheck`, `lint` y `test:ci` (451 pruebas) en verde. Revisado en web con `npm run start:local`. Se comparó con Figma «Creados por mí», Resumen, Avances, Publicar avance, Tareas, Postulantes, Solicitante, «¡Se ha unido!», Chat, Responder y Comentarios.
+- Falta: comparar con Figma «Donde participo», «Galería» y «Salir del proyecto» (no se pudieron descargar: se hicieron con el mismo patrón); probar el selector de fotos en un teléfono; crear `team_messages` en Roble; pull request con capturas.
+- Para retomar: cuando exista `team_messages`, crea `TeamChatRemoteDataSource` (igual a `WorkspaceRemoteDataSource`, con `RobleClient.teamMessages`) y cámbialo por `TeamChatDeviceDataSource` en `src/features/workspace/di.ts`; nada más cambia. La tabla está en [`docs/tablas-roble.md`](docs/tablas-roble.md). T10, T11 y T12 conectan su pantalla en `TeamTools.tsx`, donde hoy sale «… estará disponible pronto».
+
 ## 7. Decisiones tomadas durante la implementación
 
 Registro de cualquier decisión que cambie o precise el diseño o el comportamiento. La más reciente arriba. Las decisiones de producto tomadas antes de empezar están en [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md).
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Las fotos de los avances se guardan solo en el dispositivo (`expo-image-picker` y `LocalRows` sobre AsyncStorage) | Roble no recibe archivos. Cada quien ve las fotos que publicó; en un teléfono el sistema puede limpiar el archivo temporal. **T05 y T08 usan el mismo paquete** | Claudia Elias (T09) |
+| 2026-11-28 | El chat del equipo se guarda en el dispositivo hasta crear la tabla `team_messages` en Roble ([`docs/tablas-roble.md`](docs/tablas-roble.md)) | Hace falta alguien con acceso a la consola. Mientras tanto los mensajes no llegan a los demás | Claudia Elias (T09) |
+| 2026-11-28 | El chat no tiene reacciones ni «activo ahora»: muestra cuántos integrantes hay | No hay datos para ninguna de las dos | Claudia Elias (T09) |
+| 2026-11-28 | «Comentarios de mi proyecto» usa los mismos comentarios de la vitrina (`ShowcaseRepository`). Responde cualquiera del equipo, con la marca LÍDER o EQUIPO | La tabla `comments` solo distingue por proyecto. **T07 y T10 deben acordar si los de la idea y los del prototipo se separan** | Claudia Elias (T09) |
+| 2026-11-28 | El perfil del solicitante muestra su mensaje en lugar de la biografía | El perfil de otra persona viaja en su cuenta de Roble y no se puede leer | Claudia Elias (T09) |
+| 2026-11-28 | No se puede aceptar a nadie con el equipo lleno; las rechazadas ya no salen en la lista de postulantes | Aceptar de más rompía el cupo; Figma solo tiene «Pendientes» y «Aceptadas» | Claudia Elias (T09) |
+| 2026-11-28 | La etapa se cambia en una hoja que abre «Cambiar»; «Añadir hito» pasa a un enlace junto al título de los hitos; los avances ya no muestran «% al publicarse» | Es lo que muestra Figma (el hito no aparece allí, pero hace falta) | Claudia Elias (T09) |
+| 2026-11-28 | Componentes nuevos en `core/components`: `ScreenHeader`, `PillTabs`, `FooterBar`, `HomeButton` y `MemberAvatar` (antes en workspace). Tokens nuevos de T09 al final de `AppTokens` y `AppTypography` | Los comparten varias funcionalidades | Claudia Elias (T09) |
+| 2026-11-28 | `ProjectComments`, `ReplyComment`, `TeamChat`, `ApplicantProfile` y `MemberJoined` son rutas nuevas de la pila, sin la barra inferior de Figma. Mis proyectos, Workspace, Publicar avance y Postulantes pintan su propia cabecera | La misma decisión de Ajustes (T04) | Claudia Elias (T09) |
 | 2026-11-28 | «Cerrar sesión» pasa del perfil a **Ajustes y dispositivos**, como botón secundario al final | En Figma el perfil ya no lo tiene, y Ajustes es donde se esperan las opciones de la cuenta | Teffx410 (T04) |
 | 2026-11-28 | Las filas de Ajustes sin pantalla avisan «… estará disponible pronto»; «Editar perfil» no se muestra | No hay pantallas para esos destinos todavía (Kora es de T12) y un botón que no hace nada confunde | Teffx410 (T04) |
 | 2026-11-28 | Ajustes se abre como ruta de la pila, sin la barra inferior que muestra Figma | Meterla dentro de la pestaña exige una pila anidada en Mi Perfil; se puede hacer si el equipo lo pide | Teffx410 (T04) |
