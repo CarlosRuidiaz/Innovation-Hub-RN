@@ -54,6 +54,11 @@ describe("robleConfig", () => {
     expect(client.currentUserId).toBeNull();
   });
 
+  it("el chat va a Roble solo si se pide", () => {
+    expect(loadWith({ EXPO_PUBLIC_TEAM_CHAT: "roble" }).useRemoteTeamChat).toBe(true);
+    expect(loadWith({ EXPO_PUBLIC_TEAM_CHAT: undefined }).useRemoteTeamChat).toBe(false);
+  });
+
   it("EXPO_PUBLIC_DATA_SOURCE=local elige los datos en memoria", () => {
     expect(loadWith({ EXPO_PUBLIC_DATA_SOURCE: "local" }).useLocalData).toBe(true);
     expect(loadWith({ EXPO_PUBLIC_DATA_SOURCE: undefined }).useLocalData).toBe(false);

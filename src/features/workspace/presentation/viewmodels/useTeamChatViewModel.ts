@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useRef, useState } from "react";
 
 import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { newTeamMessage, TeamMessage } from "../../domain/entities/TeamMessage";
 import { TeamChatRepository } from "../../domain/repositories/TeamChatRepository";
+import { failureMessage } from "../failureMessage";
 import { useTeamAccess } from "./useTeamAccess";
+
+const POLL_MS = 5000;
 
 // El chat del equipo: solo lo leen y escriben el lider y los miembros.
 export function useTeamChatViewModel(project: Project) {
   const repository = useInject<TeamChatRepository>(TOKENS.TeamChatRepo);
   const { access, members, profile, retry } = useTeamAccess(project);
   const [messages, setMessages] = useState<TeamMessage[]>([]);
-  const [failed, setFailed] = useState(false);
+  // El motivo del ultimo fallo al leer, o nada.
+  const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
 
   const projectId = project.id ?? "";
@@ -22,19 +27,30 @@ export function useTeamChatViewModel(project: Project) {
     () =>
       repository.getMessages(projectId).then(
         (found) => {
-          setMessages(found);
-          setFailed(false);
+          // Sin novedades se deja la misma lista, para no mover la pantalla.
+          setMessages((prev) =>
+            prev.length === found.length && prev.at(-1)?.id === found.at(-1)?.id ? prev : found,
+          );
+          setError(null);
         },
-        () => setFailed(true),
+        (e) => setError(failureMessage(e)),
       ),
     [repository, projectId],
   );
 
-  useEffect(() => {
-    if (access === "allowed") reload();
-  }, [access, reload]);
+  // Mientras la pantalla esta a la vista se vuelven a pedir cada pocos
+  // segundos: Roble no avisa de los cambios en sus tablas.
+  useFocusEffect(
+    useCallback(() => {
+      if (access !== "allowed") return;
+      reload();
+      const timer = setInterval(reload, POLL_MS);
+      return () => clearInterval(timer);
+    }, [access, reload]),
+  );
 
-  // Devuelve verdadero si se envio. Un segundo toque no lo envia dos veces.
+  // Devuelve verdadero si se envio; si falla, la excepcion llega a la pantalla.
+  // Un segundo toque no lo envia dos veces.
   const send = useCallback(
     async (text: string): Promise<boolean> => {
       const trimmed = text.trim();
@@ -44,8 +60,6 @@ export function useTeamChatViewModel(project: Project) {
         await repository.sendMessage(
           newTeamMessage({ projectId, authorId: myId, authorName: profile?.fullName ?? "", text: trimmed }),
         );
-      } catch {
-        return false;
       } finally {
         sending.current = false;
       }
@@ -55,5 +69,5 @@ export function useTeamChatViewModel(project: Project) {
     [access, repository, projectId, myId, profile, reload],
   );
 
-  return { access, members, myId, messages, failed, send, reload, retry };
+  return { access, members, myId, messages, error, send, reload, retry };
 }

@@ -12,6 +12,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { TeamMessage } from "../../domain/entities/TeamMessage";
 import { AccessGate } from "../components/AccessGate";
 import { ComposeBar } from "../components/ComposeBar";
+import { failureMessage } from "../failureMessage";
 import { whenOf } from "../format";
 import { useTeamChatViewModel } from "../viewmodels/useTeamChatViewModel";
 
@@ -23,9 +24,12 @@ export default function TeamChatScreen() {
   const list = useRef<FlatList<TeamMessage>>(null);
 
   const send = async (text: string) => {
-    const sent = await vm.send(text);
-    if (!sent) snackbar("No pudimos enviar el mensaje. Inténtalo de nuevo.");
-    return sent;
+    try {
+      return await vm.send(text);
+    } catch (e) {
+      snackbar(`No pudimos enviar el mensaje. ${failureMessage(e)}`);
+      return false;
+    }
   };
 
   return (
@@ -46,8 +50,8 @@ export default function TeamChatScreen() {
       </View>
       {vm.access !== "allowed" ? (
         <AccessGate access={vm.access} onRetry={vm.retry} />
-      ) : vm.failed && vm.messages.length === 0 ? (
-        <AccessGate access="failed" onRetry={vm.reload} />
+      ) : vm.error != null && vm.messages.length === 0 ? (
+        <AccessGate access="failed" detail={vm.error} onRetry={vm.reload} />
       ) : (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <FlatList

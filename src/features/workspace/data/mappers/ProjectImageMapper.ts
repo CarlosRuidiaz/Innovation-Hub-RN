@@ -9,7 +9,7 @@ export const ProjectImageMapper = {
       id: idOf(row),
       projectId: textOf(row.project_id),
       updateId: textOf(row.update_id),
-      updateTitle: textOf(row.update_title),
+      title: textOf(row.title),
       uri: textOf(row.uri),
       createdAt: dateOrNull(row.created_at) ?? new Date(0),
     };
@@ -19,7 +19,7 @@ export const ProjectImageMapper = {
     return {
       project_id: i.projectId,
       update_id: i.updateId,
-      update_title: i.updateTitle,
+      title: i.title,
       uri: i.uri,
       created_at: toFlutterIso(i.createdAt),
     };

@@ -2,7 +2,8 @@ import { LocalRows } from "@/src/core/data/LocalRows";
 import { Row } from "@/src/core/roble/guard";
 import { GalleryDataSource } from "./GalleryDataSource";
 
-// Las fotos guardadas solo en este dispositivo: Roble no recibe archivos.
+// Las fotos guardadas solo en este dispositivo: Roble guarda
+// archivos solo en un bucket S3 conectado al proyecto, y no hay ninguno.
 export class GalleryDeviceDataSource implements GalleryDataSource {
   private readonly rows = new LocalRows("innovation-hub.project_images");
 

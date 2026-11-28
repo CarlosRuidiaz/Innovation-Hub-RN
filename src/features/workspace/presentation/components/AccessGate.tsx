@@ -7,7 +7,14 @@ import { TeamAccess } from "../viewmodels/useTeamAccess";
 
 // Lo que ve quien todavia no puede entrar a una pantalla del equipo: cargando,
 // sin permiso o un fallo con su reintento.
-export function AccessGate({ access, onRetry }: { access: Exclude<TeamAccess, "allowed">; onRetry: () => void }) {
+type Props = {
+  access: Exclude<TeamAccess, "allowed">;
+  onRetry: () => void;
+  // El motivo del fallo, si se conoce.
+  detail?: string | null;
+};
+
+export function AccessGate({ access, onRetry, detail }: Props) {
   return (
     <View style={styles.center}>
       {access === "loading" ? (
@@ -17,6 +24,7 @@ export function AccessGate({ access, onRetry }: { access: Exclude<TeamAccess, "a
       ) : (
         <>
           <Text style={styles.text}>No pudimos cargar esta pantalla.</Text>
+          {detail ? <Text style={styles.text}>{detail}</Text> : null}
           <PrimaryButton label="Reintentar" onPress={onRetry} />
         </>
       )}
