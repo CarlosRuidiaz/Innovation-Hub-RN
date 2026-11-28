@@ -88,7 +88,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | --- | --- | --- | --- | --- | --- | --- |
 | T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | En revisión | Carlos Ruidiaz | `docs/contexto-equipo` |
 | T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
-| T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | Pendiente | | |
+| T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | En curso | Teffx410 | `feat/kora-componentes` |
 | T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Pendiente | | |
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Pendiente | | |
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | Pendiente | | |
