@@ -191,17 +191,19 @@ const styles = StyleSheet.create({
   root: { flex: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.gapXl },
   backdrop: { backgroundColor: AppColors.backdrop },
   dialog: {
-    backgroundColor: AppColors.card,
+    // Dialogo centrado de KORA: borde de tinta de 1.5, radio de dialogo, sin
+    // sombra y con el velo detras.
+    backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.sheetRadius,
+    borderRadius: AppTokens.dialogRadius,
     paddingHorizontal: AppTokens.gapM,
     paddingTop: AppTokens.gapL,
     paddingBottom: AppTokens.gapS,
   },
-  helper: { ...AppTypography.labelLarge, color: AppColors.secondary, paddingHorizontal: AppTokens.gapS },
+  helper: { ...AppTypography.labelLarge, color: AppColors.muted, paddingHorizontal: AppTokens.gapS },
   headline: { ...AppTypography.headlineMedium, paddingHorizontal: AppTokens.gapS, marginTop: AppTokens.gapS },
-  divider: { height: AppTokens.borderWidth, backgroundColor: AppColors.ink, marginVertical: AppTokens.gapM },
+  divider: { height: AppTokens.hairline, backgroundColor: AppColors.divider, marginVertical: AppTokens.gapM },
   monthRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -220,11 +222,11 @@ const styles = StyleSheet.create({
   },
   weekDay: { ...AppTypography.bodySmall, lineHeight: AppTokens.calendarDaySize },
   day: { alignItems: "center", justifyContent: "center", borderRadius: AppTokens.pillRadius },
-  today: { borderWidth: AppTokens.borderWidth, borderColor: AppColors.persimmon },
-  selected: { backgroundColor: AppColors.persimmon },
+  today: { borderWidth: AppTokens.borderWidth, borderColor: AppColors.primary },
+  selected: { backgroundColor: AppColors.primary },
   dayLabel: AppTypography.bodyMedium,
   dayDisabled: { color: AppColors.disabledText },
-  todayLabel: { color: AppColors.persimmon },
+  todayLabel: { color: AppColors.primary },
   selectedLabel: { color: AppColors.white },
   actions: { flexDirection: "row", justifyContent: "flex-end", marginTop: AppTokens.gapS },
 });
