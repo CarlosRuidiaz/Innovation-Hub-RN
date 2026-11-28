@@ -68,7 +68,7 @@ function Tabs() {
         screenOptions={{ ...headerLook, sceneStyle: { backgroundColor: AppColors.paper } }}
       >
         <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Innovation Hub" }} />
-        <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos" }} />
+        <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos", headerShown: false }} />
         <Tab.Screen name="Create" component={NoScreen} />
         <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
         {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}

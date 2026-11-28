@@ -47,12 +47,12 @@ export function CompactProjectCard({ project, bottomWidget, trailing, onTap, tes
 
 const styles = StyleSheet.create({
   cardMargin: {
-    marginHorizontal: AppTokens.gapL,
+    marginHorizontal: AppTokens.screenPadding,
     marginBottom: AppTokens.gapM,
   },
   contentRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: AppTokens.gapM,
   },
   side: {

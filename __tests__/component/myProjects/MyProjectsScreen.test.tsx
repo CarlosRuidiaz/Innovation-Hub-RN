@@ -117,7 +117,7 @@ describe("MyProjectsScreen (my_projects_view_test.dart y Kora 12KB)", () => {
     render();
 
     expect(await screen.findByText("Mi primer proyecto")).toBeTruthy();
-    expect(screen.getByText("1 pendiente")).toBeTruthy();
+    expect(screen.getByText("1 postulación pendiente")).toBeTruthy();
   });
 
   it("pestaña creados vacia muestra mensaje y boton", async () => {

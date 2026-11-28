@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   },
   projectsList: {
     gap: 0,
-    marginHorizontal: -AppTokens.gapL,
+    marginHorizontal: -AppTokens.screenPadding,
   },
   roleText: {
     ...AppTypography.bodySmall,
