@@ -1,60 +1,106 @@
-// Identidad visual "Cartelera": los mismos valores de `lib/core/app_tokens.dart`
-// de la app Flutter, con los mismos nombres. Este archivo es la UNICA fuente de
-// color, medida y tipografia: ninguna pantalla escribe un color o un tamaño
-// suelto.
+// Diseño KORA (zona NEGRO de Figma, «Prototipo integrado 2»): los valores de
+// `docs/diseno/guia-de-estilo.md`. Este archivo es la ÚNICA fuente de color,
+// medida y tipografía: ninguna pantalla escribe un color o un tamaño suelto.
 
 export const AppColors = {
-  // Fondo de la app: papel.
-  paper: "#F5F0E6",
-  // Fondo de tarjetas y superficies elevadas.
-  card: "#FFFCF5",
-  // Texto principal y bordes.
-  ink: "#17150F",
-  // Texto secundario y bordes suaves.
-  secondary: "#6B665A",
-  // Acento principal (acciones destacadas, pestaña activa).
-  persimmon: "#E8552F",
-  // Acento de apoyo.
-  petrol: "#0F5C56",
-  // Acento de atencion.
-  gold: "#F2B705",
-  // Trazo de los rayados decorativos sobre papel (tarjetas de la vitrina).
-  hatch: "#DFD7C2",
-  // Texto sobre un fondo de color fuerte: la unica excepcion permitida en
-  // Flutter (`Colors.white`).
+  // ── Paleta KORA (guía de estilo, sección 1) ──
+  // Fondo de todas las pantallas (opción D de los ejemplos).
+  background: "#FAF8FD",
+  // Tarjetas, hojas, campos y botones secundarios.
+  surface: "#FFFFFF",
+  // Texto principal, bordes y sombras.
+  ink: "#1E1630",
+  // Texto secundario, ayudas y línea de los recuadros punteados.
+  muted: "#6B6282",
+  // Botón principal, píldora seleccionada y etapa Prototype.
+  primary: "#3C00A0",
+  // Enlaces de texto («Ver más», «Comentar la idea») e íconos de sección.
+  accent: "#7C3AED",
+  // Etapa Idea y avatares.
+  lilac: "#A855F7",
+  // Etapa Team Formation y barras de avance. Nunca en bordes ni sombras.
+  orange: "#FF6B3D",
+  // Superficie suave: «Apoyando», recuadros para subir imágenes, «+ Agregar habilidad».
+  lavender: "#F0E9FF",
+  // Líneas divisorias finas entre filas.
+  divider: "#E9E3F5",
+  // Texto sobre un fondo de color fuerte.
   white: "#FFFFFF",
-  // El velo detras de una hoja: el `Colors.black54` que pone Flutter por
-  // omision en `showModalBottomSheet`.
-  backdrop: "rgba(0, 0, 0, 0.54)",
-  // Un boton deshabilitado: lo que pone Flutter por omision, la tinta al 12 %
-  // de fondo y al 38 % en el texto.
-  disabledBackground: "rgba(23, 21, 15, 0.12)",
-  disabledText: "rgba(23, 21, 15, 0.38)",
-  // Kora: el papel al 85 %, para el texto chico sobre el bloque persimmon de la
-  // frase de la comunidad.
-  paperMuted: "rgba(245, 240, 230, 0.85)",
-  // El blanco al 80 % (el subtitulo del banner de la vitrina) y la tinta al
-  // 15 % (las lineas finas de la gestion de postulantes).
+  // El velo detrás de hojas inferiores y diálogos: `ink` al 35 %.
+  backdrop: "rgba(30, 22, 48, 0.35)",
+  // Un botón deshabilitado: `ink` al 12 % de fondo y al 38 % en el texto.
+  disabledBackground: "rgba(30, 22, 48, 0.12)",
+  disabledText: "rgba(30, 22, 48, 0.38)",
+  // `ink` al 15 %: líneas finas.
+  inkFaint: "rgba(30, 22, 48, 0.15)",
+  // El blanco al 80 %: texto secundario sobre un bloque de color.
   whiteMuted: "rgba(255, 255, 255, 0.8)",
-  inkFaint: "rgba(23, 21, 15, 0.15)",
+
+  // ── Nombres de la identidad «Cartelera», de transición ──
+  // Las pantallas todavía los usan. Apuntan al color KORA que cumple el mismo
+  // papel, para que toda la app cambie de paleta sin tocar cada pantalla. T03
+  // y las tareas de pantallas los reemplazan por los nombres de arriba; cuando
+  // nadie los use, se borran.
+  paper: "#FAF8FD", // → background
+  card: "#FFFFFF", // → surface
+  secondary: "#6B6282", // → muted
+  persimmon: "#3C00A0", // → primary (la acción destacada)
+  petrol: "#7C3AED", // → accent
+  gold: "#FF6B3D", // → orange (el acento de atención)
+  hatch: "#E9E3F5", // → divider
+  paperMuted: "rgba(250, 248, 253, 0.85)", // → background al 85 %
 } as const;
 
-// Colores de las seis etapas de un proyecto. Viven en la UI: la entidad no sabe
-// de colores.
+// Colores de las seis etapas de un proyecto (guía de estilo, sección 1). Viven
+// en la UI: la entidad no sabe de colores.
 export const AppStageColors = {
-  idea: "#F2B705",
-  teamFormation: "#E8552F",
-  research: "#2D5BFF",
-  prototype: "#0F5C56",
-  testing: "#6B4EE6",
-  finished: "#17150F",
+  idea: "#A855F7",
+  teamFormation: "#FF6B3D",
+  research: "#3B82F6",
+  prototype: "#3C00A0",
+  testing: "#0A717A",
+  finished: "#1E1630",
 } as const;
 
-// Medidas del sistema: radio 4, borde 1.5 y sombra dura de 3 sin difuminado.
+// Medidas del sistema KORA: borde negro de 1.5 y sombra dura de 3 · 3 sin
+// difuminado (guía de estilo, secciones 3 y 4).
 export const AppTokens = {
-  radius: 4,
   borderWidth: 1.5,
   shadowOffset: 3,
+
+  // Radios KORA: tarjeta 20, campo de texto 15, diálogo centrado 18, recuadro
+  // punteado 14 y portada del detalle 24 (abajo). La hoja inferior, más abajo.
+  cardRadius: 20,
+  fieldRadius: 15,
+  dialogRadius: 18,
+  dashedRadius: 14,
+  coverRadius: 24,
+  // El radio 4 de «Cartelera», de transición: lo usan los componentes que T03
+  // pasa a los radios de arriba.
+  radius: 4,
+
+  // Bordes KORA: chip de 1, notificación no leída de 2 y el punteado 4 · 3 de
+  // los recuadros para subir imágenes.
+  chipBorderWidth: 1,
+  unreadBorderWidth: 2,
+  dashLength: 4,
+  dashGap: 3,
+
+  // Medidas KORA (sección 4): margen lateral, altos de botón, campo, área de
+  // texto y chip, relleno del chip, separaciones, ícono del título de sección,
+  // alto de la portada del detalle y alto de la barra inferior.
+  screenPadding: 24,
+  buttonHeight: 50,
+  fieldHeight: 44,
+  textAreaHeight: 90,
+  chipHeight: 28,
+  chipPaddingH: 11,
+  chipPaddingV: 6,
+  chipGap: 7,
+  sectionGap: 20,
+  sectionIconSize: 22,
+  coverHeight: 182,
+  navBarHeight: 69,
 
   // Espaciados usados en las pantallas.
   gapXs: 4,
@@ -63,8 +109,8 @@ export const AppTokens = {
   gapL: 16,
   gapXl: 24,
 
-  // Las hojas que suben desde abajo redondean el borde de arriba con 3 radios.
-  sheetRadius: 12,
+  // Las hojas que suben desde abajo redondean solo el borde de arriba.
+  sheetRadius: 24,
   // Las pildoras son redondas del todo.
   pillRadius: 999,
   // Iconos de los estados vacios.
@@ -77,7 +123,7 @@ export const AppTokens = {
   buttonPaddingH: 20,
   buttonPaddingV: 14,
   // Relleno a los lados de una pildora.
-  pillPaddingH: 10,
+  pillPaddingH: 11,
   // El cuadro del tipo de innovacion: en la cartelera y en las tarjetas compactas.
   typeTileSize: 44,
   typeTileSizeSmall: 36,
@@ -151,20 +197,25 @@ export const AppTokens = {
   sectionLetterSpacing: 1,
 } as const;
 
-// Las familias cargadas en `App.tsx`. En React Native cada peso es una fuente
-// distinta: `fontWeight` no elige el archivo, el nombre de la familia si.
+// Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
+// Fraunces Bold para los títulos (guía de estilo, sección 2). En React Native
+// cada peso es una fuente distinta: `fontWeight` no elige el archivo, el
+// nombre de la familia sí.
 export const AppFonts = {
-  displaySemiBold: "Fraunces_600SemiBold",
   displayBold: "Fraunces_700Bold",
-  // Kora: la frase de la comunidad.
+  // De transición: los títulos KORA van en Fraunces Bold. Se conserva mientras
+  // algún texto lo use.
+  displaySemiBold: "Fraunces_600SemiBold",
+  // La frase de la comunidad.
   displaySemiBoldItalic: "Fraunces_600SemiBold_Italic",
-  body: "Archivo_400Regular",
-  // Kora: el mensaje del postulante.
-  bodyItalic: "Archivo_400Regular_Italic",
-  // Kora: las etiquetas de las cifras.
-  bodyMedium: "Archivo_500Medium",
-  bodySemiBold: "Archivo_600SemiBold",
-  bodyBold: "Archivo_700Bold",
+  body: "Sora_400Regular",
+  // Sora no tiene cursiva: el mensaje del postulante usa la regular.
+  bodyItalic: "Sora_400Regular",
+  // Las etiquetas de las cifras.
+  bodyMedium: "Sora_500Medium",
+  bodySemiBold: "Sora_600SemiBold",
+  bodyBold: "Sora_700Bold",
+  bodyExtraBold: "Sora_800ExtraBold",
 } as const;
 
 type TextStyleToken = {
@@ -175,54 +226,63 @@ type TextStyleToken = {
   letterSpacing?: number;
 };
 
-// La tabla de tipografia de `app_theme.dart`: Fraunces para titulares, Archivo
-// para todo lo demas, con los mismos tamaños y pesos.
+// La tabla de tipografía KORA (guía de estilo, sección 2). Regla de Fraunces:
+// va en Fraunces todo texto de 20 o más, los títulos de tarjeta y los de
+// pantalla; botones, píldoras, pestañas, barra inferior y títulos de sección
+// se quedan en Sora.
 export const AppTypography = {
   displayLarge: { fontFamily: AppFonts.displayBold, fontSize: 32, color: AppColors.ink },
+  // Título de pantalla: «Mis proyectos», «Filtros», el nombre del proyecto en el detalle.
+  screenTitle: { fontFamily: AppFonts.displayBold, fontSize: 27, color: AppColors.ink },
   headlineMedium: { fontFamily: AppFonts.displayBold, fontSize: 26, color: AppColors.ink },
-  // El titulo de la barra de arriba (`appBarTheme.titleTextStyle`).
+  // El título de la barra de arriba.
   appBarTitle: { fontFamily: AppFonts.displayBold, fontSize: 22, color: AppColors.ink },
   titleLarge: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.ink },
-  titleMedium: { fontFamily: AppFonts.displaySemiBold, fontSize: 16, color: AppColors.ink },
-  bodyLarge: { fontFamily: AppFonts.body, fontSize: 15, color: AppColors.ink },
-  bodyMedium: { fontFamily: AppFonts.body, fontSize: 13.5, color: AppColors.ink },
-  bodySmall: { fontFamily: AppFonts.body, fontSize: 12, color: AppColors.secondary },
-  labelLarge: { fontFamily: AppFonts.bodySemiBold, fontSize: 14, color: AppColors.ink },
+  // Título de tarjeta: el nombre del proyecto en la cartelera y en la vitrina.
+  titleMedium: { fontFamily: AppFonts.displayBold, fontSize: 16, color: AppColors.ink },
+  // Título de sección: «Sobre el proyecto», «Equipo». Va con un ícono de 22.
+  sectionTitle: { fontFamily: AppFonts.bodyBold, fontSize: 18, color: AppColors.ink },
+  bodyLarge: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.ink },
+  bodyMedium: { fontFamily: AppFonts.body, fontSize: 13, color: AppColors.ink },
+  bodySmall: { fontFamily: AppFonts.body, fontSize: 12, color: AppColors.muted },
+  // Etiqueta de campo: «Nombre del prototipo», «Descripción».
+  labelLarge: { fontFamily: AppFonts.bodySemiBold, fontSize: 13, color: AppColors.ink },
+  // Texto pequeño: contadores, «Busca: …».
+  small: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.muted },
   // Texto de los botones principal y secundario.
-  button: { fontFamily: AppFonts.bodySemiBold, fontSize: 15, color: AppColors.ink },
-  // Pestañas de arriba (`tabBarTheme`).
+  button: { fontFamily: AppFonts.bodyBold, fontSize: 15, color: AppColors.ink },
+  // Pestañas de arriba.
   tab: { fontFamily: AppFonts.bodySemiBold, fontSize: 14, color: AppColors.ink },
   // Etiquetas de la barra inferior.
   navLabel: { fontFamily: AppFonts.body, fontSize: 10, color: AppColors.ink },
   // La de la pestaña activa, en negrita.
   navLabelActive: { fontFamily: AppFonts.bodyBold, fontSize: 10, color: AppColors.ink },
   // Etiqueta, pista y contador de los campos de texto.
-  field: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.secondary },
-  // Texto de una pildora.
-  pill: { fontFamily: AppFonts.bodySemiBold, fontSize: 11.5, color: AppColors.ink, lineHeight: 14 },
-  // Kora: "COMUNIDAD DE INNOVACIÓN" y la frase de abajo, sobre persimmon.
+  field: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.muted },
+  // Texto de una píldora o chip: etapas, habilidades, filtros.
+  pill: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.ink, lineHeight: 14 },
+  // «COMUNIDAD DE INNOVACIÓN» y la frase de abajo, sobre un bloque de color.
   communityKicker: { fontFamily: AppFonts.bodySemiBold, fontSize: 10.5, color: AppColors.paperMuted, letterSpacing: 1.2 },
-  communityPhrase: { fontFamily: AppFonts.displaySemiBoldItalic, fontSize: 17, color: AppColors.paper },
-  // Kora: las cifras de Explorar, el numero y su etiqueta.
-  statNumber: { fontFamily: AppFonts.displayBold, fontSize: 22, color: AppColors.persimmon },
-  statLabel: { fontFamily: AppFonts.bodyMedium, fontSize: 11.5, color: AppColors.ink, lineHeight: 14 },
-  // Kora: los contadores de miembros y seguidores bajo el icono de la tarjeta.
-  counter: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.secondary },
-  // Kora: el mensaje del postulante, en cursiva.
-  quote: { fontFamily: AppFonts.bodyItalic, fontSize: 13.5, color: AppColors.ink },
+  communityPhrase: { fontFamily: AppFonts.displaySemiBoldItalic, fontSize: 17, color: AppColors.background },
+  // Cifras destacadas: «128 Proyectos · 34 Ideas · 51 Buscan equipo».
+  statNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.primary },
+  statLabel: { fontFamily: AppFonts.bodyMedium, fontSize: 11, color: AppColors.ink, lineHeight: 14 },
+  // Los contadores 👤 y ♡ de las tarjetas.
+  counter: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.muted },
+  // El mensaje del postulante.
+  quote: { fontFamily: AppFonts.bodyItalic, fontSize: 13, color: AppColors.ink },
   // Las iniciales dentro de un avatar: blancas sobre color en el equipo, de
   // tinta y mas chicas en las tareas.
   avatarInitials: { fontFamily: AppFonts.bodyBold, fontSize: 16, color: AppColors.white },
   avatarInitialsSmall: { fontFamily: AppFonts.bodyBold, fontSize: 11, color: AppColors.ink },
-  // La fecha de un avance en la bitacora (`labelSmall` con espaciado de 1).
-  timelineDate: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.secondary, letterSpacing: 1 },
-  // El titulo de los resultados de una encuesta: el `headlineSmall` que Flutter
-  // deja con su tamaño por omision.
-  headlineSmall: { fontFamily: AppFonts.body, fontSize: 24, color: AppColors.ink },
-  // Una pestaña de arriba sin elegir (`unselectedLabelStyle`).
-  tabUnselected: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.secondary },
-  // El conteo de cada opcion en los resultados de una encuesta, en negrita.
-  resultCount: { fontFamily: AppFonts.bodyBold, fontSize: 13.5, color: AppColors.ink },
+  // La fecha de un avance en la bitácora.
+  timelineDate: { fontFamily: AppFonts.bodySemiBold, fontSize: 11, color: AppColors.muted, letterSpacing: 1 },
+  // El título de los resultados de una encuesta (24: va en Fraunces).
+  headlineSmall: { fontFamily: AppFonts.displayBold, fontSize: 24, color: AppColors.ink },
+  // Una pestaña de arriba sin elegir.
+  tabUnselected: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.muted },
+  // El conteo de cada opción en los resultados de una encuesta, en negrita.
+  resultCount: { fontFamily: AppFonts.bodyBold, fontSize: 13, color: AppColors.ink },
 } as const satisfies Record<string, TextStyleToken>;
 
 // Elige tinta o blanco para el texto segun el brillo del fondo, como

@@ -1,11 +1,5 @@
-import {
-  Archivo_400Regular,
-  Archivo_400Regular_Italic,
-  Archivo_500Medium,
-  Archivo_600SemiBold,
-  Archivo_700Bold,
-} from "@expo-google-fonts/archivo";
 import { Fraunces_600SemiBold, Fraunces_600SemiBold_Italic, Fraunces_700Bold } from "@expo-google-fonts/fraunces";
+import { Sora_400Regular, Sora_500Medium, Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold } from "@expo-google-fonts/sora";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native";
@@ -67,18 +61,18 @@ export function AppRoot({ container }: { container?: Container }) {
         // Load anything the first screen needs here (fonts, saved preferences, session...).
         // Paper dibuja sus iconos con MaterialCommunityIcons; la app, con
         // MaterialIcons (los mismos nombres de Flutter). Y las dos familias de
-        // Cartelera: Fraunces para titulares y Archivo para el resto.
+        // KORA: Fraunces para los títulos y Sora para el resto.
         await Font.loadAsync({
           ...MaterialCommunityIcons.font,
           ...MaterialIcons.font,
           Fraunces_600SemiBold,
           Fraunces_600SemiBold_Italic,
           Fraunces_700Bold,
-          Archivo_400Regular,
-          Archivo_400Regular_Italic,
-          Archivo_500Medium,
-          Archivo_600SemiBold,
-          Archivo_700Bold,
+          Sora_400Regular,
+          Sora_500Medium,
+          Sora_600SemiBold,
+          Sora_700Bold,
+          Sora_800ExtraBold,
         });
       } catch (e) {
         console.warn(e);
