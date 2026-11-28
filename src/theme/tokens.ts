@@ -102,6 +102,16 @@ export const AppTokens = {
   coverHeight: 182,
   navBarHeight: 69,
 
+  // Componentes de T03 que la guía nombra sin medida (provisionales: revisar
+  // contra Figma). La casilla de tareas y términos: cuadro de 22 con radio 6 y
+  // la marca de 16. El botón redondo de volver sobre la portada del detalle
+  // (36) y el ícono blanco del tipo de innovación en la portada sin foto (48).
+  checkboxSize: 22,
+  checkboxRadius: 6,
+  checkboxIconSize: 16,
+  coverButtonSize: 36,
+  coverIconSize: 48,
+
   // Espaciados usados en las pantallas.
   gapXs: 4,
   gapS: 8,
