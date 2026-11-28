@@ -6,9 +6,13 @@ import { StyleSheet, View } from "react-native";
 import { BackButton } from "../core/components/BackButton";
 import ApplicationStatusScreen from "../features/application/presentation/screens/ApplicationStatusScreen";
 import { useSession } from "../features/auth/presentation/context/SessionContext";
+import CommunityWelcomeScreen from "../features/auth/presentation/screens/CommunityWelcomeScreen";
 import CompleteProfileScreen from "../features/auth/presentation/screens/CompleteProfileScreen";
 import LoginScreen from "../features/auth/presentation/screens/LoginScreen";
+import ProfileReadyScreen from "../features/auth/presentation/screens/ProfileReadyScreen";
+import RecoverPasswordScreen from "../features/auth/presentation/screens/RecoverPasswordScreen";
 import SignupScreen from "../features/auth/presentation/screens/SignupScreen";
+import WelcomeScreen from "../features/auth/presentation/screens/WelcomeScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
 import NotificationsScreen from "../features/notifications/presentation/screens/NotificationsScreen";
@@ -86,11 +90,19 @@ function Tabs() {
 // pagina en Flutter; la vitrina y el prototipo pintan su propia cabecera, como
 // alla.
 export default function RootNavigator() {
-  const { isLogged } = useSession();
+  const { isLogged, onboarding } = useSession();
   return (
     <Stack.Navigator screenOptions={stackOptions}>
       {isLogged ? (
         <>
+          {/* Recien creada la cuenta, la app abre en «¡Todo listo!». Al cerrar
+              la bienvenida, `onboarding` se apaga y las dos rutas se van. */}
+          {onboarding ? (
+            <>
+              <Stack.Screen name="ProfileReady" component={ProfileReadyScreen} options={{ headerShown: false }} />
+              <Stack.Screen name="CommunityWelcome" component={CommunityWelcomeScreen} options={{ headerShown: false }} />
+            </>
+          ) : null}
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={({ route }) => ({ title: route.params.project.title })} />
           <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ title: "Nueva idea de proyecto" }} />
@@ -109,9 +121,11 @@ export default function RootNavigator() {
         </>
       ) : (
         <>
+          <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Signup" component={SignupScreen} options={{ title: "Crear cuenta" }} />
-          <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} options={{ title: "Completa tu perfil" }} />
+          <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="RecoverPassword" component={RecoverPasswordScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} options={{ headerShown: false }} />
         </>
       )}
     </Stack.Navigator>

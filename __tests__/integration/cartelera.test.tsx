@@ -5,6 +5,7 @@ import { AppRoot } from "@/App";
 import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import LoginScreen from "@/src/features/auth/presentation/screens/LoginScreen";
+import WelcomeScreen from "@/src/features/auth/presentation/screens/WelcomeScreen";
 import { HomeTabKeys } from "@/src/navigation/BottomBar";
 
 // `integration_test/cartelera_test.dart`: la app entera con datasources en
@@ -23,6 +24,9 @@ function startApp() {
 }
 
 async function logIn() {
+  // KORA abre en la bienvenida: de ahi se va a iniciar sesion.
+  const welcome = screen.queryByTestId(WelcomeScreen.loginButtonKey) ?? (screen.queryByTestId(LoginScreen.key) ? null : await screen.findByTestId(WelcomeScreen.loginButtonKey));
+  if (welcome) fireEvent.press(welcome);
   fireEvent.changeText(await screen.findByTestId(LoginScreen.emailFieldKey), email);
   fireEvent.changeText(screen.getByTestId(LoginScreen.passwordFieldKey), password);
   fireEvent.press(screen.getByTestId(LoginScreen.submitButtonKey));

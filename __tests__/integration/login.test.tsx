@@ -5,6 +5,7 @@ import { AppRoot } from "@/App";
 import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import LoginScreen from "@/src/features/auth/presentation/screens/LoginScreen";
+import WelcomeScreen from "@/src/features/auth/presentation/screens/WelcomeScreen";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
 import SettingsScreen from "@/src/features/profile/presentation/screens/SettingsScreen";
 import { HomeTabKeys } from "@/src/navigation/BottomBar";
@@ -31,6 +32,9 @@ function startApp() {
 }
 
 async function logIn(withPassword: string) {
+  // KORA abre en la bienvenida: de ahi se va a iniciar sesion.
+  const welcome = screen.queryByTestId(WelcomeScreen.loginButtonKey) ?? (screen.queryByTestId(LoginScreen.key) ? null : await screen.findByTestId(WelcomeScreen.loginButtonKey));
+  if (welcome) fireEvent.press(welcome);
   fireEvent.changeText(await screen.findByTestId(LoginScreen.emailFieldKey), email);
   fireEvent.changeText(screen.getByTestId(LoginScreen.passwordFieldKey), withPassword);
   fireEvent.press(screen.getByTestId(LoginScreen.submitButtonKey));
@@ -39,6 +43,7 @@ async function logIn(withPassword: string) {
 describe("flujo: login y cierre de sesion", () => {
   it("una contraseña incorrecta se queda en el login con un aviso, y la correcta entra al inicio", async () => {
     const data = startApp();
+    fireEvent.press(await screen.findByTestId(WelcomeScreen.loginButtonKey));
     expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
 
     // 1. Contraseña incorrecta: no entra y avisa.
@@ -54,7 +59,7 @@ describe("flujo: login y cierre de sesion", () => {
     expect(data.session?.email).toBe(email);
   });
 
-  it("el perfil muestra a quien entro y cerrar sesion devuelve al login", async () => {
+  it("el perfil muestra a quien entro y cerrar sesion devuelve a la bienvenida", async () => {
     const data = startApp();
     await logIn(password);
     await screen.findByTestId(HomeTabKeys.page);
@@ -65,11 +70,11 @@ describe("flujo: login y cierre de sesion", () => {
     expect((await screen.findAllByText("Ana Pérez")).length).toBeGreaterThan(0);
 
     // 4. Cerrar sesion, en Ajustes (el engranaje del perfil), pide
-    // confirmacion y luego vuelve al login.
+    // confirmacion y luego vuelve a la bienvenida.
     fireEvent.press(screen.getByTestId(ProfileScreen.settingsKey));
     fireEvent.press(await screen.findByTestId(SettingsScreen.logoutButtonKey));
     fireEvent.press(await screen.findByTestId(SettingsScreen.logoutConfirmButtonKey));
-    expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
+    expect(await screen.findByTestId(WelcomeScreen.key)).toBeTruthy();
     expect(data.session).toBeNull();
   });
 });

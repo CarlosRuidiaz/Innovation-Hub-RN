@@ -29,11 +29,12 @@ describe("LoginScreen", () => {
   it("los campos y los botones son visibles", async () => {
     renderLogin();
     expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
-    expect(screen.getByText("Innovation Hub")).toBeTruthy();
+    expect(screen.getByText("Iniciar sesión")).toBeTruthy();
     expect(screen.getByTestId(LoginScreen.emailFieldKey)).toBeTruthy();
     expect(screen.getByTestId(LoginScreen.passwordFieldKey)).toBeTruthy();
     expect(screen.getByText("Entrar")).toBeTruthy();
-    expect(screen.getByText("Crear cuenta")).toBeTruthy();
+    expect(screen.getByText("¿No tienes cuenta? Regístrate")).toBeTruthy();
+    expect(screen.getByText("¿Olvidaste tu contraseña?")).toBeTruthy();
   });
 
   it("un correo que no es de uninorte muestra error de validacion", async () => {

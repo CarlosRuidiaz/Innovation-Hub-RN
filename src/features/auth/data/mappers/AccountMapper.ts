@@ -18,13 +18,24 @@ export const AccountMapper = {
   // `roble_authentication_source.dart`: la app Flutter lee el perfil de aqui,
   // asi que una cuenta creada en React Native se ve completa alla. La bio va
   // recortada y solo si tiene algo.
-  toExtra(data: Pick<SignUpData, "academicProgram" | "semester" | "skills" | "bio">): Row {
+  //
+  // Con KORA se suman, solo si tienen algo, el rol, sus detalles y la foto:
+  // Flutter no los lee y los ignora.
+  toExtra(data: Pick<SignUpData, "academicProgram" | "semester" | "skills" | "bio" | "role" | "roleDetails" | "photoUri">): Row {
     const bio = data.bio?.trim();
+    const details = Object.fromEntries(
+      Object.entries(data.roleDetails ?? {})
+        .map(([k, v]) => [k, v.trim()])
+        .filter(([, v]) => v.length > 0),
+    );
     return {
       academicProgram: data.academicProgram,
       semester: data.semester,
       skills: [...data.skills],
       ...(bio ? { bio } : {}),
+      ...(data.role ? { role: data.role } : {}),
+      ...(Object.keys(details).length > 0 ? { roleDetails: details } : {}),
+      ...(data.photoUri ? { photoUri: data.photoUri } : {}),
     };
   },
 };
