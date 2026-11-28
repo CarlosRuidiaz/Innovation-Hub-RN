@@ -54,6 +54,7 @@ export default function PrototypeFeedbackScreen() {
     }
   }, [refresh]);
 
+  const canRate = !vm.isLoading && !isTeamMember;
   const title = prototype?.name ?? project.title;
   const subtitle = prototype ? `Prototipo de ${project.title}` : project.academicProgram;
   const description = prototype?.description ?? project.description;
@@ -103,9 +104,10 @@ export default function PrototypeFeedbackScreen() {
             <SectionTitle
               icon="lightbulb-outline"
               title="Retroalimentación"
-              // El equipo no califica su propio prototipo.
-              actionLabel={isTeamMember ? undefined : myFeedback ? "Editar calificación" : "Calificar"}
-              onAction={isTeamMember ? undefined : () => setRatingOpen(true)}
+              // El equipo no califica su propio prototipo; mientras no se sabe
+              // quien mira, no se ofrece.
+              actionLabel={canRate ? (myFeedback ? "Editar calificación" : "Calificar") : undefined}
+              onAction={canRate ? () => setRatingOpen(true) : undefined}
               testID={PrototypeKeys.feedbackSection}
             />
             <FeedbackRatingBars summary={vm.feedbackSummary} />

@@ -385,7 +385,7 @@ export class DummyData {
       link: "",
       feedback_wanted: list(["usability", "visualDesign", "feasibility"]),
       size: "Alto 12 cm · Ancho 8 cm",
-      colors: list(["#3C00A0", "#A855F7", "#F0E9FF"]),
+      colors: list(["#3C00A0", "#A855F7", "#0A717A", "#FF6B3D", "#3B82F6", "#1E1630"]),
       materials: "Carcasa impresa en PLA reciclado",
       features: "Resistente al agua, con batería de una semana.",
       file_name: "ficha-tecnica.pdf",

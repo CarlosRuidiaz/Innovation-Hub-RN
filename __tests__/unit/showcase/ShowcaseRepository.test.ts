@@ -93,7 +93,7 @@ describe("ShowcaseRepository en memoria", () => {
     const repo = new ShowcaseRepositoryImpl(new ShowcaseInMemoryDataSource(data), new PrototypeInMemoryDataSource(data));
     const [seeded] = await repo.getPrototypes();
     expect(seeded).toMatchObject({ id: "proto1", projectId: "3", name: "Sensor de agua v1" });
-    expect(seeded.details.colors).toHaveLength(3);
+    expect(seeded.details.colors).toHaveLength(6);
 
     const saved = await repo.publishPrototype(
       newPrototype({
