@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// La hoja que sube desde abajo, como el `showModalBottomSheet` de Flutter:
-// fondo de tarjeta, borde de tinta y esquinas de arriba redondeadas. La usan
+// La hoja que sube desde abajo, como el `showModalBottomSheet` de Flutter. En
+// KORA (guia de estilo, seccion 3): fondo blanco, borde de tinta de 1.5 solo
+// arriba, radio 24 solo arriba, sin sombra y con el velo detras. La usan
 // las confirmaciones (cerrar sesion, retirar una postulacion, salir del
 // proyecto, remover a un miembro) y las hojas con formulario (feedback, hitos,
 // tareas). Tocar fuera la cierra sin elegir nada.
@@ -46,13 +47,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   backdrop: { backgroundColor: AppColors.backdrop },
   sheet: {
-    backgroundColor: AppColors.card,
+    backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
-    borderWidth: AppTokens.borderWidth,
-    borderBottomWidth: 0,
+    borderTopWidth: AppTokens.borderWidth,
     borderTopLeftRadius: AppTokens.sheetRadius,
     borderTopRightRadius: AppTokens.sheetRadius,
-    paddingHorizontal: AppTokens.gapL,
+    paddingHorizontal: AppTokens.screenPadding,
     paddingTop: AppTokens.gapXl,
     maxHeight: "90%",
   },

@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   tile: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: AppColors.paper,
+    backgroundColor: AppColors.background,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.radius,

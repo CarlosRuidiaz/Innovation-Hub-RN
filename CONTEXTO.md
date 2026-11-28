@@ -79,10 +79,11 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - La app está completa con la identidad «Cartelera»: autenticación con Roble, cartelera, detalle, postulación, seguir, mis proyectos, workspace (resumen, avances, tareas), gestión de postulantes, encuestas, vitrina con retroalimentación, perfil y notificaciones. Tiene pruebas unitarias, de componentes y de integración.
 - El diseño nuevo está terminado en Figma (zona NEGRO) y documentado en `docs/diseno/`.
 - **T02 (en revisión, rama `feat/kora-tokens`):** `src/theme/tokens.ts` ya tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces. Toda la app cambia de paleta y de fuente, pero los componentes todavía tienen la forma de «Cartelera» (radio 4, sin la sombra nueva): eso es T03.
+- **T03 (en revisión, rama `feat/kora-componentes`, sobre `main` con T02):** los componentes de `src/core/components` tienen la forma KORA: botones en píldora con sombra dura, tarjeta de radio 20, píldora de 28 con borde de 1, etapa en su color sobre blanco, campo con la etiqueta arriba, hoja inferior con borde solo arriba y diálogo con su radio. Hay componentes nuevos: `HardShadow`, `SelectableChip`, `Checkbox`, `SectionTitle`, `SupportButton` (Apoyar) y `DetailHeader`. Las pantallas que ya usan los componentes cambian solas; las nuevas todavía no se usan en ninguna pantalla (eso es de T04 a T13).
 
 ### Siguiente paso recomendado
 
-**T03 (componentes base)**, sobre la rama de T02 o después de su merge. Todas las demás tareas dependen de ella. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
+Revisar y hacer merge de **T03**. Después se abren los cuatro frentes paralelos de la sección 6 (T04 a T13), que ya pueden usar los componentes nuevos. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
 
 ## 6. Tablero de tareas
 
@@ -130,12 +131,21 @@ Formato:
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
 
+#### T03 · Componentes base KORA (Teffx410, `feat/kora-componentes`, 2026-11-28)
+- Hecho: `Buttons` (píldora de 50, borde 1.5, sombra dura; principal `primary`, secundario blanco con texto `primary`; apagado sin sombra), `PaperCard` (blanca, radio 20, sombra del color del borde), `Pill` (28 de alto, borde 1, relleno 11 · 6) y `SelectableChip` (relleno `primary` al elegirlo), `StageChip` (texto del color de la etapa sobre blanco; `filled` para rellena), `TextField` (etiqueta arriba, caja de radio 15 y 44 de alto, 90 el área; foco `primary`, error `orange`), `BottomSheet` (borde solo arriba, margen 24), `DatePickerDialog` (radio de diálogo), y los nuevos `HardShadow`, `Checkbox`, `SectionTitle`, `SupportButton` y `DetailHeader` (portada con foto o degradado con `expo-linear-gradient`). 17 pruebas nuevas en `__tests__/component/core/KoraComponentes.test.tsx`. `typecheck`, `lint` y `test:ci` (416 pruebas) en verde.
+- Falta: revisión del equipo, comparar en Figma las medidas provisionales (casilla, botón de volver de la portada, ícono de la portada, `TypeTile`) y hacer merge. Después del pull hay que correr `npm install` (se agregó `expo-linear-gradient`).
+- Para retomar: `TypeTile` sigue con `AppTokens.radius` (4) porque la guía no da su radio; varias pantallas también lo usan y lo cambian sus tareas. `FollowButton` (Seguir) ya toma la forma nueva porque usa `SecondaryButton`. `SupportButton` solo dibuja: guardar el apoyo es de T07. `DetailHeader` todavía no lo usa `ProjectDetailScreen` (T07). `TextField` ya no usa el `TextInput` de Paper.
+
 ## 7. Decisiones tomadas durante la implementación
 
 Registro de cualquier decisión que cambie o precise el diseño o el comportamiento. La más reciente arriba. Las decisiones de producto tomadas antes de empezar están en [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md).
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Medidas provisionales de T03 que la guía no da: casilla de 22 con radio 6 y marca de 16, botón de volver de la portada de 36 y círculo blanco con borde 1, ícono de la portada de 48 | La guía nombra los componentes sin medida; se revisan contra Figma antes del merge | Teffx410 (T03) |
+| 2026-11-28 | La cabecera de detalle es recta arriba y con radio 24 abajo, con la portada recta adentro; la etapa va sobre la portada en blanco con texto de su color | Lectura de «radio 0 dentro de la tarjeta de cabecera (radio 24 abajo)» de la guía | Teffx410 (T03) |
+| 2026-11-28 | `TextField` deja el campo de Paper y dibuja la etiqueta arriba (Sora SemiBold 13) con un `TextInput` propio; foco con borde `primary` de 2 y error con borde y texto `orange` | El campo de Paper pone la etiqueta flotando dentro y no se deja llevar a 44 de alto ni a radio 15 | Teffx410 (T03) |
+| 2026-11-28 | La sombra dura es un componente, `HardShadow`: una vista de tinta corrida 3 · 3 detrás de la caja. Botones y Apoyar la pierden cuando están apagados | React Native no dibuja una sombra desplazada sin difuminado en Android | Teffx410 (T03) |
 | 2026-11-28 | Los nombres de color de «Cartelera» quedan como alias de los colores KORA: `persimmon` → `primary`, `petrol` → `accent`, `gold` → `orange`, `paper` → `background`, `card` → `surface`, `secondary` → `muted`, `hatch` → `divider` | Toda la app cambia de paleta en T02 sin tocar las pantallas, que son de otras tareas. Se borran cuando nadie los use | Juan Diego Rojas (T02) |
 | 2026-11-28 | El color de error del tema es el naranja `orange`, y el mensaje del postulante va en Sora regular | La guía KORA no define un rojo de error, y Sora no tiene cursiva | Juan Diego Rojas (T02) |
 | 2026-11-27 | La zona NEGRO de «Prototipo integrado 2» es el diseño a implementar; la zona KORA queda como referencia para Diseño | El equipo eligió bordes negros, fondo D y títulos en Fraunces sobre la base KORA | Equipo |

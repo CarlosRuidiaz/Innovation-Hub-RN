@@ -20,7 +20,7 @@ type Props = {
 export function EmptyState({ icon, title, message, actionLabel, onAction, testID }: Props) {
   return (
     <View testID={testID} style={styles.container}>
-      <MaterialIcons name={icon} size={AppTokens.emptyIconSize} color={AppColors.secondary} />
+      <MaterialIcons name={icon} size={AppTokens.emptyIconSize} color={AppColors.muted} />
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {actionLabel && onAction ? (

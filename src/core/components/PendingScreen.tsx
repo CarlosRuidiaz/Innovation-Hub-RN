@@ -34,7 +34,7 @@ export function PendingScreen({ name, replaces, withBack = false, testID, childr
         </View>
       ) : null}
       <ScrollView contentContainerStyle={styles.container}>
-        <MaterialIcons name="construction" size={AppTokens.emptyIconSize} color={AppColors.secondary} />
+        <MaterialIcons name="construction" size={AppTokens.emptyIconSize} color={AppColors.muted} />
         <Text style={styles.title}>{name}</Text>
         <Text style={styles.message}>Pantalla provisional. Reemplaza a {replaces}.</Text>
         {children}
@@ -46,9 +46,9 @@ export function PendingScreen({ name, replaces, withBack = false, testID, childr
 PendingScreen.keyFor = (name: string) => `PendingScreen-${name}`;
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: AppColors.paper },
+  screen: { flex: 1, backgroundColor: AppColors.background },
   back: { paddingHorizontal: AppTokens.gapL, paddingTop: AppTokens.gapL },
   container: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.gapXl, gap: AppTokens.gapM },
   title: { ...AppTypography.titleMedium, textAlign: "center" },
-  message: { ...AppTypography.bodyMedium, color: AppColors.secondary, textAlign: "center" },
+  message: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center" },
 });

@@ -1,13 +1,13 @@
-import React from "react";
-import { KeyboardTypeOptions, StyleSheet, Text, TextInputProps, View } from "react-native";
-import { HelperText, TextInput } from "react-native-paper";
+import React, { useState } from "react";
+import { KeyboardTypeOptions, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 
-import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// El campo de texto de la app: el `TextFormField` con el `inputDecorationTheme`
-// de `app_theme.dart`. Fondo de tarjeta, borde de tinta de 1.5 y esquinas de 4;
-// con el foco, el borde pasa a persimmon de 2. El error va debajo, como el
-// `validator` de Flutter, y con `maxLength` se ve el contador.
+// El campo de texto de KORA (guia de estilo, secciones 2 a 4): la etiqueta
+// arriba en Sora SemiBold 13 y, debajo, una caja blanca con borde de tinta de
+// 1.5, radio 15, 44 de alto (90 si es un area de texto) y sin sombra. Con el
+// foco el borde pasa a `primary` de 2; con error, el borde y el mensaje van en
+// el color de error. Con `maxLength` se ve el contador.
 type Props = {
   label: string;
   value: string;
@@ -27,30 +27,34 @@ type Props = {
 };
 
 export function TextField({ label, error, maxLength, value, multiline, numberOfLines, ...rest }: Props) {
+  const [focused, setFocused] = useState(false);
+  const borderColor = error ? AppColors.orange : focused ? AppColors.primary : AppColors.ink;
+  const borderWidth = focused || error ? AppTokens.focusedBorderWidth : AppTokens.borderWidth;
+
   return (
-    <View>
+    <View style={styles.root}>
+      <Text style={styles.label}>{label}</Text>
       <TextInput
-        mode="outlined"
-        label={label}
+        accessibilityLabel={label}
         value={value}
-        error={!!error}
         maxLength={maxLength}
         multiline={multiline}
         numberOfLines={numberOfLines}
-        textColor={AppColors.ink}
-        placeholderTextColor={AppColors.secondary}
-        outlineColor={AppColors.ink}
-        activeOutlineColor={AppColors.persimmon}
-        outlineStyle={styles.outline}
-        style={[styles.input, multiline ? styles.multiline : null]}
-        contentStyle={styles.content}
+        placeholderTextColor={AppColors.muted}
+        selectionColor={AppColors.primary}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        textAlignVertical={multiline ? "top" : "center"}
+        style={[
+          styles.input,
+          multiline ? styles.multiline : styles.singleLine,
+          // El borde de 2 crece hacia adentro: se le quita al relleno para que
+          // el texto no salte al tomar el foco.
+          { borderColor, borderWidth, paddingHorizontal: AppTokens.fieldPadding - (borderWidth - AppTokens.borderWidth) },
+        ]}
         {...rest}
       />
-      {error ? (
-        <HelperText type="error" visible style={styles.error}>
-          {error}
-        </HelperText>
-      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {maxLength != null ? (
         <Text style={styles.counter}>
           {value.length}/{maxLength}
@@ -61,10 +65,16 @@ export function TextField({ label, error, maxLength, value, multiline, numberOfL
 }
 
 const styles = StyleSheet.create({
-  input: { backgroundColor: AppColors.card, fontFamily: AppFonts.body },
-  multiline: { minHeight: AppTokens.gapXl * 4 },
-  content: { paddingHorizontal: AppTokens.fieldPadding, fontFamily: AppFonts.body },
-  outline: { borderRadius: AppTokens.radius, borderWidth: AppTokens.borderWidth },
-  error: { ...AppTypography.bodySmall, color: AppColors.persimmon, paddingHorizontal: 0 },
-  counter: { ...AppTypography.bodySmall, textAlign: "right", marginTop: AppTokens.gapXs },
+  root: { gap: AppTokens.gapS },
+  label: AppTypography.labelLarge,
+  input: {
+    ...AppTypography.field,
+    color: AppColors.ink,
+    backgroundColor: AppColors.surface,
+    borderRadius: AppTokens.fieldRadius,
+  },
+  singleLine: { height: AppTokens.fieldHeight, paddingVertical: 0 },
+  multiline: { minHeight: AppTokens.textAreaHeight, paddingVertical: AppTokens.gapM },
+  error: { ...AppTypography.bodySmall, color: AppColors.orange },
+  counter: { ...AppTypography.bodySmall, textAlign: "right" },
 });
