@@ -18,10 +18,11 @@ La app ya funciona con la identidad visual «Cartelera» (la de la versión Flut
 2. [`docs/diseno/guia-de-estilo.md`](docs/diseno/guia-de-estilo.md): colores, tipografía, bordes, sombras y componentes, con los valores medidos en Figma.
 3. [`docs/diseno/pantallas.md`](docs/diseno/pantallas.md): cada pantalla de Figma con su enlace, el archivo del repositorio que le corresponde y la tarea del tablero.
 4. [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md): qué se quitó o cambió respecto de la app actual y por qué.
+5. [`docs/arquitectura.md`](docs/arquitectura.md): Clean Architecture con MVVM (según las diapositivas del curso), qué va en cada capa, reglas de dependencia y receta para agregar una funcionalidad.
 
 ## 2. Arquitectura en breve
 
-Arquitectura limpia por funcionalidad, igual que en la app Flutter:
+Clean Architecture con MVVM por funcionalidad, igual que en la app Flutter y como en las diapositivas del curso. **Antes de crear archivos, lee [`docs/arquitectura.md`](docs/arquitectura.md)**: reglas de dependencia, qué va en cada capa y la receta paso a paso. En resumen:
 
 ```
 src/
@@ -116,7 +117,7 @@ Formato:
 ```
 
 #### T01 · Documento de contexto y guías del diseño (Carlos Ruidiaz, `docs/contexto-equipo`, 2026-11-27)
-- Hecho: `CONTEXTO.md`, `AGENTS.md`, `CLAUDE.md` y `docs/diseno/` (guía de estilo, mapa de pantallas y decisiones de producto).
+- Hecho: `CONTEXTO.md`, `AGENTS.md`, `CLAUDE.md`, `docs/arquitectura.md` y `docs/diseno/` (guía de estilo, mapa de pantallas y decisiones de producto).
 - Falta: revisión del equipo, completar el nombre de Teffx410 y hacer merge.
 - Para retomar: los valores de la guía se midieron en Figma, zona NEGRO de «Prototipo integrado 2». Si Figma cambia, actualiza la guía en la misma rama del cambio.
 
@@ -144,7 +145,7 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 Si eres un asistente de IA trabajando en este repositorio:
 
-1. Lee este documento completo antes de proponer o escribir código. Después lee [`docs/diseno/guia-de-estilo.md`](docs/diseno/guia-de-estilo.md) y las filas de [`docs/diseno/pantallas.md`](docs/diseno/pantallas.md) de la tarea.
+1. Lee este documento completo antes de proponer o escribir código. Después lee [`docs/arquitectura.md`](docs/arquitectura.md), [`docs/diseno/guia-de-estilo.md`](docs/diseno/guia-de-estilo.md) y las filas de [`docs/diseno/pantallas.md`](docs/diseno/pantallas.md) de la tarea. Respeta la regla de dependencia: `domain` no importa nada de `data`, `presentation`, Roble ni React.
 2. Pregunta al usuario su nombre y qué tarea va a trabajar, o recomiéndale la siguiente según la sección 5. No trabajes en tareas que están **En curso** con otro responsable.
 3. Respeta el diseño de Figma (zona NEGRO) y las decisiones de producto. Si algo no se puede implementar tal cual, propón la alternativa, explica el motivo y, si el usuario la acepta, regístrala en la sección 7. Si tienes acceso a Figma, compara con la pantalla enlazada; si no, pide al usuario una captura.
 4. No escribas colores, tamaños ni fuentes sueltos: usa `src/theme/tokens.ts` y los componentes de `src/core/components`.
