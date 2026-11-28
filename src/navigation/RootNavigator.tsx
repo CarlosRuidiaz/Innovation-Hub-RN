@@ -23,6 +23,7 @@ import IdeaPublishedScreen from "../features/project/presentation/screens/IdeaPu
 import ProjectDetailScreen from "../features/project/presentation/screens/ProjectDetailScreen";
 import ProjectFiltersScreen from "../features/project/presentation/screens/ProjectFiltersScreen";
 import PrototypeFeedbackScreen from "../features/showcase/presentation/screens/PrototypeFeedbackScreen";
+import PublishPrototypeScreen from "../features/showcase/presentation/screens/PublishPrototypeScreen";
 import ShowcaseScreen from "../features/showcase/presentation/screens/ShowcaseScreen";
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
 import WorkspaceScreen from "../features/workspace/presentation/screens/WorkspaceScreen";
@@ -102,6 +103,7 @@ export default function RootNavigator() {
           <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance" }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="PublishPrototype" component={PublishPrototypeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ headerShown: false }} />
           <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ headerShown: false }} />

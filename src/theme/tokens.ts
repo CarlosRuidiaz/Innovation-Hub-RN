@@ -227,6 +227,10 @@ export const AppTokens = {
   pollOptionHeight: 54,
   pollRadioSize: 20,
   pollResultBarHeight: 22,
+  // «Publicar prototipo»: el recuadro punteado para subir capturas mide 88 de
+  // alto con radio 15, y cada captura elegida se ve en un cuadro de 64.
+  uploadBoxHeight: 88,
+  uploadThumbSize: 64,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
