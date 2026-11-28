@@ -137,16 +137,12 @@ export const AppTokens = {
   // El cuadro del tipo de innovacion: en la cartelera y en las tarjetas compactas.
   typeTileSize: 44,
   typeTileSizeSmall: 36,
-  // La barra inferior de `home_page.dart`: relleno arriba y abajo, la raya
-  // persimmon bajo la pestaña activa y el boton negro de "Crear".
-  navBarPaddingTop: 8,
-  navBarPaddingBottom: 16,
-  navIndicatorWidth: 16,
+  // La raya bajo la pestaña activa de la barra inferior de «Cartelera». La
+  // barra KORA ya no la usa, pero la siguen usando las pestañas de arriba de la
+  // cartelera y de Mis proyectos y el borde de crear idea; se van con T06,
+  // T08 y T09.
   navIndicatorHeight: 3,
   navIndicatorRadius: 2,
-  navCreateWidth: 42,
-  navCreateHeight: 28,
-  navCreateBottomSpace: 7,
   // Los campos de texto (`inputDecorationTheme`): relleno de 14 y, con el foco,
   // borde persimmon de 2.
   fieldPadding: 14,

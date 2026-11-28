@@ -1,18 +1,11 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
-import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import React from "react";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BottomSheet } from "@/src/core/components/BottomSheet";
-import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
+import { PrimaryButton } from "@/src/core/components/Buttons";
 import { Pill } from "@/src/core/components/Pill";
-import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { CompactProjectCard } from "@/src/features/myProjects/presentation/components/CompactProjectCard";
 import { useMyProjectsViewModel } from "@/src/features/myProjects/presentation/viewmodels/useMyProjectsViewModel";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
@@ -29,10 +22,12 @@ function getInitials(name: string): string {
   return "?";
 }
 
+// Mi Perfil en KORA (Figma, «Perfil de estudiante»): la pestaña abre el perfil
+// y el engranaje de arriba a la derecha lleva a «Ajustes y dispositivos»
+// (decisiones de producto, seccion 4). «Cerrar sesión» se mudo alla.
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useProfile();
-  const session = useSession();
   const {
     createdProjects,
     participatingProjects,
@@ -40,41 +35,65 @@ export default function ProfileScreen() {
     reload: reloadProjects,
   } = useMyProjectsViewModel();
 
-  const [confirming, setConfirming] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-
   const handleRefresh = async () => {
     await Promise.all([refreshProfile(), reloadProjects()]);
   };
 
+  // La cabecera va siempre, tambien cargando o con error: asi se puede llegar a
+  // Ajustes (y cerrar sesion) aunque el perfil no cargue.
+  const header = (
+    <View style={styles.header}>
+      <Text accessibilityRole="header" style={styles.screenTitle}>
+        Perfil
+      </Text>
+      <Pressable
+        testID={ProfileScreen.settingsKey}
+        accessibilityRole="button"
+        accessibilityLabel="Ajustes y dispositivos"
+        hitSlop={AppTokens.gapS}
+        onPress={() => navigation.navigate("Settings")}
+        style={styles.settingsButton}
+      >
+        <MaterialIcons name="settings" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
+      </Pressable>
+    </View>
+  );
+
   if (isProfileLoading && !profile) {
     return (
-      <View testID={ProfileScreen.key} style={styles.center}>
-        <ActivityIndicator color={AppColors.persimmon} size="large" />
-      </View>
+      <SafeAreaView edges={["top"]} testID={ProfileScreen.key} style={styles.flex}>
+        {header}
+        <View style={styles.center}>
+          <ActivityIndicator color={AppColors.primary} size="large" />
+        </View>
+      </SafeAreaView>
     );
   }
 
   if (!profile) {
     return (
-      <View testID={ProfileScreen.key} style={styles.center}>
-        <Text style={styles.errorTitle}>No pudimos cargar tu perfil</Text>
-        <View style={styles.retryButton}>
-          <PrimaryButton label="Reintentar" onPress={refreshProfile} />
+      <SafeAreaView edges={["top"]} testID={ProfileScreen.key} style={styles.flex}>
+        {header}
+        <View style={styles.center}>
+          <Text style={styles.errorTitle}>No pudimos cargar tu perfil</Text>
+          <View style={styles.retryButton}>
+            <PrimaryButton label="Reintentar" onPress={refreshProfile} />
+          </View>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View testID={ProfileScreen.key} style={styles.flex}>
+    <SafeAreaView edges={["top"]} testID={ProfileScreen.key} style={styles.flex}>
+      {header}
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl
             refreshing={isProfileLoading}
             onRefresh={handleRefresh}
-            colors={[AppColors.persimmon]}
+            colors={[AppColors.primary]}
           />
         }
       >
@@ -94,6 +113,12 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+
+        {profile.bio ? (
+          <Text testID={ProfileScreen.bioKey} style={styles.bio}>
+            {profile.bio}
+          </Text>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Habilidades e intereses</Text>
@@ -134,60 +159,51 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <View style={styles.logoutWrapper}>
-          <SecondaryButton
-            testID={ProfileScreen.logoutButtonKey}
-            label="Cerrar sesión"
-            onPress={() => setConfirming(true)}
-          />
-        </View>
       </ScrollView>
-
-      <BottomSheet
-        visible={confirming}
-        onDismiss={() => setConfirming(false)}
-        title="¿Cerrar sesión?"
-        message="Volverás a la pantalla de inicio de sesión. Tus ideas y postulaciones se quedan como están."
-      >
-        <PrimaryButton
-          testID={ProfileScreen.logoutConfirmButtonKey}
-          label="Sí, cerrar sesión"
-          loading={loggingOut}
-          onPress={async () => {
-            setLoggingOut(true);
-            try {
-              await session.logout();
-              setConfirming(false);
-            } finally {
-              setLoggingOut(false);
-            }
-          }}
-        />
-        <SecondaryButton label="Volver" onPress={() => setConfirming(false)} />
-      </BottomSheet>
-    </View>
+    </SafeAreaView>
   );
 }
 
 ProfileScreen.key = "ProfileView";
 ProfileScreen.nameKey = "ProfileName";
 ProfileScreen.programKey = "ProfileProgram";
-ProfileScreen.logoutButtonKey = "ButtonLogout";
-ProfileScreen.logoutConfirmButtonKey = "ButtonLogoutConfirm";
+ProfileScreen.bioKey = "ProfileBio";
+ProfileScreen.settingsKey = "ButtonSettings";
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: AppColors.paper },
+  flex: { flex: 1, backgroundColor: AppColors.background },
+  // La cabecera de Figma: «Perfil» en Fraunces a la izquierda y el engranaje
+  // en un circulo `lavender` a la derecha.
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: AppTokens.screenPadding,
+    paddingTop: AppTokens.gapL,
+    paddingBottom: AppTokens.gapS,
+  },
+  screenTitle: AppTypography.screenTitle,
+  settingsButton: {
+    width: AppTokens.coverButtonSize,
+    height: AppTokens.coverButtonSize,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColors.lavender,
+    borderColor: AppColors.primary,
+    borderWidth: AppTokens.chipBorderWidth,
+    borderRadius: AppTokens.pillRadius,
+  },
   scroll: {
-    padding: AppTokens.gapL,
-    gap: AppTokens.gapXl,
+    paddingHorizontal: AppTokens.screenPadding,
+    paddingTop: AppTokens.gapS,
     paddingBottom: AppTokens.gapXl * 2,
+    gap: AppTokens.sectionGap,
   },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: AppTokens.gapXl,
-    backgroundColor: AppColors.paper,
   },
   errorTitle: {
     ...AppTypography.titleMedium,
@@ -201,49 +217,43 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: AppTokens.gapL,
   },
+  // Sin foto de perfil todavia (es de T05): las iniciales en un circulo
+  // `lilac`, el color de los avatares.
   avatar: {
     width: AppTokens.avatarSizeLarge,
     height: AppTokens.avatarSizeLarge,
     borderRadius: AppTokens.avatarSizeLarge / 2,
-    backgroundColor: AppColors.gold,
+    backgroundColor: AppColors.lilac,
     borderWidth: AppTokens.borderWidth,
     borderColor: AppColors.ink,
     justifyContent: "center",
     alignItems: "center",
   },
   avatarText: {
-    ...AppTypography.headlineMedium,
-    color: AppColors.ink,
+    ...AppTypography.titleLarge,
+    color: AppColors.white,
   },
   headerInfo: {
     flex: 1,
-    gap: AppTokens.gapXs,
+    gap: AppTokens.hairGap,
   },
-  name: {
-    ...AppTypography.titleLarge,
-  },
-  program: {
-    ...AppTypography.bodyMedium,
-  },
-  activeCount: {
-    ...AppTypography.bodyMedium,
-    color: AppColors.persimmon,
-    fontFamily: AppFonts.bodySemiBold,
-  },
+  name: AppTypography.titleLarge,
+  program: AppTypography.bodySmall,
+  activeCount: { ...AppTypography.small, color: AppColors.orange },
+  bio: AppTypography.bodyMedium,
   section: {
-    gap: AppTokens.gapM,
+    gap: AppTokens.gapS,
   },
-  sectionTitle: {
-    ...AppTypography.titleMedium,
-    fontFamily: AppFonts.displayBold,
-  },
+  // «Habilidades e intereses» y «Proyectos»: etiquetas chicas, no titulos.
+  sectionTitle: AppTypography.small,
   emptySectionText: {
     ...AppTypography.bodyMedium,
+    color: AppColors.muted,
   },
   skillsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: AppTokens.gapXs,
+    gap: AppTokens.chipGap,
   },
   projectsList: {
     gap: 0,
@@ -253,8 +263,5 @@ const styles = StyleSheet.create({
     ...AppTypography.bodySmall,
     fontFamily: AppFonts.bodySemiBold,
     color: AppColors.ink,
-  },
-  logoutWrapper: {
-    marginTop: AppTokens.gapL,
   },
 });

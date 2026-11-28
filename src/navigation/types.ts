@@ -47,6 +47,8 @@ export type RootStackParamList = {
   CreatePoll: { project: Project };
   RespondPoll: { poll: Poll };
   PollResults: { poll: Poll };
+  // «Ajustes y dispositivos», detras del engranaje de Mi Perfil.
+  Settings: undefined;
 };
 
 // Hace que useNavigation() y navigation.navigate() se revisen en toda la app.

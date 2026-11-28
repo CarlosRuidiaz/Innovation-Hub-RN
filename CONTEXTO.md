@@ -80,10 +80,11 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - El diseño nuevo está terminado en Figma (zona NEGRO) y documentado en `docs/diseno/`.
 - **T02 (en revisión, rama `feat/kora-tokens`):** `src/theme/tokens.ts` ya tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces. Toda la app cambia de paleta y de fuente, pero los componentes todavía tienen la forma de «Cartelera» (radio 4, sin la sombra nueva): eso es T03.
 - **T03 (en revisión, rama `feat/kora-componentes`, sobre `main` con T02):** los componentes de `src/core/components` tienen la forma KORA: botones en píldora con sombra dura, tarjeta de radio 20, píldora de 28 con borde de 1, etapa en su color sobre blanco, campo con la etiqueta arriba, hoja inferior con borde solo arriba y diálogo con su radio. Hay componentes nuevos: `HardShadow`, `SelectableChip`, `Checkbox`, `SectionTitle`, `SupportButton` (Apoyar) y `DetailHeader`. Las pantallas que ya usan los componentes cambian solas; las nuevas todavía no se usan en ninguna pantalla (eso es de T04 a T13).
+- **T04 (en revisión, rama `feat/kora-navegacion`, encima de `feat/kora-componentes`):** barra inferior KORA (blanca, raya de tinta arriba, 69 de alto, íconos de contorno, la pestaña activa en `primary`) con «Inicio, Mis proyectos, Crear, Notificaciones, Mi Perfil». Mi Perfil abre el perfil con su propia cabecera («Perfil» y el engranaje) y la presentación del estudiante; el engranaje lleva a la pantalla nueva **Ajustes y dispositivos** (Kora Touch, Kora Pen, Documentos, Favoritos, Cámara, Carpetas, Ajustes y «Cerrar sesión»). Revisado en web con `npm run start:local` frente a Figma.
 
 ### Siguiente paso recomendado
 
-Revisar y hacer merge de **T03**. Después se abren los cuatro frentes paralelos de la sección 6 (T04 a T13), que ya pueden usar los componentes nuevos. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
+Revisar y hacer merge de **T03** y luego de **T04** (su rama sale de la de T03). Después se abren los cuatro frentes paralelos de la sección 6 (T04 a T13), que ya pueden usar los componentes nuevos. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
 
 ## 6. Tablero de tareas
 
@@ -136,12 +137,20 @@ Formato:
 - Falta: revisión del equipo, comparar en Figma las medidas provisionales (casilla, botón de volver de la portada, ícono de la portada, `TypeTile`) y hacer merge. Después del pull hay que correr `npm install` (se agregó `expo-linear-gradient`).
 - Para retomar: `TypeTile` sigue con `AppTokens.radius` (4) porque la guía no da su radio; varias pantallas también lo usan y lo cambian sus tareas. `FollowButton` (Seguir) ya toma la forma nueva porque usa `SecondaryButton`. `SupportButton` solo dibuja: guardar el apoyo es de T07. `DetailHeader` todavía no lo usa `ProjectDetailScreen` (T07). `TextField` ya no usa el `TextInput` de Paper.
 
+#### T04 · Navegación y Mi Perfil (Teffx410, `feat/kora-navegacion`, 2026-11-28)
+- Hecho: `src/navigation/BottomBar.tsx` con la barra KORA (íconos de `MaterialCommunityIcons` en contorno; «Crear» es un círculo con + que abre crear idea). La pestaña se llama «Mi Perfil» y no muestra la barra de arriba: `ProfileScreen` pinta «Perfil», el engranaje (círculo `lavender`) y la presentación (`bio`). Ruta nueva `Settings` con `profile/presentation/screens/SettingsScreen.tsx`: dos tarjetas con las filas de Figma y, al final, «Cerrar sesión» con su hoja de confirmación (salió del perfil). `BackButton` tiene la variante `round` (círculo blanco con borde) para las pantallas con cabecera propia. Se borraron de `tokens.ts` las medidas de la barra vieja que ya nadie usaba. Pruebas: barra (colores de la pestaña activa, «Mi Perfil»), perfil (presentación, engranaje, Ajustes, aviso de «pronto», cerrar sesión desde Ajustes) e integración de login. `typecheck`, `lint` y `test:ci` (420 pruebas) en verde.
+- Falta: revisión del equipo y merge (después de T03).
+- Para retomar: las filas de Ajustes solo muestran «… estará disponible pronto»: T12 conecta Kora Touch, Kora Pen y Documentos; Favoritos, Cámara, Carpetas y Ajustes no tienen diseño todavía. «Editar perfil» (Figma) no se puso porque no hay pantalla de edición. En Figma, Ajustes conserva la barra inferior; aquí se abre encima de las pestañas, como las demás rutas de la pila. La foto de perfil es de T05: por ahora van las iniciales en un círculo `lilac`. `CompactProjectCard` (las tarjetas del perfil) es de T09.
+
 ## 7. Decisiones tomadas durante la implementación
 
 Registro de cualquier decisión que cambie o precise el diseño o el comportamiento. La más reciente arriba. Las decisiones de producto tomadas antes de empezar están en [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md).
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | «Cerrar sesión» pasa del perfil a **Ajustes y dispositivos**, como botón secundario al final | En Figma el perfil ya no lo tiene, y Ajustes es donde se esperan las opciones de la cuenta | Teffx410 (T04) |
+| 2026-11-28 | Las filas de Ajustes sin pantalla avisan «… estará disponible pronto»; «Editar perfil» no se muestra | No hay pantallas para esos destinos todavía (Kora es de T12) y un botón que no hace nada confunde | Teffx410 (T04) |
+| 2026-11-28 | Ajustes se abre como ruta de la pila, sin la barra inferior que muestra Figma | Meterla dentro de la pestaña exige una pila anidada en Mi Perfil; se puede hacer si el equipo lo pide | Teffx410 (T04) |
 | 2026-11-28 | Medidas provisionales de T03 que la guía no da: casilla de 22 con radio 6 y marca de 16, botón de volver de la portada de 36 y círculo blanco con borde 1, ícono de la portada de 48 | La guía nombra los componentes sin medida; se revisan contra Figma antes del merge | Teffx410 (T03) |
 | 2026-11-28 | La cabecera de detalle es recta arriba y con radio 24 abajo, con la portada recta adentro; la etapa va sobre la portada en blanco con texto de su color | Lectura de «radio 0 dentro de la tarjeta de cabecera (radio 24 abajo)» de la guía | Teffx410 (T03) |
 | 2026-11-28 | `TextField` deja el campo de Paper y dibuja la etiqueta arriba (Sora SemiBold 13) con un `TextInput` propio; foco con borde `primary` de 2 y error con borde y texto `orange` | El campo de Paper pone la etiqueta flotando dentro y no se deja llevar a 44 de alto ni a radio 15 | Teffx410 (T03) |

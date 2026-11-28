@@ -6,6 +6,7 @@ import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import LoginScreen from "@/src/features/auth/presentation/screens/LoginScreen";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
+import SettingsScreen from "@/src/features/profile/presentation/screens/SettingsScreen";
 import { HomeTabKeys } from "@/src/navigation/BottomBar";
 
 // `integration_test/login_test.dart`: la app entera (navegacion, pantallas,
@@ -63,9 +64,11 @@ describe("flujo: login y cierre de sesion", () => {
     expect(await screen.findByTestId(ProfileScreen.key)).toBeTruthy();
     expect((await screen.findAllByText("Ana Pérez")).length).toBeGreaterThan(0);
 
-    // 4. Cerrar sesion pide confirmacion y luego vuelve al login.
-    fireEvent.press(screen.getByTestId(ProfileScreen.logoutButtonKey));
-    fireEvent.press(await screen.findByTestId(ProfileScreen.logoutConfirmButtonKey));
+    // 4. Cerrar sesion, en Ajustes (el engranaje del perfil), pide
+    // confirmacion y luego vuelve al login.
+    fireEvent.press(screen.getByTestId(ProfileScreen.settingsKey));
+    fireEvent.press(await screen.findByTestId(SettingsScreen.logoutButtonKey));
+    fireEvent.press(await screen.findByTestId(SettingsScreen.logoutConfirmButtonKey));
     expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
     expect(data.session).toBeNull();
   });
