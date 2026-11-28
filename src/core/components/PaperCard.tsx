@@ -2,18 +2,20 @@ import React from "react";
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 
 import { AppColors, AppTokens } from "@/src/theme/tokens";
+import { HardShadow } from "./HardShadow";
 
-// Tarjeta de papel del sistema "Cartelera": fondo crema, borde de 1.5 y sombra
-// dura de 3 sin difuminado. Reemplaza a `lib/core/widgets/paper_card.dart`.
+// La tarjeta de KORA (guia de estilo, seccion 3): fondo blanco, borde de tinta
+// de 1.5, radio 20 y sombra dura 3 · 3 sin difuminado. Reemplaza a
+// `lib/core/widgets/paper_card.dart`; conserva el nombre para no tocar las
+// pantallas que la usan.
 //
-// La sombra no es `elevation`: en Android esa no se deja desplazar sin
-// difuminarla. Es una vista del color del borde, detras de la tarjeta y corrida
-// 3 puntos, que se ve igual en Android y en el navegador.
+// Regla de KORA: nada de cajas con borde dentro de cajas con borde. Si un
+// contenedor agrupa tarjetas, va sin `PaperCard`.
 type Props = {
   children: React.ReactNode;
   onPress?: () => void;
-  // Por omision, los mismos de Flutter: 16 a la izquierda, 16 + 3 a la derecha
-  // y 12 + 3 abajo, para que la sombra no se corte contra el borde.
+  // Por omision: 16 a la izquierda, 16 + 3 a la derecha y 12 + 3 abajo, para
+  // que la sombra no se corte contra el borde.
   margin?: StyleProp<ViewStyle>;
   padding?: number;
   borderColor?: string;
@@ -28,7 +30,7 @@ export function PaperCard({
   margin,
   padding = AppTokens.gapL,
   borderColor = AppColors.ink,
-  background = AppColors.card,
+  background = AppColors.surface,
   testID,
   accessibilityLabel,
 }: Props) {
@@ -38,8 +40,9 @@ export function PaperCard({
 
   return (
     <View style={[styles.margin, margin]}>
-      <View>
-        <View style={[styles.shadow, { backgroundColor: borderColor }]} />
+      {/* La sombra toma el color del borde, como en Flutter: una tarjeta con
+          borde gris («Postulación no aceptada») tiene la sombra gris. */}
+      <HardShadow radius={AppTokens.cardRadius} color={borderColor}>
         {onPress ? (
           <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}>
             {body}
@@ -47,7 +50,7 @@ export function PaperCard({
         ) : (
           <View testID={testID}>{body}</View>
         )}
-      </View>
+      </HardShadow>
     </View>
   );
 }
@@ -58,16 +61,8 @@ const styles = StyleSheet.create({
     marginRight: AppTokens.gapL + AppTokens.shadowOffset,
     marginBottom: AppTokens.gapM + AppTokens.shadowOffset,
   },
-  shadow: {
-    position: "absolute",
-    top: AppTokens.shadowOffset,
-    left: AppTokens.shadowOffset,
-    right: -AppTokens.shadowOffset,
-    bottom: -AppTokens.shadowOffset,
-    borderRadius: AppTokens.radius,
-  },
   body: {
     borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
+    borderRadius: AppTokens.cardRadius,
   },
 });
