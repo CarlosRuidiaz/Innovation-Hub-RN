@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-27 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
+> **Última actualización:** 2026-11-28 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -74,11 +74,11 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - La app está completa con la identidad «Cartelera»: autenticación con Roble, cartelera, detalle, postulación, seguir, mis proyectos, workspace (resumen, avances, tareas), gestión de postulantes, encuestas, vitrina con retroalimentación, perfil y notificaciones. Tiene pruebas unitarias, de componentes y de integración.
 - El diseño nuevo está terminado en Figma (zona NEGRO) y documentado en `docs/diseno/`.
-- **Todavía no se ha aplicado ningún cambio del diseño nuevo al código.**
+- **T02 (en revisión, rama `feat/kora-tokens`):** `src/theme/tokens.ts` ya tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces. Toda la app cambia de paleta y de fuente, pero los componentes todavía tienen la forma de «Cartelera» (radio 4, sin la sombra nueva): eso es T03.
 
 ### Siguiente paso recomendado
 
-**T02 (tokens y tema KORA)**, y justo después **T03 (componentes base)**. Todas las demás tareas dependen de esas dos, así que conviene que una sola persona las haga primero, o dos personas coordinadas: T02 y luego T03. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
+**T03 (componentes base)**, sobre la rama de T02 o después de su merge. Todas las demás tareas dependen de ella. Mientras tanto, el resto puede revisar en Figma las pantallas de su tarea y preparar los datos que hagan falta (por ejemplo, la entidad de Apoyar en T07).
 
 ## 6. Tablero de tareas
 
@@ -87,7 +87,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | ID | Tarea | Carpeta principal | Depende de | Estado | Responsable | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
 | T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | En revisión | Carlos Ruidiaz | `docs/contexto-equipo` |
-| T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | Pendiente | | |
+| T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
 | T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | Pendiente | | |
 | T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Pendiente | | |
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Pendiente | | |
@@ -121,12 +121,19 @@ Formato:
 - Falta: revisión del equipo, completar el nombre de Teffx410 y hacer merge.
 - Para retomar: los valores de la guía se midieron en Figma, zona NEGRO de «Prototipo integrado 2». Si Figma cambia, actualiza la guía en la misma rama del cambio.
 
+#### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
+- Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
+- Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
+- Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
+
 ## 7. Decisiones tomadas durante la implementación
 
 Registro de cualquier decisión que cambie o precise el diseño o el comportamiento. La más reciente arriba. Las decisiones de producto tomadas antes de empezar están en [`docs/diseno/decisiones-de-producto.md`](docs/diseno/decisiones-de-producto.md).
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Los nombres de color de «Cartelera» quedan como alias de los colores KORA: `persimmon` → `primary`, `petrol` → `accent`, `gold` → `orange`, `paper` → `background`, `card` → `surface`, `secondary` → `muted`, `hatch` → `divider` | Toda la app cambia de paleta en T02 sin tocar las pantallas, que son de otras tareas. Se borran cuando nadie los use | Juan Diego Rojas (T02) |
+| 2026-11-28 | El color de error del tema es el naranja `orange`, y el mensaje del postulante va en Sora regular | La guía KORA no define un rojo de error, y Sora no tiene cursiva | Juan Diego Rojas (T02) |
 | 2026-11-27 | La zona NEGRO de «Prototipo integrado 2» es el diseño a implementar; la zona KORA queda como referencia para Diseño | El equipo eligió bordes negros, fondo D y títulos en Fraunces sobre la base KORA | Equipo |
 | 2026-11-27 | **Apoyar** se guarda como una relación nueva en Roble (usuario–proyecto), separada de **Seguir** | Son dos acciones distintas: seguir avisa novedades; apoyar es un respaldo público que suma al contador ♡ | Pendiente de confirmar en T07 |
 
