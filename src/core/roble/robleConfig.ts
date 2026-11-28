@@ -14,11 +14,6 @@ export const robleConfig = {
 // (`localContainer.ts`): la app entera sin servidor, para trabajar en la UI.
 export const useLocalData = process.env.EXPO_PUBLIC_DATA_SOURCE === "local";
 
-// `EXPO_PUBLIC_TEAM_CHAT=roble` guarda el chat del equipo en la tabla
-// `team_messages` (docs/tablas-roble.md). Sin ella, en el dispositivo: asi la
-// app funciona mientras la tabla no exista.
-export const useRemoteTeamChat = process.env.EXPO_PUBLIC_TEAM_CHAT === "roble";
-
 // Las variables obligatorias que no llegaron. Vacia si esta todo.
 export function missingRobleConfig(): string[] {
   return [

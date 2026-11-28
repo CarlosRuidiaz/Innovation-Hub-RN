@@ -1,11 +1,9 @@
 import { DummyData } from "@/src/core/data/dummyData";
 import { Container } from "@/src/core/di/container";
 import { TOKENS } from "@/src/core/di/tokens";
-import { useRemoteTeamChat } from "@/src/core/roble/robleConfig";
 import { RobleClient } from "@/src/core/roble/RobleClient";
 import { GalleryDeviceDataSource } from "./data/datasources/GalleryDeviceDataSource";
 import { GalleryInMemoryDataSource } from "./data/datasources/GalleryInMemoryDataSource";
-import { TeamChatDeviceDataSource } from "./data/datasources/TeamChatDeviceDataSource";
 import { TeamChatInMemoryDataSource } from "./data/datasources/TeamChatInMemoryDataSource";
 import { TeamChatRemoteDataSource } from "./data/datasources/TeamChatRemoteDataSource";
 import { WorkspaceInMemoryDataSource } from "./data/datasources/WorkspaceInMemoryDataSource";
@@ -18,14 +16,11 @@ import { WorkspaceRepositoryImpl } from "./data/repositories/WorkspaceRepository
 // en `lib/features/workspace/workspace_dependencies.dart` de Flutter.
 // `appContainer.ts` y `localContainer.ts` solo llaman a estas dos funciones.
 
-// Contra Roble, menos las fotos (hace falta conectar un bucket) y, mientras no
-// se active `EXPO_PUBLIC_TEAM_CHAT=roble`, el chat: van en el dispositivo.
+// Contra Roble, menos las fotos, que van en el dispositivo: hace falta conectar
+// un bucket.
 export function registerWorkspace(c: Container, client: RobleClient) {
   c.register(TOKENS.WorkspaceRepo, new WorkspaceRepositoryImpl(new WorkspaceRemoteDataSource(client)));
-  c.register(
-    TOKENS.TeamChatRepo,
-    new TeamChatRepositoryImpl(useRemoteTeamChat ? new TeamChatRemoteDataSource(client) : new TeamChatDeviceDataSource()),
-  );
+  c.register(TOKENS.TeamChatRepo, new TeamChatRepositoryImpl(new TeamChatRemoteDataSource(client)));
   c.register(TOKENS.GalleryRepo, new GalleryRepositoryImpl(new GalleryDeviceDataSource()));
 }
 

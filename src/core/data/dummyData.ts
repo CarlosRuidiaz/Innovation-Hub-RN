@@ -40,7 +40,7 @@ export class DummyData {
   projectTypes: Row[] = [];
   applicationMessages: Row[] = [];
 
-  // Lo que todavia no esta en Roble: el chat del equipo y las fotos.
+  // El chat del equipo y las fotos, que no van a Roble.
   teamMessages: Row[] = [];
   projectImages: Row[] = [];
 

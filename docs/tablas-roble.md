@@ -1,8 +1,8 @@
 # Tablas nuevas de Roble
 
-Tablas que pide el diseño KORA y que hay que crear en la consola de Roble. Las que ya existen no se cambian: las comparte la app Flutter.
+Tablas que pide el diseño KORA y que se crean en la consola de Roble. Las que ya existen no se cambian: las comparte la app Flutter.
 
-## `team_messages` · chat del equipo (T09, pendiente de crear)
+## `team_messages` · chat del equipo (T09, creada el 2026-11-28)
 
 | Columna | Tipo | Nulo | Contenido |
 | --- | --- | --- | --- |
@@ -17,21 +17,22 @@ Tablas que pide el diseño KORA y que hay que crear en la consola de Roble. Las 
 
 Permisos: los de una tabla nueva **se crean a mano**, uno por acción, y después se asignan al rol ([documentación](https://roble.openlab.uninorte.edu.co/docs/roles)).
 
-| Rol | `read` | `insert` | `update` | `delete` |
+| Rol | `read` | `create` | `update` | `delete` |
 | --- | --- | --- | --- | --- |
 | `user` (quien se registra) | sí | sí | no | no |
+| `editor_own` | sí | sí | no | no |
 
-Cualquier otro rol que tengan las cuentas del proyecto necesita también `read` e `insert`. El rol nuevo se aplica en el siguiente inicio de sesión.
+En la consola la acción de insertar se llama `create` (la documentación dice `insert`). Cualquier otro rol que tengan las cuentas del proyecto necesita también `read` y `create`.
 
 - La tabla **no** es pública: solo con sesión.
 - La lectura no se limita a las filas propias: el chat no mostraría lo de los demás. `_owner` la llena el servidor.
 - **Límite conocido:** los permisos son por tabla, no por proyecto. La app solo muestra el chat al equipo, pero una cuenta con sesión podría leer la tabla por fuera de la app. No se debe usar para datos sensibles.
 
-Para probarla: agrega `EXPO_PUBLIC_TEAM_CHAT=roble` al `.env`, arranca con `npx expo start --clear` (no con `start:local`) y entra con dos cuentas del mismo equipo. Un mensaje tarda hasta 5 segundos en aparecerle a la otra.
+Probada con dos cuentas del mismo equipo. Un mensaje tarda hasta 5 segundos en aparecerle a la otra. Si algo falla:
 
 | Lo que sale en el chat | Qué revisar |
 | --- | --- |
 | «Tu cuenta no puede hacer esto.» | Faltan los permisos, o hay que cerrar sesión y volver a entrar |
 | Falla al abrir con otro mensaje | El nombre de la tabla o de una columna (`project_id`) |
-| Lee pero no envía | Falta `insert`, o falta o sobra una columna obligatoria |
-| Cada quien ve solo lo suyo | La lectura está limitada a las filas propias, o falta la variable en uno de los dos |
+| Lee pero no envía | Falta `create`, o falta o sobra una columna obligatoria |
+| Cada quien ve solo lo suyo | La lectura está limitada a las filas propias |

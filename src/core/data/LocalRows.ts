@@ -5,8 +5,7 @@ import { matchesRow } from "./dummyData";
 
 // Una tabla guardada solo en el dispositivo, con la misma forma que una de
 // Roble: filas con `_id` que se leen por igualdad de columnas. Es para lo que
-// todavia no tiene tabla en el servidor (el chat del equipo) o no se puede
-// subir (las fotos): nadie mas la ve.
+// no se puede subir todavia (las fotos): nadie mas la ve.
 export class LocalRows {
   // Las escrituras van en fila: dos seguidas no se pisan.
   private pending: Promise<unknown> = Promise.resolve();
