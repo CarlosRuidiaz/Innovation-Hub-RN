@@ -1,20 +1,18 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Checkbox } from "react-native-paper";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { SecondaryButton } from "@/src/core/components/Buttons";
+import { Checkbox } from "@/src/core/components/Checkbox";
+import { FooterBar } from "@/src/core/components/FooterBar";
+import { MemberAvatar } from "@/src/core/components/MemberAvatar";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { Milestone } from "../../domain/entities/Milestone";
 import { ProjectTask } from "../../domain/entities/ProjectTask";
+import { dateOf } from "../format";
 import { useWorkspace } from "../viewmodels/WorkspaceViewModelContext";
 import { AddMilestoneSheet } from "./AddMilestoneSheet";
 import { AddTaskSheet } from "./AddTaskSheet";
-import { MemberAvatar } from "./MemberAvatar";
 import { useRefreshControl } from "./refreshControl";
-
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-const dateOf = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
 // Si falla, la casilla se queda como estaba, como en Flutter.
 const quietly = (action: Promise<void>) => action.catch(() => undefined);
@@ -34,11 +32,25 @@ export function TasksTab() {
 
   return (
     <>
-      <ScrollView testID={TasksTab.key} contentContainerStyle={styles.list} refreshControl={refreshControl}>
-        <Text style={AppTypography.titleMedium}>
-          {total === 0 ? "Hitos · Sin hitos todavía" : `Hitos · ${vm.completedMilestones} de ${total} cumplidos`}
-        </Text>
-        <View style={styles.gapM} />
+      <ScrollView testID={TasksTab.key} style={styles.flex} contentContainerStyle={styles.list} refreshControl={refreshControl}>
+        <View style={styles.titleRow}>
+          <Text style={[AppTypography.blockLabel, styles.flex]}>
+            {total === 0 ? "Hitos · Sin hitos todavía" : `Hitos · ${vm.completedMilestones} de ${total} cumplidos`}
+          </Text>
+          {vm.isLeader ? (
+            <Pressable
+              testID={TasksTab.addMilestoneKey}
+              accessibilityRole="button"
+              hitSlop={AppTokens.gapM}
+              onPress={() => {
+                setMilestoneSheet((k) => k + 1);
+                setAddingMilestone(true);
+              }}
+            >
+              <Text style={styles.link}>+ Añadir hito</Text>
+            </Pressable>
+          ) : null}
+        </View>
         {vm.milestones.length === 0 ? (
           <Text style={[AppTypography.bodySmall, styles.emptyLine]}>
             {vm.isLeader ? "Añade el primer hito para poder medir el avance." : "El líder todavía no ha añadido hitos."}
@@ -53,9 +65,7 @@ export function TasksTab() {
             />
           ))
         )}
-        <View style={styles.gapXl} />
-        <Text style={AppTypography.titleMedium}>Tareas pendientes</Text>
-        <View style={styles.gapM} />
+        <Text style={[AppTypography.blockLabel, styles.tasksTitle]}>Tareas pendientes</Text>
         {vm.tasks.length === 0 ? (
           <Text style={[AppTypography.bodySmall, styles.emptyLine]}>
             Todavía no hay tareas. Añade la primera para repartir el trabajo.
@@ -65,22 +75,10 @@ export function TasksTab() {
             <TaskRow key={t.id ?? `${i}`} task={t} onToggle={(done) => quietly(vm.setTaskDone(t.id ?? "", done))} />
           ))
         )}
-        <View style={styles.gapXl} />
-        <SecondaryButton testID={TasksTab.addTaskKey} label="Añadir tarea" onPress={() => setAddingTask(true)} />
-        {vm.isLeader ? (
-          <>
-            <View style={styles.gapS} />
-            <SecondaryButton
-              testID={TasksTab.addMilestoneKey}
-              label="Añadir hito"
-              onPress={() => {
-                setMilestoneSheet((k) => k + 1);
-                setAddingMilestone(true);
-              }}
-            />
-          </>
-        ) : null}
       </ScrollView>
+      <FooterBar>
+        <SecondaryButton testID={TasksTab.addTaskKey} label="Añadir tarea" onPress={() => setAddingTask(true)} />
+      </FooterBar>
       <AddTaskSheet visible={addingTask} onDismiss={() => setAddingTask(false)} />
       <AddMilestoneSheet key={milestoneSheet} visible={addingMilestone} onDismiss={() => setAddingMilestone(false)} />
     </>
@@ -102,48 +100,46 @@ function MilestoneRow({
   enabled: boolean;
   onToggle: (done: boolean) => void;
 }) {
-  const color = milestone.done ? AppColors.secondary : AppColors.ink;
   return (
     <View style={styles.row}>
-      <Checkbox.Android
+      <Checkbox
         testID={TasksTab.milestoneKey(milestone.id ?? "")}
-        status={milestone.done ? "checked" : "unchecked"}
-        color={AppColors.petrol}
-        uncheckedColor={AppColors.ink}
+        checked={milestone.done}
         disabled={!enabled}
-        onPress={() => onToggle(!milestone.done)}
+        onChange={onToggle}
       />
-      <View style={styles.rowText}>
-        <Text style={[AppTypography.bodyLarge, { color }]}>{milestone.title}</Text>
-        <Text style={[AppTypography.bodySmall, { color }]}>{dateOf(milestone.dueDate)}</Text>
+      <View style={styles.flex}>
+        <Text style={[AppTypography.itemTitle, milestone.done ? styles.done : null]}>{milestone.title}</Text>
+        <Text style={AppTypography.bodySmall}>{dateOf(milestone.dueDate)}</Text>
       </View>
     </View>
   );
 }
 
 function TaskRow({ task, onToggle }: { task: ProjectTask; onToggle: (done: boolean) => void }) {
-  const color = task.done ? AppColors.secondary : AppColors.ink;
   return (
     <View style={styles.row}>
-      <Checkbox.Android
-        testID={TasksTab.taskKey(task.id ?? "")}
-        status={task.done ? "checked" : "unchecked"}
-        color={AppColors.petrol}
-        uncheckedColor={AppColors.ink}
-        onPress={() => onToggle(!task.done)}
-      />
-      <Text style={[AppTypography.bodyLarge, styles.rowText, { color }]}>{task.title}</Text>
-      <MemberAvatar name={task.assigneeName} background={AppColors.paper} small />
+      <Checkbox testID={TasksTab.taskKey(task.id ?? "")} checked={task.done} onChange={onToggle} />
+      <Text style={[AppTypography.bodyLarge, styles.flex, task.done ? styles.done : null]}>{task.title}</Text>
+      <MemberAvatar name={task.assigneeName} size="small" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: AppTokens.gapL },
-  gapS: { height: AppTokens.gapS },
-  gapM: { height: AppTokens.gapM },
-  gapXl: { height: AppTokens.gapXl },
+  flex: { flex: 1 },
+  list: { paddingHorizontal: AppTokens.screenPadding, paddingVertical: AppTokens.gapL },
+  titleRow: { flexDirection: "row", alignItems: "center" },
+  link: { ...AppTypography.labelLarge, color: AppColors.accent },
+  tasksTitle: { marginTop: AppTokens.gapXl },
   emptyLine: { paddingVertical: AppTokens.gapS },
-  row: { flexDirection: "row", alignItems: "center", marginBottom: AppTokens.gapS },
-  rowText: { flex: 1, marginLeft: AppTokens.gapS },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: AppTokens.gapM,
+    paddingVertical: AppTokens.gapM,
+    borderBottomWidth: AppTokens.hairline,
+    borderBottomColor: AppColors.divider,
+  },
+  done: { color: AppColors.muted },
 });

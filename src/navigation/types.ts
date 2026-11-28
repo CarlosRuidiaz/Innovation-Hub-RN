@@ -3,6 +3,7 @@ import { NavigatorScreenParams } from "@react-navigation/native";
 import { Application } from "../features/application/domain/entities/Application";
 import { Poll } from "../features/poll/domain/entities/Poll";
 import { Project } from "../features/project/domain/entities/Project";
+import { ProjectComment } from "../features/showcase/domain/entities/ProjectComment";
 
 // Las pestañas de la barra inferior (`home_page.dart`). "Create" no muestra
 // nada: tocarla abre `CreateIdea` encima.
@@ -40,6 +41,13 @@ export type RootStackParamList = {
   ProjectFilters: undefined;
   Workspace: { project: Project };
   PublishUpdate: { project: Project };
+  // Se abren desde el espacio de trabajo.
+  TeamChat: { project: Project };
+  ProjectComments: { project: Project };
+  ReplyComment: { project: Project; comment: ProjectComment };
+  // Se abren desde la gestion de postulantes.
+  ApplicantProfile: { project: Project; application: Application };
+  MemberJoined: { project: Project; application: Application };
   // Pantalla 28.
   Showcase: undefined;
   // Pantalla 29.

@@ -3,11 +3,10 @@ import { StyleSheet, View } from "react-native";
 
 import { AppColors, AppTokens } from "@/src/theme/tokens";
 
-const TICKS = Array.from({ length: 10 }, (_, i) => i);
+const TICKS = Array.from({ length: 11 }, (_, i) => i);
 
-// La barra de avance de la cabecera (`_ProgressBar` de `workspace_page.dart`):
-// relleno persimmon sobre fondo de papel, con diez marcas cortas debajo a
-// modo de regla graduada.
+// La barra de avance de la cabecera: relleno naranja sobre blanco y, debajo,
+// once marcas a modo de regla graduada (las de 0, 50 y 100, mas largas).
 export function ProgressBar({ percent }: { percent: number }) {
   const factor = Math.min(Math.max(percent, 0), 100);
   return (
@@ -17,7 +16,7 @@ export function ProgressBar({ percent }: { percent: number }) {
       </View>
       <View style={styles.ticks}>
         {TICKS.map((i) => (
-          <View key={i} style={styles.tick} />
+          <View key={i} style={[styles.tick, i % 5 === 0 ? styles.major : null]} />
         ))}
       </View>
     </View>
@@ -27,11 +26,13 @@ export function ProgressBar({ percent }: { percent: number }) {
 const styles = StyleSheet.create({
   track: {
     height: AppTokens.progressBarHeight,
-    borderRadius: AppTokens.pillRadius,
-    backgroundColor: AppColors.paper,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.divider,
+    borderWidth: AppTokens.hairline,
     overflow: "hidden",
   },
-  fill: { height: "100%", backgroundColor: AppColors.persimmon },
-  ticks: { flexDirection: "row", gap: AppTokens.gapXs, marginTop: AppTokens.gapXs },
-  tick: { flex: 1, height: AppTokens.progressTickHeight, backgroundColor: AppColors.secondary },
+  fill: { height: "100%", backgroundColor: AppColors.orange },
+  ticks: { flexDirection: "row", justifyContent: "space-between", marginTop: AppTokens.gapXs },
+  tick: { width: AppTokens.progressTickWidth, height: AppTokens.progressTickHeight, backgroundColor: AppColors.primary },
+  major: { height: AppTokens.progressMajorTickHeight },
 });

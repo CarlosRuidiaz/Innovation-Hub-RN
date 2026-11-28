@@ -9,7 +9,9 @@ import { useSession } from "../features/auth/presentation/context/SessionContext
 import CompleteProfileScreen from "../features/auth/presentation/screens/CompleteProfileScreen";
 import LoginScreen from "../features/auth/presentation/screens/LoginScreen";
 import SignupScreen from "../features/auth/presentation/screens/SignupScreen";
+import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
+import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
 import NotificationsScreen from "../features/notifications/presentation/screens/NotificationsScreen";
 import CreatePollScreen from "../features/poll/presentation/screens/CreatePollScreen";
@@ -24,7 +26,10 @@ import ProjectDetailScreen from "../features/project/presentation/screens/Projec
 import ProjectFiltersScreen from "../features/project/presentation/screens/ProjectFiltersScreen";
 import PrototypeFeedbackScreen from "../features/showcase/presentation/screens/PrototypeFeedbackScreen";
 import ShowcaseScreen from "../features/showcase/presentation/screens/ShowcaseScreen";
+import ProjectCommentsScreen from "../features/workspace/presentation/screens/ProjectCommentsScreen";
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
+import ReplyCommentScreen from "../features/workspace/presentation/screens/ReplyCommentScreen";
+import TeamChatScreen from "../features/workspace/presentation/screens/TeamChatScreen";
 import WorkspaceScreen from "../features/workspace/presentation/screens/WorkspaceScreen";
 import { AppColors, AppTypography } from "../theme/tokens";
 import { BottomBar, HomeTabKeys } from "./BottomBar";
@@ -96,10 +101,15 @@ export default function RootNavigator() {
           <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ title: "Nueva idea de proyecto" }} />
           <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ title: "Idea publicada" }} />
           <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación" }} />
-          <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes" }} />
+          <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes", headerShown: false }} />
           <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros" }} />
-          <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title })} />
-          <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance" }} />
+          <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
+          <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance", headerShown: false }} />
+          <Stack.Screen name="TeamChat" component={TeamChatScreen} options={{ title: "Chat del equipo", headerShown: false }} />
+          <Stack.Screen name="ProjectComments" component={ProjectCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
+          <Stack.Screen name="ReplyComment" component={ReplyCommentScreen} options={{ title: "Responder", headerShown: false }} />
+          <Stack.Screen name="ApplicantProfile" component={ApplicantProfileScreen} options={{ title: "Solicitante", headerShown: false }} />
+          <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
           <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ title: "Crear Encuesta" }} />
