@@ -201,6 +201,27 @@ export const AppTokens = {
   teamBadgePaddingV: 2,
   closeIconSize: 16,
   sectionLetterSpacing: 1,
+
+  // T10 · Vitrina KORA (Figma, «NEGRO · Tarea 7»): la miniatura de 68 con
+  // radio 14 de la tarjeta de la vitrina y el relleno de 14 de esa tarjeta;
+  // las barras de retroalimentacion de 9 de alto con separacion de 4; el
+  // avatar de 30 de los comentarios; la raya de 1 de las respuestas; y el
+  // campo de comentar de 48 de alto.
+  prototypeThumbSize: 68,
+  prototypeThumbRadius: 14,
+  prototypeCardPadding: 14,
+  ratingSegmentHeight: 9,
+  ratingSegmentGap: 4,
+  commentAvatarSizeKora: 30,
+  commentInputHeight: 48,
+  // «Colores propuestos»: los 4 circulos de 18 a la vista y, con «Ver más», la
+  // paleta completa en circulos de 20 dentro de un recuadro de radio 14.
+  colorSwatchSize: 18,
+  colorSwatchSizeLarge: 20,
+  colorPaletteRadius: 14,
+  colorPreviewCount: 4,
+  // El maximo de la opinion escrita: «0/ 500».
+  opinionMaxLength: 500,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
