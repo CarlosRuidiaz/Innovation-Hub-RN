@@ -11,7 +11,7 @@ import { Checkbox } from "@/src/core/components/Checkbox";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { RootStackParamList } from "@/src/navigation/types";
-import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { FEEDBACK_CRITERIA, FeedbackCriterion } from "../../domain/entities/Prototype";
 import { usePublishPrototypeViewModel } from "../viewmodels/usePublishPrototypeViewModel";
 
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   title: AppTypography.screenTitle,
   group: { gap: AppTokens.gapS },
   label: AppTypography.labelLarge,
-  hint: AppTypography.small,
+  hint: { ...AppTypography.small, fontFamily: AppFonts.body },
   thumbs: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
   thumb: {
     width: AppTokens.uploadThumbSize,
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   criterion: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapM, paddingVertical: AppTokens.gapM },
   criterionDivider: { borderTopWidth: AppTokens.hairline, borderTopColor: AppColors.divider },
   criterionTexts: { flex: 1, gap: AppTokens.hairGap },
-  criterionHint: AppTypography.small,
+  criterionHint: { ...AppTypography.small, fontFamily: AppFonts.body },
   error: { ...AppTypography.bodySmall, color: AppColors.orange },
   footer: {
     backgroundColor: AppColors.surface,
