@@ -28,7 +28,16 @@ export function useGalleryViewModel(projectId: string, updates: ProgressUpdate[]
 
   const imagesOf = useCallback((updateId: string | null) => images.filter((i) => i.updateId === updateId), [images]);
 
-  return { images, imagesOf };
+  // Sube fotos sueltas, sin avance. Si falla, la excepcion llega a la pantalla.
+  const add = useCallback(
+    async (uris: string[], title: string) => {
+      await repository.addImages(uris.map((uri) => newProjectImage({ projectId, updateId: "", title, uri })));
+      setImages(await repository.getImages(projectId));
+    },
+    [repository, projectId],
+  );
+
+  return { images, imagesOf, add };
 }
 
 // Guarda las fotos elegidas al publicar un avance.
@@ -38,7 +47,7 @@ export function useSaveImages() {
     (update: ProgressUpdate, uris: string[]) =>
       repository.addImages(
         uris.map((uri) =>
-          newProjectImage({ projectId: update.projectId, updateId: update.id ?? "", updateTitle: update.title, uri }),
+          newProjectImage({ projectId: update.projectId, updateId: update.id ?? "", title: update.title, uri }),
         ),
       ),
     [repository],

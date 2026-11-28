@@ -3,6 +3,9 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
 // «05 ago 2026».
 export const dateOf = (d: Date) => `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
+// «05 ago», sin el año.
+export const shortDateOf = (d: Date) => `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]}`;
+
 // «9:15 a.m.».
 export function timeOf(d: Date): string {
   const hours = d.getHours();

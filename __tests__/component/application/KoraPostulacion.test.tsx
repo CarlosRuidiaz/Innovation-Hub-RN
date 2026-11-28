@@ -117,11 +117,10 @@ describe("las postulaciones en Donde participo", () => {
     const titleOf = (id: string) => String(data.projects.find((p) => p._id === id)!.title);
     renderScreen(MyProjectsScreen, container, { routes: { ApplicationStatus: ApplicationStatusScreen } });
     fireEvent.press(await screen.findByTestId("TabParticipo"));
-    expect(await screen.findByText("TUS POSTULACIONES · 1 EN REVISIÓN")).toBeTruthy();
-    expect(screen.getByText("EN REVISIÓN")).toBeTruthy();
-    expect(screen.getByText("NO ACEPTADA")).toBeTruthy();
+    expect(await screen.findByText("Tus postulaciones · 1 en revisión")).toBeTruthy();
+    expect(screen.getByText("En revisión")).toBeTruthy();
+    expect(screen.getByText("No aceptada")).toBeTruthy();
     expect(screen.queryByLabelText(`Postulación a ${titleOf("6")}`)).toBeNull();
-    expect(screen.getByText("TUS EQUIPOS")).toBeTruthy();
     fireEvent.press(screen.getByLabelText(`Postulación a ${titleOf("1")}`));
     expect(await screen.findByTestId(ApplicationStatusScreen.key)).toBeTruthy();
   });

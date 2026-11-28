@@ -211,12 +211,11 @@ describe("MyProjectsScreen (my_projects_view_test.dart y Kora 12KB)", () => {
     const tab = await screen.findByTestId(MyProjectsScreen.participatingTabKey);
     fireEvent.press(tab);
 
-    expect(await screen.findByText("TUS POSTULACIONES · 1 EN REVISIÓN")).toBeTruthy();
+    expect(await screen.findByText("Tus postulaciones · 1 en revisión")).toBeTruthy();
     expect(screen.getByText("Sistema de tutorías entre pares")).toBeTruthy();
     expect(screen.getByText("Aportas: Diseño UX · Investigación")).toBeTruthy();
-    expect(screen.getByText("EN REVISIÓN")).toBeTruthy();
+    expect(screen.getByText("En revisión")).toBeTruthy();
 
-    expect(screen.getByText("TUS EQUIPOS")).toBeTruthy();
     expect(screen.getByText("App de movilidad sostenible en el campus")).toBeTruthy();
   });
 

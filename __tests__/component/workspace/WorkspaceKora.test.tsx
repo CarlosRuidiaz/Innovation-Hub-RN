@@ -14,6 +14,8 @@ import { ShowcaseRepository } from "@/src/features/showcase/domain/repositories/
 import { GalleryRepository } from "@/src/features/workspace/domain/repositories/GalleryRepository";
 import { TeamChatRepository } from "@/src/features/workspace/domain/repositories/TeamChatRepository";
 import { WorkspaceRepository } from "@/src/features/workspace/domain/repositories/WorkspaceRepository";
+import { TeamChatRepositoryImpl } from "@/src/features/workspace/data/repositories/TeamChatRepositoryImpl";
+import { WorkspaceFailure } from "@/src/features/workspace/domain/WorkspaceFailure";
 import { GalleryTab } from "@/src/features/workspace/presentation/components/GalleryTab";
 import { SummaryTab } from "@/src/features/workspace/presentation/components/SummaryTab";
 import { TeamTools } from "@/src/features/workspace/presentation/components/TeamTools";
@@ -110,6 +112,43 @@ describe("Chat del equipo", () => {
     expect(await mensajes()).toHaveLength(2);
   });
 
+  it("muestra por si solo lo que escribe otra persona", async () => {
+    const interval = jest.spyOn(global, "setInterval");
+    try {
+      await abrir(TeamChatScreen);
+      await screen.findByText(/¡Bienvenidos!/);
+      // La consulta de cada cinco segundos, sin esperarlos.
+      const poll = interval.mock.calls.find(([, ms]) => ms === 5000)![0] as () => Promise<void>;
+      await container.resolve<TeamChatRepository>(TOKENS.TeamChatRepo).sendMessage({
+        id: null,
+        projectId: "3",
+        authorId: "u5",
+        authorName: "Líder del proyecto",
+        text: "Nos vemos mañana",
+        createdAt: new Date(),
+      });
+      expect(screen.queryByText("Nos vemos mañana")).toBeNull();
+      await act(async () => {
+        await poll();
+      });
+      expect(await screen.findByText("Nos vemos mañana")).toBeTruthy();
+    } finally {
+      interval.mockRestore();
+    }
+  });
+
+  it("si la tabla responde con un error, dice cual y deja reintentar", async () => {
+    const spy = jest
+      .spyOn(TeamChatRepositoryImpl.prototype, "getMessages")
+      .mockRejectedValue(new WorkspaceFailure("Tu cuenta no puede hacer esto."));
+    await abrir(TeamChatScreen);
+
+    expect(await screen.findByText("Tu cuenta no puede hacer esto.")).toBeTruthy();
+    spy.mockRestore();
+    fireEvent.press(screen.getByText("Reintentar"));
+    expect(await screen.findByText(/¡Bienvenidos!/)).toBeTruthy();
+  });
+
   it("quien no es del equipo no lo ve", async () => {
     await abrir(TeamChatScreen, "u8");
 
@@ -126,7 +165,7 @@ describe("Chat del equipo", () => {
     fireEvent.changeText(screen.getByTestId(`${TeamChatScreen.composeKey}.field`), "Hola");
     fireEvent.press(screen.getByTestId(`${TeamChatScreen.composeKey}.send`));
 
-    expect(await screen.findByText("No pudimos enviar el mensaje. Inténtalo de nuevo.")).toBeTruthy();
+    expect(await screen.findByText(/No pudimos enviar el mensaje/)).toBeTruthy();
     expect(screen.getByTestId(`${TeamChatScreen.composeKey}.field`).props.value).toBe("Hola");
   });
 });
@@ -214,10 +253,28 @@ describe("Galería", () => {
     expect(await screen.findByText("Todavía no hay fotos")).toBeTruthy();
 
     const [foto] = await container.resolve<GalleryRepository>(TOKENS.GalleryRepo).addImages([
-      { id: null, projectId: "3", updateId: "pu1", updateTitle: "Primer prototipo", uri: "file:///a.jpg", createdAt: new Date() },
+      { id: null, projectId: "3", updateId: "pu1", title: "Primer prototipo", uri: "file:///a.jpg", createdAt: new Date() },
     ]);
     fireEvent.press(screen.getByTestId(WorkspaceScreen.tabKey(0)));
     fireEvent.press(screen.getByTestId(WorkspaceScreen.tabKey(3)));
     expect(await screen.findByTestId(GalleryTab.imageKey(foto.id!))).toBeTruthy();
+  });
+
+  it("«Subir imágenes» pide un titulo y las guarda sin avance", async () => {
+    launch.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///mapa.jpg" }] });
+    await abrir(WorkspaceScreen);
+    await screen.findByText("Miembros del equipo");
+    fireEvent.press(screen.getByTestId(WorkspaceScreen.tabKey(3)));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(GalleryTab.uploadKey));
+    });
+
+    expect(await screen.findByText("Subir 1 imagen")).toBeTruthy();
+    expect(screen.getByTestId(GalleryTab.saveKey).props.accessibilityState.disabled).toBe(true);
+    fireEvent.changeText(screen.getByTestId(GalleryTab.titleFieldKey), "Mapa de rutas");
+    fireEvent.press(screen.getByTestId(GalleryTab.saveKey));
+
+    expect(await screen.findByText("Mapa de rutas")).toBeTruthy();
+    expect(await fotos()).toMatchObject([{ uri: "file:///mapa.jpg", updateId: "", title: "Mapa de rutas" }]);
   });
 });

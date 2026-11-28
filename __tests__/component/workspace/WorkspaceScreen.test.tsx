@@ -132,12 +132,13 @@ describe("WorkspaceScreen · salir del proyecto", () => {
     expect(screen.queryByText("Salir del proyecto")).toBeNull();
   });
 
-  it('pide confirmacion, y "Quedarme" no cambia nada', async () => {
+  it('pide confirmacion, y "Volver" no cambia nada', async () => {
     await abrir({ perfil: mariana, preparar: aceptarAMariana });
 
     fireEvent.press(await screen.findByTestId(SummaryTab.leaveKey));
     expect(await screen.findByText("¿Salir del proyecto?")).toBeTruthy();
 
+    expect(screen.getByText(/el equipo quedará en 1 de 4 miembros/)).toBeTruthy();
     fireEvent.press(screen.getByTestId(LeaveProjectSheet.stayKey));
     await waitFor(() => expect(screen.queryByText("¿Salir del proyecto?")).toBeNull());
 

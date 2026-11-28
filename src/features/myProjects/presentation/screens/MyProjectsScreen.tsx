@@ -18,7 +18,7 @@ import { Pill, SelectableChip } from "@/src/core/components/Pill";
 import { PillTabs } from "@/src/core/components/PillTabs";
 import { ScreenHeader } from "@/src/core/components/ScreenHeader";
 import { TypeTile } from "@/src/core/components/TypeTile";
-import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { CompactProjectCard } from "../components/CompactProjectCard";
 import { useMyProjectsViewModel } from "../viewmodels/useMyProjectsViewModel";
 
@@ -172,7 +172,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
               {inReviewApplications.length > 0 ? (
                 <>
                   <Text style={styles.sectionHeader}>
-                    {`TUS POSTULACIONES · ${pendingReviewCount} EN REVISIÓN`}
+                    {`Tus postulaciones · ${pendingReviewCount} en revisión`}
                   </Text>
                   <PaperCard margin={styles.postulacionesCardMargin} padding={0}>
                     {inReviewApplications.map((app, index) => {
@@ -200,14 +200,15 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                             <View style={styles.postulacionPillWrapper}>
                               {app.status === "pending" ? (
                                 <Pill
-                                  label="EN REVISIÓN"
-                                  foreground={AppColors.orange}
+                                  label="En revisión"
+                                  background={AppColors.lavender}
+                                  foreground={AppColors.accent}
                                 />
                               ) : (
                                 <Pill
-                                  label="NO ACEPTADA"
+                                  label="No aceptada"
+                                  background={AppColors.divider}
                                   foreground={AppColors.muted}
-                                  borderColor={AppColors.muted}
                                 />
                               )}
                             </View>
@@ -225,18 +226,18 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                 </>
               ) : null}
 
-              {participatingProjects.length > 0 ? (
-                <>
-                  <Text style={styles.sectionHeader}>TUS EQUIPOS</Text>
-                  {participatingProjects.map((project) => (
-                    <CompactProjectCard
-                      key={project.id}
-                      project={project}
-                      onTap={() => navigation.navigate("ProjectDetail", { project })}
-                    />
-                  ))}
-                </>
-              ) : null}
+              {participatingProjects.map((project) => (
+                <CompactProjectCard
+                  key={project.id}
+                  project={project}
+                  onTap={() => navigation.navigate("ProjectDetail", { project })}
+                  bottomWidget={
+                    project.skillsWanted.length > 0 ? (
+                      <Text style={styles.wanted}>{`Busca: ${project.skillsWanted.join(" · ")}`}</Text>
+                    ) : null
+                  }
+                />
+              ))}
             </View>
           )
         ) : followingProjects.length === 0 ? (
@@ -307,14 +308,8 @@ const styles = StyleSheet.create({
   sectionGroup: {
     gap: AppTokens.gapM,
   },
-  sectionHeader: {
-    ...AppTypography.bodySmall,
-    textTransform: "uppercase",
-    fontFamily: AppFonts.bodyBold,
-    letterSpacing: AppTokens.labelLetterSpacing,
-    paddingHorizontal: AppTokens.screenPadding,
-    color: AppColors.muted,
-  },
+  sectionHeader: { ...AppTypography.blockLabel, paddingHorizontal: AppTokens.screenPadding },
+  wanted: { ...AppTypography.small, color: AppColors.ink },
   postulacionesCardMargin: {
     marginLeft: AppTokens.screenPadding,
     marginRight: AppTokens.screenPadding + AppTokens.shadowOffset,
@@ -335,8 +330,7 @@ const styles = StyleSheet.create({
     gap: AppTokens.gapXs,
   },
   postulacionTitle: {
-    ...AppTypography.titleMedium,
-    fontFamily: AppFonts.displayBold,
+    ...AppTypography.itemTitle,
   },
   postulacionSkills: {
     ...AppTypography.bodySmall,

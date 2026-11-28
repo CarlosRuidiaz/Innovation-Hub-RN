@@ -218,6 +218,10 @@ export const AppTokens = {
   progressMajorTickHeight: 8,
   progressTickWidth: 1.5,
   galleryColumnWidth: "47%",
+  galleryAspectRatio: 1.37,
+  // La barrita de las hojas de confirmacion.
+  sheetHandleWidth: 36,
+  sheetHandleHeight: 4,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y

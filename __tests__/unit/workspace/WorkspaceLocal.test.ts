@@ -21,7 +21,7 @@ describe("mappers locales del workspace", () => {
   });
 
   it("la foto va y vuelve igual", () => {
-    const image = newProjectImage({ projectId: "3", updateId: "u", updateTitle: "T", uri: "file:///a", createdAt: fecha });
+    const image = newProjectImage({ projectId: "3", updateId: "u", title: "T", uri: "file:///a", createdAt: fecha });
     expect(ProjectImageMapper.fromRow({ ...ProjectImageMapper.toNewRow(image), _id: "x" })).toEqual({ ...image, id: "x" });
   });
 
