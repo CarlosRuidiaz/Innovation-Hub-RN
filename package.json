@@ -21,8 +21,8 @@
     "start:local": "cross-env EXPO_PUBLIC_DATA_SOURCE=local expo start"
   },
   "dependencies": {
-    "@expo-google-fonts/archivo": "^0.4.2",
     "@expo-google-fonts/fraunces": "^0.4.1",
+    "@expo-google-fonts/sora": "^0.4.2",
     "@expo/metro-runtime": "~57.0.17",
     "@expo/vector-icons": "^15.0.3",
     "@react-native-async-storage/async-storage": "2.2.0",

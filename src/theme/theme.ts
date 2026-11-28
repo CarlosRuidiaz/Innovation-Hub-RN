@@ -2,14 +2,13 @@ import { configureFonts, MD3LightTheme } from "react-native-paper";
 
 import { AppColors, AppFonts, AppTypography } from "./tokens";
 
-// El tema "Cartelera" de React Native Paper, armado desde `tokens.ts`. Es la
-// traduccion de `lib/core/app_theme.dart`: los componentes de Paper que no se
-// dibujan a mano (campos, avisos, indicadores) toman de aqui sus colores y
-// fuentes.
+// El tema KORA de React Native Paper, armado desde `tokens.ts`: los componentes
+// de Paper que no se dibujan a mano (campos, avisos, indicadores) toman de aquí
+// sus colores y fuentes.
 type Variant = keyof typeof MD3LightTheme.fonts;
 
-// Cada variante de Paper con su familia: los titulares en Fraunces y el resto en
-// Archivo. Despues, los tamaños y pesos que fija `app_theme.dart`.
+// Cada variante de Paper con su familia: los títulos en Fraunces y el resto en
+// Sora. Después, los tamaños y pesos de la tabla de `AppTypography`.
 const display = (v: Variant) => v.startsWith("display") || v.startsWith("headline") || v.startsWith("title");
 const base = Object.fromEntries(
   (Object.keys(MD3LightTheme.fonts) as Variant[])
@@ -23,7 +22,7 @@ const fonts = configureFonts({
     displayLarge: { ...MD3LightTheme.fonts.displayLarge, fontFamily: AppFonts.displayBold, fontSize: AppTypography.displayLarge.fontSize, fontWeight: "700" },
     headlineMedium: { ...MD3LightTheme.fonts.headlineMedium, fontFamily: AppFonts.displayBold, fontSize: AppTypography.headlineMedium.fontSize, fontWeight: "700" },
     titleLarge: { ...MD3LightTheme.fonts.titleLarge, fontFamily: AppFonts.displayBold, fontSize: AppTypography.titleLarge.fontSize, fontWeight: "700" },
-    titleMedium: { ...MD3LightTheme.fonts.titleMedium, fontFamily: AppFonts.displaySemiBold, fontSize: AppTypography.titleMedium.fontSize, fontWeight: "600" },
+    titleMedium: { ...MD3LightTheme.fonts.titleMedium, fontFamily: AppTypography.titleMedium.fontFamily, fontSize: AppTypography.titleMedium.fontSize, fontWeight: "700" },
     bodyLarge: { ...MD3LightTheme.fonts.bodyLarge, fontFamily: AppFonts.body, fontSize: AppTypography.bodyLarge.fontSize },
     bodyMedium: { ...MD3LightTheme.fonts.bodyMedium, fontFamily: AppFonts.body, fontSize: AppTypography.bodyMedium.fontSize },
     bodySmall: { ...MD3LightTheme.fonts.bodySmall, fontFamily: AppFonts.body, fontSize: AppTypography.bodySmall.fontSize },
@@ -38,41 +37,41 @@ export const lightTheme = {
   fonts,
   colors: {
     ...MD3LightTheme.colors,
-    primary: AppColors.persimmon,
+    primary: AppColors.primary,
     onPrimary: AppColors.white,
-    primaryContainer: AppColors.card,
-    onPrimaryContainer: AppColors.ink,
-    secondary: AppColors.petrol,
+    primaryContainer: AppColors.lavender,
+    onPrimaryContainer: AppColors.primary,
+    secondary: AppColors.accent,
     onSecondary: AppColors.white,
-    secondaryContainer: AppColors.paper,
+    secondaryContainer: AppColors.lavender,
     onSecondaryContainer: AppColors.ink,
-    background: AppColors.paper,
+    background: AppColors.background,
     onBackground: AppColors.ink,
-    surface: AppColors.card,
+    surface: AppColors.surface,
     onSurface: AppColors.ink,
-    surfaceVariant: AppColors.paper,
-    onSurfaceVariant: AppColors.secondary,
+    surfaceVariant: AppColors.background,
+    onSurfaceVariant: AppColors.muted,
     outline: AppColors.ink,
-    outlineVariant: AppColors.secondary,
-    error: AppColors.persimmon,
+    outlineVariant: AppColors.divider,
+    // KORA no define un rojo de error: los avisos usan el naranja de atención.
+    error: AppColors.orange,
     onError: AppColors.white,
-    errorContainer: AppColors.card,
-    onErrorContainer: AppColors.persimmon,
+    errorContainer: AppColors.surface,
+    onErrorContainer: AppColors.orange,
     inverseSurface: AppColors.ink,
     inverseOnSurface: AppColors.white,
     backdrop: AppColors.backdrop,
     elevation: {
       level0: "transparent",
-      level1: AppColors.card,
-      level2: AppColors.card,
-      level3: AppColors.card,
-      level4: AppColors.card,
-      level5: AppColors.card,
+      level1: AppColors.surface,
+      level2: AppColors.surface,
+      level3: AppColors.surface,
+      level4: AppColors.surface,
+      level5: AppColors.surface,
     },
   },
 };
 
-// "Cartelera" es un sistema de papel claro: no hay variante oscura. Como en
-// Flutter (`AppTheme.dark => light`), con el sistema en modo oscuro la app se
-// ve igual en vez de caer al Material por defecto.
+// KORA es un sistema claro: no hay variante oscura. Con el sistema en modo
+// oscuro la app se ve igual en vez de caer al Material por defecto.
 export const darkTheme = lightTheme;
