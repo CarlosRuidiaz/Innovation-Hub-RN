@@ -145,7 +145,7 @@ Formato:
 
 #### T09 · Mis proyectos y Workspace (Claudia Elias, `feat/kora-workspace`, 2026-11-28)
 - Hecho: todas las pantallas de T09 de `pantallas.md`, comparadas con Figma, con `typecheck`, `lint` y `test:ci` (466 pruebas con T05 y T06) en verde. Revisado en web con `npm run start:local`, y el chat contra Roble con dos cuentas del mismo equipo.
-- Falta: probar el selector de fotos en un teléfono y hacer el merge. La rama ya incluye `feat/kora-auth-inicio` (PR #6): conviene que el #6 entre primero. El #6 solo choca con `main` en `CONTEXTO.md`.
+- Falta: probar el selector de fotos en un teléfono y hacer el merge. La rama ya incluye `feat/kora-auth-inicio` (PR #6) con sus conflictos resueltos: con el visto bueno de Juan Diego, fusionarla con «Create a merge commit» (no squash) también da por fusionado el #6.
 - Para retomar: la tabla del chat y sus permisos están en [`docs/tablas-roble.md`](docs/tablas-roble.md). T10, T11 y T12 conectan su pantalla en `TeamTools.tsx`, donde hoy sale «… estará disponible pronto». **T07:** el botón «Salir del proyecto» de `ApplicationStatusScreen` no hace nada (ya estaba así); Figma abre allí la hoja de confirmación.
 
 #### T10 · Vitrina, publicar prototipo y encuestas (Carlos Ruidiaz, `feat/kora-vitrina`, 2026-11-28)
