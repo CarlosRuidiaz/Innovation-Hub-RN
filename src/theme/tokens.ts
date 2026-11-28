@@ -213,7 +213,6 @@ export const AppTokens = {
   chatBubbleCorner: 2,
   chatBubbleMaxWidth: "80%",
   sendButtonSize: 48,
-  inlineSendButtonSize: 36,
   joinedCircleSize: 110,
   joinedIconSize: 56,
   progressMajorTickHeight: 8,
