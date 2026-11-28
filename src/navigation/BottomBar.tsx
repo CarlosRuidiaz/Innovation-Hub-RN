@@ -1,4 +1,4 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppColors, AppTokens, AppTypography } from "../theme/tokens";
 import { TabParamList } from "./types";
 
-type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 // Las `Key` de las pestañas en Flutter, como `testID`.
 export const HomeTabKeys = {
@@ -20,48 +20,49 @@ export const HomeTabKeys = {
   profile: "NavPerfil",
 } as const;
 
-// Cada pestaña con su icono normal y el de cuando esta activa. Inicio y Mis
-// proyectos usan el mismo en los dos estados: `MaterialIcons` no trae la casa
-// ni la carpeta en contorno. Lo activo se ve tambien en la etiqueta en negrita
-// y la raya persimmon, como en Flutter.
-const ITEMS: Record<Exclude<keyof TabParamList, "Create">, { key: string; label: string; icon: IconName; activeIcon: IconName }> = {
-  Home: { key: HomeTabKeys.home, label: "Inicio", icon: "home", activeIcon: "home" },
-  MyProjects: { key: HomeTabKeys.myProjects, label: "Mis proyectos", icon: "folder", activeIcon: "folder" },
-  Notifications: { key: HomeTabKeys.notifications, label: "Notificaciones", icon: "notifications-none", activeIcon: "notifications" },
-  Profile: { key: HomeTabKeys.profile, label: "Perfil", icon: "person-outline", activeIcon: "person" },
+// Las cinco pestañas de KORA (decisiones de producto, seccion 4) con sus iconos
+// de contorno, como en Figma. Son de `MaterialCommunityIcons` porque
+// `MaterialIcons` no trae la casa ni el marcador en contorno.
+const ITEMS: Record<keyof TabParamList, { key: string; label: string; icon: IconName }> = {
+  Home: { key: HomeTabKeys.home, label: "Inicio", icon: "home-outline" },
+  MyProjects: { key: HomeTabKeys.myProjects, label: "Mis proyectos", icon: "bookmark-outline" },
+  Create: { key: HomeTabKeys.create, label: "Crear", icon: "plus-circle-outline" },
+  Notifications: { key: HomeTabKeys.notifications, label: "Notificaciones", icon: "bell-outline" },
+  Profile: { key: HomeTabKeys.profile, label: "Mi Perfil", icon: "account-outline" },
 };
 
-// La barra inferior de `home_page.dart`: fondo papel con una raya de tinta
-// arriba, cinco pestañas y "Crear" al centro. "Crear" no es una pestaña: abre
-// la pantalla de nueva idea encima.
+// La barra inferior de KORA (guia de estilo, secciones 4 y 5): blanca, con una
+// raya de tinta arriba, 69 de alto y cinco pestañas. La activa va en `primary`
+// (icono y etiqueta en negrita); las demas, en tinta. «Crear» no es una
+// pestaña: abre la pantalla de nueva idea encima.
 export function BottomBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: AppTokens.navBarPaddingBottom + insets.bottom }]}>
+    <View style={[styles.bar, { height: AppTokens.navBarHeight + insets.bottom, paddingBottom: insets.bottom }]}>
       {state.routes.map((route, index) => {
         const name = route.name as keyof TabParamList;
+        const item = ITEMS[name];
+
         if (name === "Create") {
           return (
             <Pressable
               key={route.key}
-              testID={HomeTabKeys.create}
+              testID={item.key}
               accessibilityRole="button"
-              accessibilityLabel="Crear"
+              accessibilityLabel={item.label}
               onPress={() => navigation.navigate("CreateIdea")}
               style={styles.item}
             >
-              <View style={styles.createButton}>
-                <MaterialIcons name="add" size={AppTokens.iconSizeSmall} color={AppColors.white} />
-              </View>
-              <Text style={[AppTypography.navLabel, styles.label]} numberOfLines={1}>
-                Crear
+              <MaterialCommunityIcons name={item.icon} size={AppTokens.iconSize} color={AppColors.ink} />
+              <Text style={AppTypography.navLabel} numberOfLines={1}>
+                {item.label}
               </Text>
-              <View style={styles.createSpace} />
             </Pressable>
           );
         }
-        const item = ITEMS[name];
+
         const active = state.index === index;
+        const color = active ? AppColors.primary : AppColors.ink;
         return (
           <Pressable
             key={route.key}
@@ -75,11 +76,10 @@ export function BottomBar({ state, navigation }: BottomTabBarProps) {
             }}
             style={styles.item}
           >
-            <MaterialIcons name={active ? item.activeIcon : item.icon} size={AppTokens.iconSize} color={AppColors.ink} />
-            <Text style={[active ? AppTypography.navLabelActive : AppTypography.navLabel, styles.label]} numberOfLines={1}>
+            <MaterialCommunityIcons name={item.icon} size={AppTokens.iconSize} color={color} />
+            <Text style={[active ? AppTypography.navLabelActive : AppTypography.navLabel, { color }]} numberOfLines={1}>
               {item.label}
             </Text>
-            <View style={[styles.indicator, active ? styles.indicatorActive : null]} />
           </Pressable>
         );
       })}
@@ -90,28 +90,10 @@ export function BottomBar({ state, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    backgroundColor: AppColors.paper,
+    alignItems: "stretch",
+    backgroundColor: AppColors.surface,
     borderTopColor: AppColors.ink,
     borderTopWidth: AppTokens.borderWidth,
-    paddingTop: AppTokens.navBarPaddingTop,
   },
-  item: { flex: 1, alignItems: "center", paddingVertical: AppTokens.gapXs },
-  label: { marginTop: AppTokens.gapXs, textAlign: "center" },
-  indicator: {
-    marginTop: AppTokens.gapXs,
-    width: AppTokens.navIndicatorWidth,
-    height: AppTokens.navIndicatorHeight,
-    borderRadius: AppTokens.navIndicatorRadius,
-  },
-  indicatorActive: { backgroundColor: AppColors.persimmon },
-  createButton: {
-    width: AppTokens.navCreateWidth,
-    height: AppTokens.navCreateHeight,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: AppColors.ink,
-    borderRadius: AppTokens.radius,
-  },
-  createSpace: { height: AppTokens.navCreateBottomSpace },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: AppTokens.gapXs },
 });
