@@ -201,6 +201,24 @@ export const AppTokens = {
   teamBadgePaddingV: 2,
   closeIconSize: 16,
   sectionLetterSpacing: 1,
+  // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
+  // pildora, los botones de «Herramientas del equipo», las miniaturas de las
+  // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha
+  // unido!», las marcas de la barra de avance y las columnas de la galeria.
+  pillTabHeight: 35,
+  toolButtonPaddingH: 8,
+  thumbnailSize: 72,
+  addPhotoHeight: 33,
+  chatBubbleRadius: 14,
+  chatBubbleCorner: 2,
+  chatBubbleMaxWidth: "80%",
+  sendButtonSize: 48,
+  inlineSendButtonSize: 36,
+  joinedCircleSize: 110,
+  joinedIconSize: 56,
+  progressMajorTickHeight: 8,
+  progressTickWidth: 1.5,
+  galleryColumnWidth: "47%",
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
@@ -289,6 +307,15 @@ export const AppTypography = {
   tabUnselected: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.muted },
   // El conteo de cada opción en los resultados de una encuesta, en negrita.
   resultCount: { fontFamily: AppFonts.bodyBold, fontSize: 13, color: AppColors.ink },
+  // Mis proyectos y workspace (T09): el texto de una pestaña en pildora, el
+  // rotulo de un bloque («Estado actual»), el nombre de una persona o de un
+  // hito, el titulo de un avance, un boton de herramienta y el texto del chat.
+  pillTab: { fontFamily: AppFonts.bodySemiBold, fontSize: 12, color: AppColors.ink },
+  blockLabel: { fontFamily: AppFonts.bodySemiBold, fontSize: 12, color: AppColors.muted },
+  itemTitle: { fontFamily: AppFonts.bodySemiBold, fontSize: 14, color: AppColors.ink },
+  updateTitle: { fontFamily: AppFonts.bodyBold, fontSize: 15, color: AppColors.ink },
+  toolButton: { fontFamily: AppFonts.bodyBold, fontSize: 13, color: AppColors.primary },
+  chatText: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.ink, lineHeight: 20 },
 } as const satisfies Record<string, TextStyleToken>;
 
 // Elige tinta o blanco para el texto segun el brillo del fondo, como
