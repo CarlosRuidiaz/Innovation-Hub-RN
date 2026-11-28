@@ -40,6 +40,10 @@ export class DummyData {
   projectTypes: Row[] = [];
   applicationMessages: Row[] = [];
 
+  // Lo que todavia no esta en Roble: el chat del equipo y las fotos.
+  teamMessages: Row[] = [];
+  projectImages: Row[] = [];
+
   // Quien tiene la sesion abierta, o `null`.
   session: Row | null = null;
 
@@ -355,6 +359,25 @@ export class DummyData {
       { _id: "pt1", project_id: "1", innovation_type: "ambiental" },
       { _id: "pt2", project_id: "3", innovation_type: "tecnologica" },
       { _id: "pt3", project_id: "6", innovation_type: "educativa" },
+    );
+
+    this.teamMessages.push(
+      {
+        _id: "tm1",
+        project_id: "3",
+        author_id: "u5",
+        author_name: "Líder del proyecto",
+        text: "¡Bienvenidos! Este es el espacio para coordinarnos, compartir ideas y avanzar juntos.",
+        created_at: this.at(-2 * day),
+      },
+      {
+        _id: "tm2",
+        project_id: "3",
+        author_id: "1",
+        author_name: "Carlos Ruidíaz",
+        text: "¡Gracias! Puedo comenzar con la calibración del sensor.",
+        created_at: this.at(-1 * day),
+      },
     );
 
     this.applicationMessages.push({
