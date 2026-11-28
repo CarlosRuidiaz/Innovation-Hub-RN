@@ -9,6 +9,11 @@ export function timeOf(d: Date): string {
   return `${hours % 12 === 0 ? 12 : hours % 12}:${String(d.getMinutes()).padStart(2, "0")} ${hours < 12 ? "a.m." : "p.m."}`;
 }
 
+// La hora de un mensaje; si no es de hoy, con su fecha.
+export function whenOf(d: Date, now: Date = new Date()): string {
+  return d.toDateString() === now.toDateString() ? timeOf(d) : `${dateOf(d)} · ${timeOf(d)}`;
+}
+
 // «Ahora», «Hace 5 min», «Hace 3 h», «Hace 2 días».
 export function agoOf(date: Date, now: Date = new Date()): string {
   const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);

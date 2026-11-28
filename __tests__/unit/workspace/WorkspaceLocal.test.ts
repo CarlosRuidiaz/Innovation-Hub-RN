@@ -2,7 +2,7 @@ import { ProjectImageMapper } from "@/src/features/workspace/data/mappers/Projec
 import { TeamMessageMapper } from "@/src/features/workspace/data/mappers/TeamMessageMapper";
 import { newProjectImage } from "@/src/features/workspace/domain/entities/ProjectImage";
 import { newTeamMessage } from "@/src/features/workspace/domain/entities/TeamMessage";
-import { agoOf, dateOf, timeOf } from "@/src/features/workspace/presentation/format";
+import { agoOf, dateOf, timeOf, whenOf } from "@/src/features/workspace/presentation/format";
 
 const fecha = new Date(2026, 7, 5, 9, 5);
 
@@ -37,6 +37,8 @@ describe("fechas del workspace", () => {
     expect(timeOf(fecha)).toBe("9:05 a.m.");
     expect(timeOf(new Date(2026, 0, 1, 0, 0))).toBe("12:00 a.m.");
     expect(timeOf(new Date(2026, 0, 1, 12, 30))).toBe("12:30 p.m.");
+    expect(whenOf(fecha, new Date(2026, 7, 5, 20, 0))).toBe("9:05 a.m.");
+    expect(whenOf(fecha, new Date(2026, 7, 6, 8, 0))).toBe("05 ago 2026 · 9:05 a.m.");
   });
 
   it.each([

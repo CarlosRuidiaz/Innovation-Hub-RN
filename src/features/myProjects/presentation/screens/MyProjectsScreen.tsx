@@ -316,7 +316,8 @@ const styles = StyleSheet.create({
     color: AppColors.muted,
   },
   postulacionesCardMargin: {
-    marginHorizontal: AppTokens.screenPadding,
+    marginLeft: AppTokens.screenPadding,
+    marginRight: AppTokens.screenPadding + AppTokens.shadowOffset,
     marginBottom: AppTokens.gapM,
   },
   postulacionRow: {

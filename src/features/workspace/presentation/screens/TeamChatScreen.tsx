@@ -12,7 +12,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { TeamMessage } from "../../domain/entities/TeamMessage";
 import { AccessGate } from "../components/AccessGate";
 import { ComposeBar } from "../components/ComposeBar";
-import { timeOf } from "../format";
+import { whenOf } from "../format";
 import { useTeamChatViewModel } from "../viewmodels/useTeamChatViewModel";
 
 // Chat del equipo: se abre desde «Herramientas del equipo».
@@ -74,7 +74,7 @@ function Bubble({ message, mine }: { message: TeamMessage; mine: boolean }) {
   if (mine) {
     return (
       <View style={styles.mine}>
-        <Text style={AppTypography.small}>{`Tú · ${timeOf(message.createdAt)}`}</Text>
+        <Text style={AppTypography.small}>{`Tú · ${whenOf(message.createdAt)}`}</Text>
         <View style={[styles.bubble, styles.mineBubble]}>
           <Text style={styles.mineText}>{message.text}</Text>
         </View>
@@ -87,7 +87,7 @@ function Bubble({ message, mine }: { message: TeamMessage; mine: boolean }) {
       <View style={styles.otherBody}>
         <View style={styles.author}>
           <Text style={AppTypography.labelLarge}>{message.authorName}</Text>
-          <Text style={AppTypography.small}>{timeOf(message.createdAt)}</Text>
+          <Text style={AppTypography.small}>{whenOf(message.createdAt)}</Text>
         </View>
         <View style={[styles.bubble, styles.otherBubble]}>
           <Text style={AppTypography.chatText}>{message.text}</Text>

@@ -47,7 +47,8 @@ export function CompactProjectCard({ project, bottomWidget, trailing, onTap, tes
 
 const styles = StyleSheet.create({
   cardMargin: {
-    marginHorizontal: AppTokens.screenPadding,
+    marginLeft: AppTokens.screenPadding,
+    marginRight: AppTokens.screenPadding + AppTokens.shadowOffset,
     marginBottom: AppTokens.gapM,
   },
   contentRow: {
