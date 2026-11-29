@@ -83,6 +83,8 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T06 (hecha, PR #6, con el PR #7):** el **Inicio** tiene la K de KORA y las pestañas en píldora; el bloque de la comunidad y el banner de la vitrina en `primary`. Las tarjetas dicen **«Ya te postulaste · En revisión»**, **«Postulación no aceptada»** o **«Ya eres parte del equipo»**, y tu propio proyecto ya no aparece en el inicio. **Explorar** tiene el campo de búsqueda y el botón «Filtros» con el círculo naranja. **Filtros** tiene su propia cabecera, las 17 habilidades, sin «Categoría», y un grupo nuevo **«Ordenar por»** (Más recientes, Más apoyadas, Buscan equipo). Revisado en web con `npm run start:local` frente a Figma.
 - **T09 (hecha, PR #7):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. Las fotos se guardan solo en el dispositivo; el chat, en la tabla `team_messages` de Roble.
 
+- **T11 (en revisión, rama `feat/kora-tablero`):** funcionalidad nueva `src/features/board`: el **Tablero del equipo** se abre desde «Herramientas del equipo» del workspace y solo lo ve el equipo. Tiene el lienzo «Tablero colaborativo» con las herramientas Texto, Nota, Imagen, Deshacer y zoom (Forma y Dibujo avisan «pronto»), y «Agregar contenido»: **Subir archivos** (`expo-document-picker`), **Grabar audio** (`expo-audio`, hoja con «Lista para grabar», «Grabando» y «Grabación lista», hasta 2 minutos) y **Grabar video** (cámara de `expo-image-picker`). Lo agregado queda «Sin guardar» hasta **Guardar cambios**; mantener presionado algo lo quita. Revisado en web con `npm run start:local` frente a Figma.
+
 ### Siguiente paso recomendado
 
 T03, T04, T05, T06 y T09 ya están en `main`. Quedan libres **T08**, **T11**, **T12** y **T13** (T07 y T10 están en curso). T10, T11 y T12 conectan su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes entre tareas (sección 6.2).
@@ -103,7 +105,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En curso | Juan Diego Rojas | `feat/kora-crear-idea` |
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-vitrina` |
-| T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
+| T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En revisión | Juan Diego Rojas | `feat/kora-tablero` |
 | T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | En curso | Claudia Elias | `feat/kora-ecosistema` |
 | T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Pendiente | | |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
@@ -139,6 +141,11 @@ Formato:
 - Falta, en orden: (1) pantalla **Publicar prototipo**, que necesita `expo-image-picker` y el botón de `TeamTools.tsx` de T09 (se espera el merge de T09, decidido el 2026-11-28); (2) «Ver todos los comentarios» debe abrir `ProjectComments` de T09 cuando se fusione (hoy baja a los comentarios); (3) probar publicar un prototipo contra Roble cuando exista la pantalla; (4) pull request con capturas. Crear encuesta ya se revisó en el navegador contra Roble (sin publicar).
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
+#### T11 · Tablero del equipo (Juan Diego Rojas, `feat/kora-tablero`, 2026-11-28)
+- Hecho: `src/features/board` completa (dominio `BoardItem`, repositorio, fuente en el dispositivo y en memoria, `BoardScreen`, `AudioRecorderSheet`, `NoteSheet`, `BoardItemView`), ruta `Board` y el botón de `TeamTools`. `LocalRows` aprendió a borrar. `jest.setup.ts` simula `expo-audio`. Pruebas en `__tests__/component/board/TableroEquipo.test.tsx`. `typecheck`, `lint` y `test:ci` en verde.
+- Falta: revisión y merge con capturas; probar la grabación de audio y de video en un teléfono (en el navegador, «Grabar video» abre el selector de videos).
+- Para retomar: las notas del Kora Pen (pantallas «Notas importadas» y «Kora Pen insertado») son de T12; cuando existan, se agregan como notas con `useBoardViewModel().add`. La grabadora está aislada en `board/presentation/voiceRecorder.ts`.
+
 ### 6.2 Pendientes entre tareas
 
 Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
@@ -162,6 +169,11 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | El tablero se guarda **solo en el dispositivo** (`LocalRows`, `innovation-hub.board_items`), también las notas | Casi todo son archivos y Roble no los guarda sin bucket; partir el tablero entre Roble y el dispositivo confundiría. Cuando haya bucket, se cambia `BoardDeviceDataSource` | Juan Diego Rojas (T11) |
+| 2026-11-28 | Lo agregado al tablero queda «Sin guardar» hasta «Guardar cambios», y «Deshacer» quita lo último sin guardar | Figma tiene el botón «Guardar cambios» y la flecha de deshacer | Juan Diego Rojas (T11) |
+| 2026-11-28 | «Forma» y «Dibujo» avisan «… estará disponible pronto»; el lienzo es una lista, no un lienzo libre | Dibujar y mover piezas libremente pide `react-native-svg` o un motor de gestos que el proyecto no tiene | Juan Diego Rojas (T11) |
+| 2026-11-28 | «X personas editando» de Figma dice «X personas en el equipo» | No hay edición en tiempo real; contar a los integrantes es lo cierto | Juan Diego Rojas (T11) |
+| 2026-11-28 | En el navegador, «Grabar video» abre el selector de videos | `expo-image-picker` no abre la cámara en web | Juan Diego Rojas (T11) |
 | 2026-11-28 | El semestre de quien se postula solo se muestra si es mayor que 0; sin él, «¡Se ha unido!» no dice «Estudiante de…» | Con los roles de T05, solo el estudiante tiene semestre | Claudia Elias (T09) |
 | 2026-11-28 | Tu propio proyecto no sale en el inicio (ni en Para tus habilidades ni en Explorar), pero sí cuenta en las cifras de la comunidad | Así lo pide `decisiones-de-producto.md`; las cifras son de toda la comunidad | Juan Diego Rojas (T06) |
 | 2026-11-28 | En Filtros, «Más recientes» y «Más apoyadas» se excluyen entre sí y no cuentan como filtro; «Buscan equipo» sí es filtro (el mismo de la cifra de Explorar). «Más apoyadas» usa el contador ♡ de hoy (seguidores) hasta que exista Apoyar | Figma los pone juntos en «Ordenar por» y cuenta «Aplicar 3 filtros» sin el orden. La categoría (tags) sale de los filtros porque Figma ya no la tiene | Juan Diego Rojas (T06) |

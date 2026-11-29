@@ -208,6 +208,11 @@ export const AppTokens = {
   pillTabHeight: 35,
   toolButtonPaddingH: 8,
   thumbnailSize: 72,
+  // Tablero del equipo (T11): alto del lienzo, ancho de cada herramienta y alto
+  // de las tarjetas de «Agregar contenido».
+  boardCanvasHeight: 300,
+  boardToolWidth: 40,
+  boardCardHeight: 120,
   addPhotoHeight: 33,
   chatBubbleRadius: 14,
   chatBubbleCorner: 2,

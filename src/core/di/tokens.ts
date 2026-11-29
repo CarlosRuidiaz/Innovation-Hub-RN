@@ -15,4 +15,5 @@ export const TOKENS = {
   GalleryRepo: Symbol("GalleryRepo"),
   PollRepo: Symbol("PollRepo"),
   ShowcaseRepo: Symbol("ShowcaseRepo"),
+  BoardRepo: Symbol("BoardRepo"),
 } as const;

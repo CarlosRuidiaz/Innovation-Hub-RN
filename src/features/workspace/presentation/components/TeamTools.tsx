@@ -8,8 +8,8 @@ import { Project } from "@/src/features/project/domain/entities/Project";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // «Herramientas del equipo»: lo que solo usan los integrantes (decisiones de
-// producto, seccion 3). El tablero es de T11, Kora Touch de T12 y publicar
-// prototipo de T10: mientras no exista su pantalla, cada una avisa.
+// producto, seccion 3). Kora Touch es de T12 y publicar prototipo de T10:
+// mientras no exista su pantalla, cada una avisa.
 export function TeamTools({ project }: { project: Project }) {
   const navigation = useNavigation();
   const snackbar = useSnackbar();
@@ -19,7 +19,7 @@ export function TeamTools({ project }: { project: Project }) {
     <View style={styles.grid}>
       <View style={styles.row}>
         <Tool testID={TeamTools.chatKey} label="Abrir chat del equipo" onPress={() => navigation.navigate("TeamChat", { project })} />
-        <Tool testID={TeamTools.boardKey} label="Tablero del equipo" onPress={soon("Tablero del equipo")} />
+        <Tool testID={TeamTools.boardKey} label="Tablero del equipo" onPress={() => navigation.navigate("Board", { project })} />
       </View>
       <View style={styles.row}>
         <Tool testID={TeamTools.koraKey} label="Proyectar en Kora Touch" onPress={soon("Proyectar en Kora Touch")} />

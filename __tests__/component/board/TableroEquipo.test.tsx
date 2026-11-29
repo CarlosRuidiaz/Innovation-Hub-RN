@@ -1,0 +1,145 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+
+import { DummyData } from "@/src/core/data/dummyData";
+import { Container } from "@/src/core/di/container";
+import { createLocalContainer } from "@/src/core/di/localContainer";
+import { TOKENS } from "@/src/core/di/tokens";
+import { BoardRepository } from "@/src/features/board/domain/repositories/BoardRepository";
+import { pickFiles, recordVideo } from "@/src/features/board/presentation/boardPickers";
+import { AudioRecorderSheet } from "@/src/features/board/presentation/components/AudioRecorderSheet";
+import { NoteSheet } from "@/src/features/board/presentation/components/NoteSheet";
+import BoardScreen from "@/src/features/board/presentation/screens/BoardScreen";
+import { Project } from "@/src/features/project/domain/entities/Project";
+import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import { renderScreen } from "@/__tests__/support/renderScreen";
+
+// El tablero del equipo (T11). El proyecto «3» lo lidera u5; la cuenta «1»
+// (la de la demo) es miembro aceptado y la «2» no es del equipo.
+
+jest.mock("@/src/features/board/presentation/boardPickers", () => ({
+  pickFiles: jest.fn(),
+  recordVideo: jest.fn(),
+  playAudio: jest.fn(() => () => undefined),
+}));
+jest.mock("@/src/features/workspace/presentation/pickImages", () => ({ pickImages: jest.fn(async () => []) }));
+
+const mockRecorder = { start: jest.fn(), stop: jest.fn(), isRecording: false, elapsedSec: 0 };
+jest.mock("@/src/features/board/presentation/voiceRecorder", () => ({ useVoiceRecorder: () => mockRecorder }));
+
+let container: Container;
+
+async function open(userId = "1") {
+  const data = new DummyData({ latencyMs: 0 });
+  data.session = data.users.find((u) => u._id === userId) ?? data.users[0];
+  container = createLocalContainer(data);
+  const project: Project = (await container.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects()).find(
+    (p) => p.id === "3",
+  )!;
+  renderScreen(BoardScreen, container, { params: { project } });
+  return project;
+}
+
+const saved = () => container.resolve<BoardRepository>(TOKENS.BoardRepo).getItems("3");
+
+beforeEach(() => {
+  (pickFiles as jest.Mock).mockReset();
+  (recordVideo as jest.Mock).mockReset();
+  mockRecorder.start.mockReset();
+  mockRecorder.stop.mockReset();
+});
+
+describe("tablero del equipo", () => {
+  it("muestra lo guardado, las herramientas y las tres tarjetas de contenido", async () => {
+    await open();
+    expect(await screen.findByText("Ideas para el sensor")).toBeTruthy();
+    expect(screen.getByText(/Pedir el kit de pH/)).toBeTruthy();
+    for (const label of ["Texto", "Forma", "Imagen", "Dibujo", "Nota"]) {
+      expect(within(screen.getByTestId(BoardScreen.toolbarKey)).getByText(label)).toBeTruthy();
+    }
+    for (const label of ["Subir archivos", "Grabar audio", "Grabar video"]) expect(screen.getByText(label)).toBeTruthy();
+  });
+
+  it("quien no es del equipo no ve el tablero", async () => {
+    await open("2");
+    await waitFor(() => expect(screen.queryByTestId(BoardScreen.toolbarKey)).toBeNull());
+    expect(screen.queryByText("Ideas para el sensor")).toBeNull();
+  });
+
+  it("una nota queda pendiente, deshacer la quita y guardar la deja en el tablero", async () => {
+    await open();
+    await screen.findByText("Ideas para el sensor");
+
+    fireEvent.press(screen.getByTestId(BoardScreen.noteToolKey));
+    fireEvent.changeText(screen.getByTestId(NoteSheet.titleKey), "Monopatín solar");
+    fireEvent.changeText(screen.getByTestId(NoteSheet.bodyKey), "Concepto: transporte eléctrico\nEnergía: paneles");
+    fireEvent.press(screen.getByTestId(NoteSheet.addKey));
+    expect(await screen.findByText("Monopatín solar")).toBeTruthy();
+    expect(screen.getByText("Sin guardar")).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(BoardScreen.undoKey));
+    await waitFor(() => expect(screen.queryByText("Monopatín solar")).toBeNull());
+
+    fireEvent.press(screen.getByTestId(BoardScreen.textToolKey));
+    fireEvent.changeText(screen.getByTestId(NoteSheet.titleKey), "Reunión el jueves");
+    fireEvent.press(screen.getByTestId(NoteSheet.addKey));
+    fireEvent.press(await screen.findByTestId(BoardScreen.saveKey));
+    expect(await screen.findByText("Guardamos los cambios del tablero.")).toBeTruthy();
+    expect(screen.queryByText("Sin guardar")).toBeNull();
+    expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "Reunión el jueves"]);
+  });
+
+  it("subir archivos y grabar video los agrega con su nombre", async () => {
+    (pickFiles as jest.Mock).mockResolvedValue([{ name: "1234-567Ga.pdf", uri: "file:///a.pdf" }]);
+    (recordVideo as jest.Mock).mockResolvedValue({ name: "demo.mp4", uri: "file:///v.mp4", durationSec: 42 });
+    await open();
+    await screen.findByText("Ideas para el sensor");
+
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    expect(await screen.findByText("1 archivo añadido")).toBeTruthy();
+    expect(screen.getByTestId(BoardScreen.pendingFilesKey)).toHaveTextContent(/1 archivo subido/);
+
+    fireEvent.press(screen.getByTestId(BoardScreen.videoKey));
+    expect(await screen.findByText("demo.mp4")).toBeTruthy();
+    expect(screen.getByText("00:42")).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("Guardamos los cambios del tablero.");
+    expect((await saved()).map((i) => i.kind)).toEqual(["note", "file", "video"]);
+  });
+
+  it("grabar audio: lista, grabando y lista para agregar", async () => {
+    mockRecorder.start.mockResolvedValue(true);
+    mockRecorder.stop.mockResolvedValue("file:///audio.m4a");
+    await open();
+    await screen.findByText("Ideas para el sensor");
+
+    fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+    expect(await screen.findByText("Lista para grabar")).toBeTruthy();
+    expect(screen.getByTestId(AudioRecorderSheet.clockKey)).toHaveTextContent("00:00 / 02:00");
+
+    await act(async () => fireEvent.press(screen.getByTestId(AudioRecorderSheet.startKey)));
+    expect(await screen.findByText("Grabando")).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId(AudioRecorderSheet.stopKey)));
+    expect(await screen.findByText("Grabación lista")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(AudioRecorderSheet.addKey));
+
+    expect(await screen.findByText("Audio del equipo")).toBeTruthy();
+  });
+
+  it("sin permiso del micrófono avisa y no graba", async () => {
+    mockRecorder.start.mockResolvedValue(false);
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+    await act(async () => fireEvent.press(await screen.findByTestId(AudioRecorderSheet.startKey)));
+    expect(await screen.findByText("Para grabar audio, permite el uso del micrófono.")).toBeTruthy();
+  });
+
+  it("mantener presionado algo guardado permite quitarlo", async () => {
+    await open();
+    fireEvent(await screen.findByTestId("BoardItem-0"), "longPress");
+    fireEvent.press(await screen.findByTestId(BoardScreen.confirmRemoveKey));
+    expect(await screen.findByTestId(BoardScreen.emptyKey)).toBeTruthy();
+    expect(await saved()).toEqual([]);
+  });
+});

@@ -24,6 +24,7 @@ import PublishUpdateScreen from "@/src/features/workspace/presentation/screens/P
 import ReplyCommentScreen from "@/src/features/workspace/presentation/screens/ReplyCommentScreen";
 import TeamChatScreen from "@/src/features/workspace/presentation/screens/TeamChatScreen";
 import WorkspaceScreen from "@/src/features/workspace/presentation/screens/WorkspaceScreen";
+import BoardScreen from "@/src/features/board/presentation/screens/BoardScreen";
 import { fake } from "@/__tests__/support/fake";
 import { renderScreen } from "@/__tests__/support/renderScreen";
 
@@ -78,8 +79,15 @@ describe("Resumen · herramientas del equipo", () => {
   it("una herramienta sin pantalla avisa que llega pronto", async () => {
     await abrir(WorkspaceScreen);
 
+    fireEvent.press(await screen.findByTestId(TeamTools.koraKey));
+    expect(await screen.findByText("Proyectar en Kora Touch estará disponible pronto.")).toBeTruthy();
+  });
+
+  it("abre el tablero del equipo", async () => {
+    await abrir(WorkspaceScreen, "1", { Board: BoardScreen });
+
     fireEvent.press(await screen.findByTestId(TeamTools.boardKey));
-    expect(await screen.findByText("Tablero del equipo estará disponible pronto.")).toBeTruthy();
+    expect(await screen.findByTestId(BoardScreen.key)).toBeTruthy();
   });
 
   it("abre el chat del equipo", async () => {

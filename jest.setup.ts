@@ -8,3 +8,13 @@ jest.mock("@react-native-async-storage/async-storage", () => mockAsyncStorage);
 jest.mock("react-native-gesture-handler", () =>
   jest.requireActual("react-native-gesture-handler"),
 );
+
+// `expo-audio` (tablero del equipo, T11) no tiene modulo nativo en Jest.
+jest.mock("expo-audio", () => ({
+  RecordingPresets: { HIGH_QUALITY: {} },
+  useAudioRecorder: () => ({ prepareToRecordAsync: jest.fn(), record: jest.fn(), stop: jest.fn(), uri: null }),
+  useAudioRecorderState: () => ({ isRecording: false, durationMillis: 0 }),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  setAudioModeAsync: jest.fn(async () => undefined),
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn() })),
+}));

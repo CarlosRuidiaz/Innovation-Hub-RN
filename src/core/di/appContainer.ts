@@ -1,5 +1,6 @@
 import { registerApplication } from "@/src/features/application/di";
 import { registerAuth } from "@/src/features/auth/di";
+import { registerBoard } from "@/src/features/board/di";
 import { registerFollow } from "@/src/features/follow/di";
 import { registerPoll } from "@/src/features/poll/di";
 import { registerProfile } from "@/src/features/profile/di";
@@ -29,6 +30,7 @@ export function createAppContainer(): Container {
   registerWorkspace(c, client);
   registerPoll(c, client);
   registerShowcase(c, client);
+  registerBoard(c);
 
   return c;
 }
