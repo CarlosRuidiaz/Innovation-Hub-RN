@@ -102,7 +102,7 @@ Dos familias, cargadas con `expo-font`:
 | **Título de sección** | Ícono de 22 + Sora Bold 18 | — |
 | **Cabecera de detalle** | Tarjeta blanca con portada (foto, o morado degradado `#3C00A0`→`#7C3AED` con el ícono del tipo en blanco), etapa arriba a la derecha, botón volver arriba a la izquierda, título en Fraunces y área con ícono de etiqueta | con foto / sin foto |
 | **Hoja inferior** | Sube desde abajo con velo, radio 24 arriba | — |
-| **Selector desplegable** | «+ Agregar habilidad» abre la lista de las 17 habilidades; «Otros» muestra un campo para escribir el tipo | cerrado / abierto |
+| **Selector desplegable** | «+ Agregar habilidad» abre la lista de las 14 habilidades; «Otros» muestra un campo para escribir el tipo | cerrado / abierto |
 | **Notificación** | Tarjeta de fila | no leída (borde 2 y sombra dura) / leída (borde 1, sin sombra) |
 | **Barra inferior** | Inicio, Mis proyectos, Crear, Notificaciones, Mi Perfil | pestaña activa en `primary` |
 
