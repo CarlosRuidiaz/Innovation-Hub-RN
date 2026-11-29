@@ -35,15 +35,20 @@ export default function ProjectDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "ProjectDetail">>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const { project, myId, isLeader, team } = useProjectDetailViewModel(route.params.project);
+  const { project, myId, isLeader, team, reload } = useProjectDetailViewModel(route.params.project);
   const { application, refresh } = useMyApplication(project.id ?? "");
   const cover = useProjectCover(project);
   const prototypes = usePublishedPrototypes(project.id);
+  // Quien ya es del equipo no se postula, no sigue ni «apoya» su propio
+  // proyecto: va a su espacio de trabajo (pruebas contra Roble, 2026-11-29).
+  const membership = application?.status === "accepted" ? application : null;
+  const isTeam = isLeader || membership != null;
 
   useFocusEffect(
     useCallback(() => {
       refresh();
-    }, [refresh]),
+      reload();
+    }, [refresh, reload]),
   );
 
   return (
@@ -76,8 +81,8 @@ export default function ProjectDetailScreen() {
             </Text>
           </View>
 
-          {/* Sin sesion no se sabe quien apoya. */}
-          {myId != null ? <Support projectId={project.id} /> : null}
+          {/* Sin sesion no se sabe quien apoya; el equipo no apoya lo suyo. */}
+          {myId != null && !isTeam ? <Support projectId={project.id} /> : null}
 
           <View style={styles.section}>
             <SectionTitle icon="description" title="Sobre el proyecto" />
@@ -138,6 +143,23 @@ export default function ProjectDetailScreen() {
                 testID={ProjectDetailScreen.applicantsButtonKey}
                 label="Postulantes"
                 onPress={() => navigation.navigate("Applicants", { project })}
+              />
+            </View>
+            <View style={styles.flex}>
+              <PrimaryButton
+                testID={ProjectDetailScreen.workspaceButtonKey}
+                label="Espacio de trabajo"
+                onPress={() => navigation.navigate("Workspace", { project })}
+              />
+            </View>
+          </View>
+        ) : membership ? (
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <SecondaryButton
+                testID={ApplicationAction.viewButtonKey}
+                label="Mi postulación"
+                onPress={() => navigation.navigate("ApplicationStatus", { application: membership })}
               />
             </View>
             <View style={styles.flex}>

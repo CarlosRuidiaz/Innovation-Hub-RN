@@ -1,6 +1,7 @@
 import { Application } from "@/src/features/application/domain/entities/Application";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { ProjectComment } from "@/src/features/showcase/domain/entities/ProjectComment";
+import { ProjectFeedback } from "@/src/features/showcase/domain/entities/ProjectFeedback";
 import { ProgressUpdate } from "@/src/features/workspace/domain/entities/ProgressUpdate";
 
 // Los avisos de la pestaña Notificaciones (T13, Figma «Notificaciones»). No
@@ -16,7 +17,11 @@ export type NotificationKind =
   // A quien comento: le respondieron.
   | "reply"
   // A quien sigue un proyecto: publico un avance.
-  | "update";
+  | "update"
+  // Al lider: alguien salio del equipo.
+  | "left"
+  // Al lider: calificaron el prototipo de su proyecto.
+  | "feedback";
 
 export type AppNotification = {
   // Unico y estable: el tipo y el id de lo que lo origina.
@@ -41,6 +46,8 @@ export type NotificationSources = {
   comments: ProjectComment[];
   // Los avances de los proyectos que sigue `userId`.
   followedUpdates: ProgressUpdate[];
+  // Las calificaciones de los prototipos de los proyectos que lidera `userId`.
+  feedbackOnMine?: ProjectFeedback[];
 };
 
 // Los avisos, del mas nuevo al mas viejo; los que no tienen fecha, al final.
@@ -61,8 +68,17 @@ export function buildNotifications(src: NotificationSources): AppNotification[] 
 
   const mine = new Set(src.projects.filter((p) => p.leaderId === src.userId && p.id != null).map((p) => p.id as string));
   for (const a of src.applicationsToMine) {
-    if (a.id == null || a.status !== "pending" || !mine.has(a.projectId) || a.applicantId === src.userId) continue;
-    push({ id: `newApplicant:${a.id}`, kind: "newApplicant", projectId: a.projectId, actorName: a.applicantName, at: a.createdAt });
+    if (a.id == null || !mine.has(a.projectId) || a.applicantId === src.userId) continue;
+    if (a.status === "pending") {
+      push({ id: `newApplicant:${a.id}`, kind: "newApplicant", projectId: a.projectId, actorName: a.applicantName, at: a.createdAt });
+    } else if (a.status === "left") {
+      push({ id: `left:${a.id}`, kind: "left", projectId: a.projectId, actorName: a.applicantName, at: a.decidedAt });
+    }
+  }
+
+  for (const f of src.feedbackOnMine ?? []) {
+    if (f.id == null || f.authorId === src.userId || !mine.has(f.projectId)) continue;
+    push({ id: `feedback:${f.id}`, kind: "feedback", projectId: f.projectId, actorName: f.authorName, at: f.createdAt });
   }
 
   const myCommentIds = new Set(src.comments.filter((c) => c.authorId === src.userId && c.id != null).map((c) => c.id as string));

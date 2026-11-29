@@ -32,6 +32,17 @@ export function ExploreSearchRow() {
           onChangeText={setSearchQuery}
           returnKeyType="search"
         />
+        {searchQuery.length > 0 ? (
+          <Pressable
+            testID={ExploreSearchRow.clearKey}
+            accessibilityRole="button"
+            accessibilityLabel="Borrar búsqueda"
+            hitSlop={AppTokens.gapS}
+            onPress={() => setSearchQuery("")}
+          >
+            <MaterialIcons name="close" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
+          </Pressable>
+        ) : null}
       </View>
       <Pressable
         testID={ExploreSearchRow.filtersButtonKey}
@@ -54,6 +65,7 @@ export function ExploreSearchRow() {
 ExploreSearchRow.searchFieldKey = "TextFieldSearch";
 ExploreSearchRow.filtersButtonKey = "ButtonFilters";
 ExploreSearchRow.badgeKey = "BadgeFilters";
+ExploreSearchRow.clearKey = "ButtonClearSearch";
 
 const styles = StyleSheet.create({
   row: {
@@ -76,7 +88,9 @@ const styles = StyleSheet.create({
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.fieldRadius,
   },
-  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink },
+  // Sin el contorno de foco del navegador: el campo ya tiene su borde, y el
+  // contorno naranja parecia un error.
+  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink, outlineWidth: 0 },
   filters: {
     height: AppTokens.fieldHeight,
     flexDirection: "row",

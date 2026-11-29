@@ -13,7 +13,8 @@ export type MyApplication = {
   refresh: () => Promise<void>;
 };
 
-const LIVE_STATUSES = ["pending", "accepted", "removed"];
+// El rechazo tambien cuenta: quien fue rechazado no vuelve a ver «Postularme».
+const LIVE_STATUSES = ["pending", "accepted", "removed", "rejected"];
 
 // Reemplaza `vigenteEn` y `fueRemovidoDe` de `ApplicationController`, que el
 // detalle del proyecto usa para saber si el estudiante es miembro (y si puede

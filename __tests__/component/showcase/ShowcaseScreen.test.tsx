@@ -48,7 +48,7 @@ describe("ShowcaseScreen", () => {
     data.prototypes = [];
     renderScreen(ShowcaseScreen, createLocalContainer(data));
     expect(await screen.findByText("No hay prototipos en vitrina")).toBeTruthy();
-    expect(screen.getByText("Por ahora ningún proyecto se encuentra en la etapa Prototype.")).toBeTruthy();
+    expect(screen.getByText("Por ahora ningún proyecto se encuentra en la etapa Prototipo.")).toBeTruthy();
   });
 
   it("tocar un prototipo abre su detalle", async () => {

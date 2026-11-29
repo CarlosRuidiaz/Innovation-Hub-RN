@@ -31,13 +31,16 @@ type Props = {
 // cada vez parte de la retroalimentacion guardada.
 export function FeedbackSheet({ existingFeedback, onSubmit, onDismiss }: Props) {
   const [scores, setScores] = useState<Record<Criterion, number>>({
-    usability: existingFeedback?.usability ?? 5,
-    innovation: existingFeedback?.innovation ?? 5,
-    visualDesign: existingFeedback?.visualDesign ?? 5,
-    feasibility: existingFeedback?.feasibility ?? 5,
+    usability: existingFeedback?.usability ?? 0,
+    innovation: existingFeedback?.innovation ?? 0,
+    visualDesign: existingFeedback?.visualDesign ?? 0,
+    feasibility: existingFeedback?.feasibility ?? 0,
   });
   const [comment, setComment] = useState(existingFeedback?.comment ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  // Pruebas contra Roble (2026-11-29): la hoja ya no arranca en 5 de 5, que
+  // dejaba guardar la nota maxima sin tocar nada. Hay que elegir los cuatro.
+  const complete = CRITERIA.every(({ key }) => scores[key] > 0);
 
   const save = async () => {
     setIsSaving(true);
@@ -92,6 +95,7 @@ export function FeedbackSheet({ existingFeedback, onSubmit, onDismiss }: Props) 
       <PrimaryButton
         label="Guardar"
         onPress={save}
+        disabled={!complete}
         loading={isSaving}
         testID={FeedbackSheetKeys.save}
         style={styles.save}
@@ -123,7 +127,7 @@ function ScoreSelector({
     <View style={styles.selector}>
       <View style={styles.selectorHeader}>
         <Text style={styles.selectorLabel}>{label}</Text>
-        <Text style={styles.selectorValue}>{current} de 5</Text>
+        <Text style={styles.selectorValue}>{current > 0 ? `${current} de 5` : "Sin calificar"}</Text>
       </View>
       <View style={styles.cells}>
         {[1, 2, 3, 4, 5].map((score) => {

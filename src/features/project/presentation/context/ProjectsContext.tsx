@@ -53,6 +53,10 @@ export type ProjectsValue = {
   allVisibleProjects: Project[];
   // Acciones.
   refresh: () => Promise<void>;
+  // Relee la lista sin el indicador de «refrescando»: al volver a una pantalla
+  // (pruebas contra Roble, 2026-11-29: lo que hacia la otra cuenta no se veia
+  // hasta deslizar).
+  reload: () => Promise<void>;
   setSearchQuery: (q: string) => void;
   applyFilters: (opts: FilterSelection) => void;
   clearFilters: () => void;
@@ -164,6 +168,8 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
     }
   }, [fetchProjects, userId, projects.length, showingSaved]);
 
+  const reload = useCallback(() => fetchProjects(userId, true), [fetchProjects, userId]);
+
   // Al cerrar sesion se limpian los filtros. Se hace durante el render al ver
   // que cambio la cuenta, el patron de React para derivar estado de una prop.
   const [lastUserId, setLastUserId] = useState(userId);
@@ -210,13 +216,15 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
   }, [othersProjects, searchQuery, skillFilters, programFilters, stageFilters, tagFilters, typeFilters, recruitingOnly]);
 
   // Las cifras de Explorar: con la lista ya cargada, sin otra consulta.
+  // Sobre la misma lista que se muestra (sin los proyectos propios): decia
+  // «2 Proyectos» y al tocarla salia uno (pruebas contra Roble, 2026-11-29).
   const stats = useMemo(
     () => ({
-      projects: projects.length,
-      ideas: projects.filter((p) => p.stage === "idea").length,
-      recruiting: projects.filter(acceptsApplications).length,
+      projects: othersProjects.length,
+      ideas: othersProjects.filter((p) => p.stage === "idea").length,
+      recruiting: othersProjects.filter(acceptsApplications).length,
     }),
-    [projects],
+    [othersProjects],
   );
 
   // Cuantos grupos tienen algo marcado (la busqueda no cuenta).
@@ -299,6 +307,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       projectsForMySkills,
       allVisibleProjects,
       refresh: loadProjects,
+      reload,
       setSearchQuery,
       applyFilters,
       clearFilters,
@@ -326,6 +335,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
       projectsForMySkills,
       allVisibleProjects,
       loadProjects,
+      reload,
       setSearchQuery,
       applyFilters,
       clearFilters,

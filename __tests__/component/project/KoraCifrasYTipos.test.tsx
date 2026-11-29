@@ -65,8 +65,8 @@ async function fillIdea() {
   fireEvent.press(screen.getByTestId(`ChipIdeaSkill-${AppCatalogs.skillPython}`));
   fireEvent.press(screen.getByTestId(CreateIdeaScreen.skillsDoneKey));
   fireEvent.press(screen.getByTestId("ChipIdeaStage-idea"));
-  // El programa sale del perfil: espera a que cargue.
-  await screen.findByText("6 de 7 campos obligatorios");
+  // Falta solo el tipo. El programa sale del perfil y ya no cuenta como campo.
+  await screen.findByText("5 de 6 campos obligatorios");
 }
 
 const publishDisabled = () => screen.getByTestId(CreateIdeaScreen.publishButtonKey).props.accessibilityState?.disabled;
@@ -79,7 +79,7 @@ describe("crear idea con tipo de innovacion", () => {
     expect(publishDisabled()).toBe(true);
 
     fireEvent.press(screen.getByTestId(InnovationTypeChip.keyFor("ChipIdeaType", "ambiental")));
-    expect(await screen.findByText("7 de 7 campos obligatorios")).toBeTruthy();
+    expect(await screen.findByText("6 de 6 campos obligatorios")).toBeTruthy();
     expect(publishDisabled()).toBe(false);
     fireEvent.press(screen.getByTestId(CreateIdeaScreen.publishButtonKey));
 

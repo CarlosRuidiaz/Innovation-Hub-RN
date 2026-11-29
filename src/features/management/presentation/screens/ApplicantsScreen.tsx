@@ -19,13 +19,13 @@ import { useProfile } from "@/src/features/profile/presentation/context/ProfileC
 import { isFull } from "@/src/features/project/domain/entities/Project";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
+import { RejectSheet } from "../components/RejectSheet";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { applicantLine } from "../applicantLine";
 import { useManagementViewModel } from "../viewmodels/useManagementViewModel";
 
 type Filter = "pending" | "accepted";
 
-const pendingText = (n: number) => (n === 1 ? "1 postulación pendiente" : `${n} postulaciones pendientes`);
 
 // Gestion de postulantes: el lider acepta o rechaza, y cierra el reclutamiento.
 // Tocar una tarjeta pendiente abre el perfil del solicitante.
@@ -49,6 +49,7 @@ export default function ApplicantsScreen() {
 
   const [filter, setFilter] = useState<Filter>("pending");
   const [confirmClose, setConfirmClose] = useState(false);
+  const [toReject, setToReject] = useState<Application | null>(null);
   const [failed, setFailed] = useState(false);
   // Mientras se guarda una decision los botones se apagan: un segundo toque no
   // decide dos veces, y el cupo se comprueba con el equipo ya actualizado. La
@@ -163,7 +164,6 @@ export default function ApplicantsScreen() {
             onPress={() => setFilter("accepted")}
           />
         </View>
-        {filter === "pending" ? <Text style={styles.pendingHeader}>{pendingText(pendingCount)}</Text> : null}
 
         {isLoading && applicants.length === 0 ? (
           <View style={styles.empty}>
@@ -191,7 +191,7 @@ export default function ApplicantsScreen() {
               application={application}
               full={isFull(project)}
               busy={deciding}
-              onDecide={(decision) => onDecide(application, decision)}
+              onDecide={(decision) => (decision === "rejected" ? setToReject(application) : onDecide(application, decision))}
               onOpen={() => navigation.navigate("ApplicantProfile", { project, application })}
             />
           ))
@@ -211,6 +211,16 @@ export default function ApplicantsScreen() {
             : "El proyecto ya no recibe postulaciones nuevas."}
         </Text>
       </FooterBar>
+
+      <RejectSheet
+        name={toReject?.applicantName ?? null}
+        onDismiss={() => setToReject(null)}
+        onConfirm={() => {
+          const app = toReject;
+          setToReject(null);
+          if (app) onDecide(app, "rejected");
+        }}
+      />
 
       <BottomSheet
         visible={confirmClose}
@@ -372,7 +382,6 @@ const styles = StyleSheet.create({
   centerText: { ...AppTypography.bodyMedium, textAlign: "center" },
   membersRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
   filters: { flexDirection: "row", gap: AppTokens.gapS, paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapS },
-  pendingHeader: { ...AppTypography.blockLabel, paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapM },
   empty: { minHeight: AppTokens.emptyMinHeight, alignItems: "center", justifyContent: "center", gap: AppTokens.gapM },
   card: {
     marginLeft: AppTokens.screenPadding,

@@ -103,7 +103,8 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
     expect(await screen.findByText("JP")).toBeTruthy();
     expect(screen.getByText("Juan Pérez")).toBeTruthy();
     expect(screen.getByText("Ingeniería · 5.º semestre")).toBeTruthy();
-    expect(await screen.findByText("1 proyecto activo")).toBeTruthy();
+    // «N proyectos activos» repetía la lista de abajo: ya no sale.
+    expect(screen.queryByText("1 proyecto activo")).toBeNull();
     expect(screen.getByText("Flutter")).toBeTruthy();
     expect(screen.getByText("Dart")).toBeTruthy();
     expect(await screen.findByText("Proyecto 1")).toBeTruthy();

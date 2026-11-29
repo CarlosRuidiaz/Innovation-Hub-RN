@@ -18,8 +18,9 @@ import { ApplySheet } from "./ApplySheet";
 // Muestra una de estas cosas:
 // - "Ver mi postulación" si hay una viva (pendiente o aceptada): abre
 //   `ApplicationStatus` con esa postulacion.
-// - "Te removieron de este proyecto." si el lider lo saco: no puede volver a
-//   postularse.
+// - "Te removieron de este proyecto." si el lider lo saco, o "No aceptaron tu
+//   postulación a este proyecto." si la rechazo: no puede volver a postularse
+//   (pruebas contra Roble, 2026-11-29: el rechazado veia «Postularme» otra vez).
 // - "Postularme" si `acceptsApplicationsFrom(project, perfil.id)`: abre la hoja
 //   y al enviar crea la postulacion y abre `ApplicationStatus`. Sin perfil
 //   cargado, el boton se ve deshabilitado.
@@ -72,6 +73,14 @@ export function ApplicationAction({ project }: { project: Project }) {
     );
   }
 
+  if (application?.status === "rejected") {
+    return (
+      <Text testID={ApplicationAction.rejectedTextKey} style={styles.removedText}>
+        No aceptaron tu postulación a este proyecto.
+      </Text>
+    );
+  }
+
   if (acceptsApplicationsFrom(project, myId)) {
     return (
       <>
@@ -109,13 +118,14 @@ export function ApplicationAction({ project }: { project: Project }) {
 // ancho, y no al lado. Es la misma regla de arriba, sin la postulacion viva.
 ApplicationAction.showsClosed = (project: Project, myId: string | null, application: Application | null) =>
   !(myId != null && project.leaderId === myId) &&
-  !(application && ["pending", "accepted", "removed"].includes(application.status)) &&
+  !(application && ["pending", "accepted", "removed", "rejected"].includes(application.status)) &&
   !acceptsApplicationsFrom(project, myId);
 
 ApplicationAction.key = "ApplicationAction";
 ApplicationAction.applyButtonKey = "ButtonApply";
 ApplicationAction.viewButtonKey = "ButtonViewMyApplication";
 ApplicationAction.removedTextKey = "TextRemoved";
+ApplicationAction.rejectedTextKey = "TextRejected";
 ApplicationAction.closedKey = "RecruitmentClosed";
 
 const styles = StyleSheet.create({

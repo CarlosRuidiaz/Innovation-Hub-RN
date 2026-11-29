@@ -60,7 +60,8 @@ export class ApplicationRepositoryImpl implements ApplicationRepository {
   }
 
   leave(applicationId: string) {
-    return this.setStatus(applicationId, "left");
+    // La fecha de salida le sirve al aviso del lider («… salió del equipo»).
+    return this.setStatus(applicationId, "left", { decided_at: toFlutterIso(new Date()) });
   }
 
   // Con la fecha de la decision (T13): la notificacion «Aceptaron tu

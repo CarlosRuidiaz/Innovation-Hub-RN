@@ -84,10 +84,15 @@ describe("PrototypeFeedbackScreen", () => {
     expect(await screen.findByText("¿Funciona sin internet?")).toBeTruthy();
     expect(data.comments.at(-1)).toMatchObject({ project_id: "3", text: "¿Funciona sin internet?", is_team: false, kind: "question" });
 
-    // Califica: usabilidad 2 y el resto en 5, el valor de entrada.
+    // Califica: usabilidad 2 y el resto en 5. La hoja arranca sin calificar y
+    // no guarda hasta elegir los cuatro criterios.
     fireEvent.press(screen.getByText("Calificar"));
     expect(await screen.findByText("Califica el prototipo en cada dimensión (1 a 5) y comparte tus sugerencias.")).toBeTruthy();
+    expect(screen.getAllByText("Sin calificar")).toHaveLength(4);
     fireEvent.press(screen.getByTestId(FeedbackSheetKeys.score("usability", 2)));
+    for (const c of ["innovation", "visualDesign", "feasibility"] as const) {
+      fireEvent.press(screen.getByTestId(FeedbackSheetKeys.score(c, 5)));
+    }
     fireEvent.press(screen.getByTestId(FeedbackSheetKeys.save));
 
     // Despues: usabilidad (4 + 2) / 2 = 3 e innovacion (5 + 5) / 2 = 5.

@@ -391,7 +391,8 @@ export const AppTypography = {
   // Etiquetas de la barra inferior.
   navLabel: { fontFamily: AppFonts.body, fontSize: 10, color: AppColors.ink },
   // La de la pestaña activa, en negrita.
-  navLabelActive: { fontFamily: AppFonts.bodyBold, fontSize: 10, color: AppColors.ink },
+  // Un poco mas junta: en negrita «Notificaciones» no cabia en su pestaña de 75.
+  navLabelActive: { fontFamily: AppFonts.bodyBold, fontSize: 10, color: AppColors.ink, letterSpacing: -0.3 },
   // Etiqueta, pista y contador de los campos de texto.
   field: { fontFamily: AppFonts.body, fontSize: 14, color: AppColors.muted },
   // Texto de una píldora o chip: etapas, habilidades, filtros.

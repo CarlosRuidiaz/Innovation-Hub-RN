@@ -88,7 +88,7 @@ describe("crear idea KORA", () => {
     fireEvent.press(screen.getByTestId(CreateIdeaScreen.draftButtonKey));
     await screen.findByText("Guardamos tu borrador en este dispositivo.");
 
-    await screen.findByText("7 de 7 campos obligatorios");
+    await screen.findByText("6 de 6 campos obligatorios");
     fireEvent.press(screen.getByTestId(CreateIdeaScreen.publishButtonKey));
     expect(await screen.findByText("Tu idea ya está en KORA")).toBeTruthy();
 

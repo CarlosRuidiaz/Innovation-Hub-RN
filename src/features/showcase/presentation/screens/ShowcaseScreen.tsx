@@ -57,7 +57,7 @@ export default function ShowcaseScreen() {
           Vitrina de prototipos
         </Text>
       </View>
-      <Text style={styles.intro}>Proyectos en etapa Prototype, abiertos a comentarios de toda la universidad.</Text>
+      <Text style={styles.intro}>Proyectos en etapa Prototipo, abiertos a comentarios de toda la universidad.</Text>
       {isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator color={AppColors.primary} />
@@ -88,7 +88,7 @@ export default function ShowcaseScreen() {
               <EmptyState
                 icon="science"
                 title="No hay prototipos en vitrina"
-                message="Por ahora ningún proyecto se encuentra en la etapa Prototype."
+                message="Por ahora ningún proyecto se encuentra en la etapa Prototipo."
                 actionLabel="Actualizar"
                 onAction={load}
                 testID={ShowcaseKeys.empty}

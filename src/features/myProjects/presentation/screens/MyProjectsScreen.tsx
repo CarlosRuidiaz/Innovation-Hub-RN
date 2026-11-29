@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { PrimaryButton } from "@/src/core/components/Buttons";
+import { EmptyState, ErrorState } from "@/src/core/components/EmptyState";
 import { PaperCard } from "@/src/core/components/PaperCard";
 import { Pill, SelectableChip } from "@/src/core/components/Pill";
 import { PillTabs } from "@/src/core/components/PillTabs";
@@ -112,29 +112,24 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
         }
       >
         {error ? (
-          <View style={styles.centerContainer}>
-            <Text style={styles.errorText}>No pudimos cargar tus proyectos</Text>
-            <View style={styles.ctaButton}>
-              <PrimaryButton label="Reintentar" onPress={reload} />
-            </View>
-          </View>
+          <ErrorState title="No pudimos cargar tus proyectos" onRetry={reload} />
         ) : isLoading && createdProjects.length === 0 && participatingProjects.length === 0 ? (
           <View style={styles.centerContainer}>
             <ActivityIndicator color={AppColors.primary} size="large" />
           </View>
         ) : activeTab === "created" ? (
           createdProjects.length === 0 ? (
-            <View style={styles.centerContainer}>
-              <Text style={styles.emptyTitle}>Todavía no has creado proyectos</Text>
-              <View style={styles.ctaButton}>
-                <PrimaryButton
-                  label="Publicar una idea"
-                  onPress={() => navigation.navigate("CreateIdea")}
-                />
-              </View>
-            </View>
+            <EmptyState
+              icon="lightbulb-outline"
+              title="Todavía no has creado proyectos"
+              message="Publica tu idea y arma un equipo con quienes tienen las habilidades que buscas."
+              actionLabel="Publicar una idea"
+              onAction={() => navigation.navigate("CreateIdea")}
+            />
           ) : (
             <>
+              {/* Con un solo proyecto los filtros no separan nada. */}
+              {createdProjects.length > 1 ? (
               <View style={styles.filters}>
                 {CREATED_FILTERS.map((f) => (
                   <SelectableChip
@@ -146,6 +141,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                   />
                 ))}
               </View>
+              ) : null}
               {createdBy(createdFilter).length === 0 ? (
                 <Text style={styles.filterEmpty}>No tienes proyectos con este filtro.</Text>
               ) : null}
@@ -153,7 +149,8 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                 <CompactProjectCard
                   key={project.id}
                   project={project}
-                  onTap={() => navigation.navigate("ProjectDetail", { project })}
+                  // Lo que se hace con un proyecto propio esta en su espacio de trabajo.
+                  onTap={() => navigation.navigate("Workspace", { project })}
                   bottomWidget={<Pill label={pendingLabel(pendingFor(project.id))} foreground={AppColors.orange} />}
                 />
               ))}
@@ -161,12 +158,13 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
           )
         ) : activeTab === "participating" ? (
           inReviewApplications.length === 0 && participatingProjects.length === 0 ? (
-            <View style={styles.centerContainer}>
-              <Text style={styles.emptyTitle}>Todavía no participas en ningún proyecto</Text>
-              <View style={styles.ctaButton}>
-                <PrimaryButton label="Explorar proyectos" onPress={handleExplore} />
-              </View>
-            </View>
+            <EmptyState
+              icon="groups"
+              title="Todavía no participas en ningún proyecto"
+              message="Cuando te acepten en un equipo, lo verás aquí."
+              actionLabel="Explorar proyectos"
+              onAction={handleExplore}
+            />
           ) : (
             <View style={styles.sectionGroup}>
               {inReviewApplications.length > 0 ? (
@@ -230,7 +228,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                 <CompactProjectCard
                   key={project.id}
                   project={project}
-                  onTap={() => navigation.navigate("ProjectDetail", { project })}
+                  onTap={() => navigation.navigate("Workspace", { project })}
                   bottomWidget={
                     project.skillsWanted.length > 0 ? (
                       <Text style={styles.wanted}>{`Busca: ${project.skillsWanted.join(" · ")}`}</Text>
@@ -241,12 +239,13 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
             </View>
           )
         ) : followingProjects.length === 0 ? (
-          <View style={styles.centerContainer}>
-            <Text style={styles.emptyTitle}>No sigues ningún proyecto</Text>
-            <View style={styles.ctaButton}>
-              <PrimaryButton label="Explorar proyectos" onPress={handleExplore} />
-            </View>
-          </View>
+          <EmptyState
+            icon="bookmark-border"
+            title="No sigues ningún proyecto"
+            message="Sigue un proyecto para enterarte de sus avances."
+            actionLabel="Explorar proyectos"
+            onAction={handleExplore}
+          />
         ) : (
           followingProjects.map((project) => (
             <CompactProjectCard
@@ -293,17 +292,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: AppTokens.gapM,
     marginTop: AppTokens.gapXl,
-  },
-  emptyTitle: {
-    ...AppTypography.titleMedium,
-    textAlign: "center",
-  },
-  errorText: {
-    ...AppTypography.titleMedium,
-    textAlign: "center",
-  },
-  ctaButton: {
-    marginTop: AppTokens.gapS,
   },
   sectionGroup: {
     gap: AppTokens.gapM,

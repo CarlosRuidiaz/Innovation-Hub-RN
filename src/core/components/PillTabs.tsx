@@ -47,7 +47,8 @@ const styles = StyleSheet.create({
     height: AppTokens.pillTabHeight,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: AppTokens.gapS,
+    // Con 8 a cada lado «Creados por mí» se cortaba por un pixel.
+    paddingHorizontal: AppTokens.gapXs,
     backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.chipBorderWidth,
