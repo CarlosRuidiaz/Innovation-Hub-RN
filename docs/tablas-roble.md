@@ -101,3 +101,27 @@ Sirven para los avisos «Aceptaron tu postulación», «No aceptaron tu postulac
 | `editor_own` | sí | sí | no | no |
 
 La tabla no es pública: solo con sesión. La lectura no se limita a las filas propias: el equipo no vería el nombre.
+
+## `board_items` · notas del tablero del equipo (T11, creada el 2026-11-29)
+
+Solo las notas: imágenes, archivos, audios y videos se quedan en el dispositivo porque Roble guarda archivos solo en un bucket y no hay ninguno. Se creó con la consola SQL; sus permisos se crearon a mano en Configuración → Permisos y se asignaron al rol `user`.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `project_id` | texto (`varchar`) | no | `_id` del proyecto |
+| `kind` | texto (`varchar`) | no | `note` |
+| `title` | texto (`text`) | no | el título de la nota |
+| `text` | texto (`text`) | sí | el cuerpo, una idea por línea |
+| `uri` | texto (`text`) | sí | vacío en las notas |
+| `duration_sec` | entero (`int4`) | sí | 0 en las notas |
+| `author_name` | texto (`varchar`) | sí | quien la escribió |
+| `created_at` | texto (`varchar`) | sí | fecha en hora local sin zona |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | no | sí |
+
+- Propiedad de las filas: **Eliminar sólo lo propio** encendido; la lectura no se limita (el equipo ve las notas de todos).
+
+Probado contra Roble el 2026-11-29: una nota guardada desde el tablero queda en la tabla con su `_owner`.

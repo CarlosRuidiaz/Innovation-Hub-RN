@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-29 · **Fase actual:** diseño KORA terminado (T01 a T14); faltan las pruebas a mano en un teléfono (sección 6.2)
+> **Última actualización:** 2026-11-29 · **Fase actual:** diseño KORA terminado (T01 a T14) y pendientes de la revisión resueltos; faltan las pruebas a mano en un teléfono (sección 6.2)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -145,18 +145,10 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
-| Las 17 habilidades tienen casi repetidas («Diseño» y «Diseño UX», «Gestión» y «Gestión de proyectos», «Programación» con «Desarrollo web» y «Python»), y Crear idea pide «Tags» que ya no se filtran ni casi se ven | Equipo (afecta T05, T06 y T08) | Decidir con Diseño si se funden; cambiar la lista toca los perfiles y proyectos ya guardados |
-| El tablero (T11) dice «Tablero colaborativo», pero se guarda solo en el dispositivo: los demás integrantes no ven lo que se agrega. «Imagen» de la barra y «Subir archivos» hacen lo mismo | T11 | Guardar las notas en Roble (las imágenes siguen sin bucket) o cambiar el texto; quitar uno de los dos accesos a imágenes |
-| En Ajustes hay una fila «Ajustes» dentro de «Ajustes y dispositivos», y «Favoritos», «Cámara» y «Carpetas» solo avisan «disponible pronto» | T04 | Quitar las filas sin pantalla hasta que existan |
-| La página del prototipo muestra los cuatro criterios aunque el equipo pidió solo algunos | T10 | Mostrar primero los pedidos, o solo esos |
-| La hora se escribe distinto según la pantalla: «Ahora» y «Hace 4 min» (comentarios), «hace 2 horas» (notificaciones), «1:06 p.m.» (chat) | T14 | Una sola función en `core/` para «hace…» |
-| La pestaña Notificaciones no dice cuántos avisos hay sin leer, y nadie recibe aviso de una tarea asignada | T13 | Número en la pestaña; aviso de tarea si `tasks` guarda fecha |
-| La barra de avance del workspace llega a 100 % con un solo hito cumplido aunque el proyecto siga en Investigación | T09 | Decidir si el avance mezcla hitos y etapa |
-| T13: «Sin conexión» con los proyectos guardados solo se probó en las pruebas automáticas | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
-| La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
+| Nadie recibe aviso de una tarea asignada: `tasks` solo guarda el nombre del responsable, sin su id ni fecha | T09 o T13 | Agregar `assignee_id` y `created_at` a `tasks` en Roble (pide permiso) y un aviso «… te asignó una tarea en…» |
+| T13: «Sin conexión» se probó en el navegador simulando el corte (aparece la franja y se va al volver la conexión), pero no en un teléfono | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
 | El tablero (T11) y los selectores de fotos (Publicar avance, Galería, Publicar prototipo, Crear idea) solo se probaron en el navegador | T11, T09, T10 y T08, o quien haga las pruebas a mano | En un teléfono: grabar audio y video y subir un archivo en el tablero; elegir fotos en cada pantalla y ver que se muestran |
 | Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
-| Kora (T12) no es idéntico a Figma: dispositivos dibujados, portada sin foto, «Cancelar» en morado, sin manchas de fondo, y agregados «Proyectar», «Elegir otro documento» y la pista para conectar | T14 | Decidir en la revisión final si algo cambia; el motivo de cada una está en la sección 7 |
 
 ### 6.3 Avisos al equipo
 
@@ -178,6 +170,15 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-29 | **Habilidades: quedan 14.** «Diseño» se funde en «Diseño UX», «Gestión» en «Gestión de proyectos» y «Programación» en «Desarrollo web». Lo guardado con las viejas se traduce al leerlo (`canonicalSkills` en `core/catalogs.ts`), así sigue emparejando. **Crear idea ya no pide Tags** y el detalle no los muestra (la columna `tags` queda, vacía en lo nuevo) | Eran casi iguales y partían el emparejamiento; los tags casi no se veían y no se filtraban | Carlos Ruidiaz (con el equipo) |
+| 2026-11-29 | **Tablero: las notas van a Roble** (tabla nueva `board_items`, ver `docs/tablas-roble.md`) y las ve todo el equipo; imágenes, archivos, audios y videos siguen solo en el dispositivo (no hay bucket), con un aviso en la pantalla. «Subir archivos» ya no dice «Imágenes»: las imágenes entran con «Imagen» de la barra | Decía «colaborativo» y nadie más veía lo que se agregaba | Carlos Ruidiaz (con el equipo) |
+| 2026-11-29 | **Kora se queda como está** frente a Figma (dispositivos dibujados, portada sin foto, «Cancelar» en morado, «Proyectar» y «Elegir otro documento») | Cada diferencia tiene su motivo en esta tabla (T12) | Carlos Ruidiaz (con el equipo) |
+| 2026-11-29 | Ajustes y dispositivos queda solo con Kora Touch, Kora Pen y Documentos: salen Favoritos, Cámara, Carpetas y Ajustes | No tenían pantalla y solo avisaban «disponible pronto»; «Ajustes» dentro de «Ajustes» se repetía | Carlos Ruidiaz |
+| 2026-11-29 | La retroalimentación del prototipo muestra primero lo que pidió el equipo, marcado «· lo pide el equipo» | Salían los cuatro criterios igual aunque se pidieran dos | Carlos Ruidiaz |
+| 2026-11-29 | Una sola forma de decir «hace…»: `core/format/timeAgo.ts` («hace 5 minutos», «ayer», «12 sep»; con mayúscula cuando va sola). La usan notificaciones y comentarios; el chat sigue con la hora del reloj | Había «Hace 4 min», «hace 2 horas» y «Ahora» según la pantalla | Carlos Ruidiaz |
+| 2026-11-29 | La campana de la barra inferior muestra cuántos avisos hay sin leer. Los avisos se comparten en `NotificationsProvider` (alrededor de las pestañas) y se releen al cambiar de pestaña si tienen más de un minuto | No se sabía que había avisos nuevos sin entrar | Carlos Ruidiaz |
+| 2026-11-29 | La cabecera del workspace dice «Hitos cumplidos · 1 de 1» en lugar de «Avance · 1 de 1 hitos» | El 100 % es de los hitos, no del proyecto | Carlos Ruidiaz |
+| 2026-11-29 | **La foto del perfil se guarda solo en el dispositivo** (`ProfilePhotoStore`, por cuenta), ya no en el `extra` de Roble. Las cuentas que ya la tienen en Roble la siguen mostrando | Una ruta local no sirve en otro dispositivo y en el navegador podía traer la imagen entera | Carlos Ruidiaz |
 | 2026-11-29 | Pruebas contra Roble con dos cuentas (rama `fix/pruebas-roble`). Se vaciaron las 17 tablas de la app (los usuarios no) y se crearon datos nuevos desde la app: «Huerta urbana en el campus» (Carlos) y «Tutorías de cálculo entre pares» (Claudia), con postulaciones, comentarios, chat, hitos, tareas, avance, encuestas, prototipo y calificación | Los datos viejos no tenían las columnas y tablas nuevas | Carlos Ruidiaz |
 | 2026-11-29 | Una encuesta cierra al **final** del día elegido, y faltando un día dice «Cierra mañana» | Se guardaba a las 00:00 y decía «Cierra hoy» el día antes | Carlos Ruidiaz |
 | 2026-11-29 | La página del prototipo muestra «Abrir prototipo» (el enlace que puso el equipo) y las observaciones de quienes calificaron. Calificar arranca sin nota y no guarda hasta elegir los cuatro criterios | El enlace y las observaciones se guardaban y no se veían; la hoja arrancaba en 5 de 5 | Carlos Ruidiaz |
