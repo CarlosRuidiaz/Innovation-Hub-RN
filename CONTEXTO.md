@@ -82,12 +82,12 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T05 (hecha, PR #6, con el PR #7):** sin sesión la app abre en la **Bienvenida** (logotipo KORA y los tres pasos), con **Iniciar sesión**, **Crear cuenta** (con términos y condiciones) y **Recuperar contraseña** (Roble manda el enlace con `forgotPassword`). El perfil se llena en **seis pasos**: nombre, rol (Estudiante, Docente, Trabajador, Organización o Egresado), lo que pide cada rol, habilidades de la **lista única de 17**, información adicional y foto (`expo-image-picker`, opcional). La cuenta se crea al terminar el paso 6 y la app abre en **¡Todo listo!** y **Bienvenida a la comunidad** antes de la cartelera. Mientras se recupera la sesión se ve la **Carga** de KORA.
 - **T06 (hecha, PR #6, con el PR #7):** el **Inicio** tiene la K de KORA y las pestañas en píldora; el bloque de la comunidad y el banner de la vitrina en `primary`. Las tarjetas dicen **«Ya te postulaste · En revisión»**, **«Postulación no aceptada»** o **«Ya eres parte del equipo»**, y tu propio proyecto ya no aparece en el inicio. **Explorar** tiene el campo de búsqueda y el botón «Filtros» con el círculo naranja. **Filtros** tiene su propia cabecera, las 17 habilidades, sin «Categoría», y un grupo nuevo **«Ordenar por»** (Más recientes, Más apoyadas, Buscan equipo). Revisado en web con `npm run start:local` frente a Figma.
 - **T09 (hecha, PR #7):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. Las fotos se guardan solo en el dispositivo; el chat, en la tabla `team_messages` de Roble.
-- **T12 (en revisión, rama `feat/kora-ecosistema`):** Kora Touch, Kora Pen y Documentos desde Ajustes, y proyectar un documento (también desde «Proyectar en Kora Touch» del workspace), con dispositivos simulados: buscar, conectar, cancelar, desconectar, elegir documento y proyectar.
+- **T12 (hecha, PR #10):** Kora Touch, Kora Pen y Documentos desde Ajustes, y proyectar un documento (también desde «Proyectar en Kora Touch» del workspace), con dispositivos simulados: buscar, conectar, cancelar, desconectar, elegir documento y proyectar.
 - **T10 (en revisión, rama `feat/kora-vitrina`):** **Vitrina** con las tarjetas de Figma («N comentarios · N reacciones»); **página única de prototipo** con portada, «Publicado», detalles y «Ver colores», retroalimentación con «Calificar», chips Todos, Sugerencias y Dudas, comentarios con respuestas del equipo, «Compartir» con el `Share` del sistema y la hoja **«Expresa tu opinión»** con categoría; **Publicar prototipo** desde las herramientas del equipo (nombre, descripción, capturas, enlace y qué retroalimentación se busca); y **encuestas** (crear, responder y resultados) con el diseño KORA. En Roble: tabla nueva `prototypes` y columna `kind` en `comments`. Revisado en web frente a Figma y probado contra Roble.
 
 ### Siguiente paso recomendado
 
-T03, T04, T05, T06 y T09 ya están en `main`. Quedan libres **T08**, **T11**, **T12** y **T13** (T07 está en curso y T10 en revisión). T10, T11 y T12 conectan su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes entre tareas (sección 6.2).
+T03 a T06, T09, T10 y T12 ya están en `main`. Solo queda libre **T13**; T07, T08 y T11 están en curso, y T14 espera a todas. T11 conecta su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
 
 ## 6. Tablero de tareas
 
@@ -106,7 +106,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | En revisión | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
-| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | En revisión | Claudia Elias | `feat/kora-ecosistema` |
+| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Hecha | Claudia Elias | `feat/kora-ecosistema` |
 | T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Pendiente | | |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
 
@@ -144,13 +144,6 @@ Formato:
 - Falta, en orden: (1) probar el selector de fotos en un teléfono; (2) pull request con capturas.
 - Para retomar: las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá. Probar el selector de fotos en un teléfono.
 
-#### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
-- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (516 pruebas con T10) en verde. De paso se corrigió que la lista de postulantes pudiera quedar vacía (`useManagementViewModel`). Las 14 pantallas se compararon con Figma y se revisaron en web con `npm run start:local`.
-- Falta: pull request con capturas y merge; probar en un teléfono (solo se ha visto en el navegador).
-- No es idéntico a Figma en: los dispositivos van dibujados con figuras y la portada es el bloque morado (sin fotos); «Cancelar» va en morado; no hay manchas de color en el fondo (ninguna pantalla las tiene); y se agregaron «Proyectar», «Elegir otro documento» y la pista «Toca un dispositivo para conectarlo». La flecha de volver es la de T03.
-- Dónde verlo: Mi Perfil → engranaje → Kora Touch o Kora Pen → tocar el dispositivo abre el diálogo de conexión. También en el workspace → Proyectar en Kora Touch → Documento Kora Touch.
-- Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")` y los documentos con `getDocuments()`; las notas importadas son suyas. El documento Kora Pen dice que se importan desde el tablero.
-
 ### 6.2 Pendientes entre tareas
 
 Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
@@ -164,6 +157,8 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 | «Salir del proyecto» de `ApplicationStatusScreen` no hace nada | T07 | Abrir la hoja de confirmación, como en Figma (`LeaveProjectSheet` depende del workspace) |
 | `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
 | «al entrar se ve la cartelera con proyectos en Explorar» falla alguna vez en local, aun con más espera: no llega al login | T06 o T14 | Probable: el toque en «Iniciar sesión» de la Bienvenida cae antes de que la navegación termine de montarse. Esperar a que esté lista antes de tocar |
+| Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
+| Kora (T12) no es idéntico a Figma: dispositivos dibujados, portada sin foto, «Cancelar» en morado, sin manchas de fondo, y agregados «Proyectar», «Elegir otro documento» y la pista para conectar | T14 | Decidir en la revisión final si algo cambia; el motivo de cada una está en la sección 7 |
 | El selector de fotos de Publicar avance y de la Galería solo se probó en el navegador | T09 (Claudia Elias) | Probarlo en un teléfono |
 
 ### 6.3 Avisos al equipo
