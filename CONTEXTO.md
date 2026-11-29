@@ -141,7 +141,7 @@ Formato:
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
 #### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
-- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (486 pruebas) en verde. Revisado en web con `npm run start:local`. Comparado con Figma: Kora Touch conectado y listo, y proyectar documento.
+- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (487 pruebas) en verde. Revisado en web con `npm run start:local`. Comparado con Figma: Kora Touch conectado y listo, y proyectar documento.
 - Falta: comparar con Figma las demás (Documentos, Kora · Documento, conectando, conectado y proyectando, Kora Touch buscar y conectando, Kora Pen y el monopatín proyectando): se hicieron con el mismo patrón. Pull request con capturas y merge.
 - Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")`; las notas importadas son suyas.
 
