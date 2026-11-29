@@ -32,6 +32,6 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.background,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
+    borderRadius: AppTokens.typeTileRadius,
   },
 });

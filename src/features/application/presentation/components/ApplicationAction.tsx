@@ -78,7 +78,8 @@ export function ApplicationAction({ project }: { project: Project }) {
         <PrimaryButton
           testID={ApplicationAction.applyButtonKey}
           label="Postularme"
-          disabled={myId == null}
+          // Sin el perfil cargado la hoja no sabe que habilidades marcar.
+          disabled={myId == null || !profile}
           onPress={() => setSheetVisible(true)}
         />
         {profile ? (

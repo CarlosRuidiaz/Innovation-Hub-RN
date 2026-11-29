@@ -1,11 +1,12 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState, ErrorState } from "@/src/core/components/EmptyState";
 import { KoraMark } from "@/src/core/components/KoraLogo";
+import { PillTabs } from "@/src/core/components/PillTabs";
 import { OfflineBanner } from "@/src/core/components/OfflineBanner";
 import { useIsOffline } from "@/src/core/network/useIsOffline";
 import { useMyApplicationStatuses } from "@/src/features/application/presentation/hooks/useMyApplicationStatuses";
@@ -20,7 +21,7 @@ import { useFollows } from "@/src/features/follow/presentation/context/FollowsCo
 import { useSupports } from "@/src/features/support/presentation/context/SupportsContext";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
-import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens } from "@/src/theme/tokens";
 
 type Tab = 0 | 1;
 
@@ -129,11 +130,8 @@ export default function CarteleraScreen() {
     <View testID={CarteleraScreen.key} style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <KoraMark height={AppTokens.iconSize + AppTokens.gapS} />
-        <View style={styles.tabBar} accessibilityRole="tablist">
-          <TabButton testID={CarteleraScreen.skillsTabKey} label="Para tus habilidades" active={activeTab === 0} onPress={() => setActiveTab(0)} />
-          <TabButton testID={CarteleraScreen.exploreTabKey} label="Explorar proyectos" active={activeTab === 1} onPress={() => setActiveTab(1)} />
-        </View>
       </View>
+      <PillTabs tabs={HOME_TABS} selected={activeTab} onSelect={(i) => setActiveTab(i === 1 ? 1 : 0)} />
       {showBanner ? <OfflineBanner /> : null}
 
       {activeTab === 0 ? (
@@ -194,24 +192,6 @@ export default function CarteleraScreen() {
   );
 }
 
-// Una pestaña de arriba en píldora (Figma): la activa con relleno `primary` y
-// texto blanco; la otra, blanca con borde de tinta.
-function TabButton({ label, active, onPress, testID }: { label: string; active: boolean; onPress: () => void; testID: string }) {
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={[styles.tab, active ? styles.tabActive : null]}
-    >
-      <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 function Loading() {
   return (
     <View style={styles.center}>
@@ -219,6 +199,12 @@ function Loading() {
     </View>
   );
 }
+
+// Las dos pestañas de arriba, con las `Key` de Flutter.
+const HOME_TABS = [
+  { label: "Para tus habilidades", testID: "TabParaTusHabilidades" },
+  { label: "Explorar proyectos", testID: "TabExplorar" },
+] as const;
 
 // Las `Key` de Flutter.
 CarteleraScreen.key = "CarteleraView";
@@ -233,22 +219,7 @@ CarteleraScreen.errorKey = "CarteleraView.error";
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: AppColors.background },
   flex: { flex: 1 },
-  header: { paddingHorizontal: AppTokens.gapL, paddingTop: AppTokens.gapM, paddingBottom: AppTokens.gapS, gap: AppTokens.gapM },
-  tabBar: { flexDirection: "row", gap: AppTokens.gapS },
-  tab: {
-    flex: 1,
-    height: AppTokens.homeTabHeight,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: AppTokens.gapS,
-    borderRadius: AppTokens.pillRadius,
-    borderWidth: AppTokens.borderWidth,
-    borderColor: AppColors.ink,
-    backgroundColor: AppColors.surface,
-  },
-  tabActive: { backgroundColor: AppColors.primary },
-  tabLabel: { ...AppTypography.labelLarge },
-  tabLabelActive: { color: AppColors.white },
+  header: { paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapM },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { paddingTop: AppTokens.gapM },
   emptyList: { flexGrow: 1, paddingTop: AppTokens.gapM },

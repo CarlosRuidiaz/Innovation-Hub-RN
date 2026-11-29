@@ -9,6 +9,7 @@ import WelcomeScreen from "@/src/features/auth/presentation/screens/WelcomeScree
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
 import SettingsScreen from "@/src/features/profile/presentation/screens/SettingsScreen";
 import { HomeTabKeys } from "@/src/navigation/BottomBar";
+import { goToLogin } from "@/__tests__/support/goToLogin";
 
 // `integration_test/login_test.dart`: la app entera (navegacion, pantallas,
 // sesion y repositorios de verdad) con una sola cosa cambiada: los
@@ -32,10 +33,8 @@ function startApp() {
 }
 
 async function logIn(withPassword: string) {
-  // KORA abre en la bienvenida: de ahi se va a iniciar sesion.
-  const welcome = screen.queryByTestId(WelcomeScreen.loginButtonKey) ?? (screen.queryByTestId(LoginScreen.key) ? null : await screen.findByTestId(WelcomeScreen.loginButtonKey));
-  if (welcome) fireEvent.press(welcome);
-  fireEvent.changeText(await screen.findByTestId(LoginScreen.emailFieldKey), email);
+  await goToLogin();
+  fireEvent.changeText(screen.getByTestId(LoginScreen.emailFieldKey), email);
   fireEvent.changeText(screen.getByTestId(LoginScreen.passwordFieldKey), withPassword);
   fireEvent.press(screen.getByTestId(LoginScreen.submitButtonKey));
 }
@@ -43,8 +42,8 @@ async function logIn(withPassword: string) {
 describe("flujo: login y cierre de sesion", () => {
   it("una contraseña incorrecta se queda en el login con un aviso, y la correcta entra al inicio", async () => {
     const data = startApp();
-    fireEvent.press(await screen.findByTestId(WelcomeScreen.loginButtonKey));
-    expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
+    await goToLogin();
+    expect(screen.getByTestId(LoginScreen.key)).toBeTruthy();
 
     // 1. Contraseña incorrecta: no entra y avisa.
     await logIn("Otra!Clave9");

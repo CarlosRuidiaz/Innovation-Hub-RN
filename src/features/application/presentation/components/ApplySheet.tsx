@@ -39,13 +39,25 @@ export function ApplySheet({ visible, project, profile, onDismiss, onSubmit }: P
   }, [project.skillsWanted, profile.skills]);
 
   // Pre-marcadas: las que coinciden con el perfil (o todas si el proyecto no pedía ninguna).
-  const [selectedSkills, setSelectedSkills] = useState<string[]>(() => {
+  const matching = () => {
     const studentSkillsLower = new Set(profile.skills.map((s) => s.trim().toLowerCase()));
     if (project.skillsWanted.length === 0) {
       return [...profile.skills];
     }
     return project.skillsWanted.filter((s) => studentSkillsLower.has(s.trim().toLowerCase()));
-  });
+  };
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(matching);
+
+  // Cada vez que se abre, con el perfil de ese momento: la hoja ya estaba
+  // montada y el perfil pudo cambiar desde entonces.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setSelectedSkills(matching());
+      setMessage("");
+    }
+  }
 
   const toggleSkill = (skill: string) => {
     setSelectedSkills((prev) =>

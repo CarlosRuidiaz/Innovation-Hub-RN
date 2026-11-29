@@ -149,6 +149,8 @@ export const AppTokens = {
   // El cuadro del tipo de innovacion: en la cartelera y en las tarjetas compactas.
   typeTileSize: 44,
   typeTileSizeSmall: 36,
+  // T14: redondeado, como en Figma (antes, el radio 4 de «Cartelera»).
+  typeTileRadius: 12,
   // T07: el cuadro con el icono del estado de una postulacion (el reloj en
   // revision, el chulo si la aceptaron), medido en Figma.
   statusTileSize: 64,
@@ -326,9 +328,8 @@ export const AppTokens = {
   photoButtonSize: 34,
   bioAreaHeight: 240,
   // T06 · Inicio. El círculo naranja con el número de filtros del botón
-  // «Filtros» y el alto de las pestañas en píldora de la cartelera.
+  // «Filtros».
   filterBadgeSize: 20,
-  homeTabHeight: 38,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
