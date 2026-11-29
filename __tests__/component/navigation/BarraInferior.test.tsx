@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 
@@ -80,5 +80,15 @@ describe("barra inferior", () => {
     await screen.findByTestId(ProfileScreen.key);
     // Las pestañas visitadas siguen montadas, como el IndexedStack de Flutter.
     expect(screen.getByTestId(MyProjectsScreen.key, { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  // 2026-11-29: la campana dice cuántos avisos hay sin leer; marcarlos todos
+  // como leídos lo quita.
+  it("la campana muestra los avisos sin leer y se va al marcarlos leídos", async () => {
+    await startSignedIn();
+    expect(await screen.findByTestId(HomeTabKeys.unreadBadge)).toBeTruthy();
+    fireEvent.press(screen.getByTestId(HomeTabKeys.notifications));
+    fireEvent.press(await screen.findByTestId(NotificationsScreen.markAllKey));
+    await waitFor(() => expect(screen.queryByTestId(HomeTabKeys.unreadBadge)).toBeNull());
   });
 });

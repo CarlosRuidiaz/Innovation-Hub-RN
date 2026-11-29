@@ -9,7 +9,7 @@ import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { AppNotification } from "../../domain/entities/AppNotification";
 import { NotificationCard } from "../components/NotificationCard";
-import { useNotificationsViewModel } from "../viewmodels/useNotificationsViewModel";
+import { useNotifications } from "../context/NotificationsContext";
 
 // La pestaña Notificaciones (T13, Figma «Notificaciones» y «Notificaciones ·
 // todo leído»): el titulo en Fraunces con «Marcar todo como leído» (o «Todo
@@ -17,7 +17,7 @@ import { useNotificationsViewModel } from "../viewmodels/useNotificationsViewMod
 // lleva a donde paso.
 export default function NotificationsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const vm = useNotificationsViewModel();
+  const vm = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
 
   const { load } = vm;

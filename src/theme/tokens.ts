@@ -330,6 +330,8 @@ export const AppTokens = {
   // T06 · Inicio. El círculo naranja con el número de filtros del botón
   // «Filtros».
   filterBadgeSize: 20,
+  // El numero de avisos sin leer sobre la campana de la barra inferior.
+  navBadgeSize: 16,
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
