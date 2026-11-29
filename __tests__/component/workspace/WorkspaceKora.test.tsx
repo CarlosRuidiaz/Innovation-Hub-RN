@@ -24,6 +24,7 @@ import PublishUpdateScreen from "@/src/features/workspace/presentation/screens/P
 import ReplyCommentScreen from "@/src/features/workspace/presentation/screens/ReplyCommentScreen";
 import TeamChatScreen from "@/src/features/workspace/presentation/screens/TeamChatScreen";
 import WorkspaceScreen from "@/src/features/workspace/presentation/screens/WorkspaceScreen";
+import PublishPrototypeScreen from "@/src/features/showcase/presentation/screens/PublishPrototypeScreen";
 import { fake } from "@/__tests__/support/fake";
 import { renderScreen } from "@/__tests__/support/renderScreen";
 
@@ -88,6 +89,13 @@ describe("Resumen · herramientas del equipo", () => {
 
     fireEvent.press(await screen.findByTestId(TeamTools.chatKey));
     expect(await screen.findByTestId(TeamChatScreen.key)).toBeTruthy();
+  });
+
+  it("abre «Publicar prototipo» (T10)", async () => {
+    await abrir(WorkspaceScreen, "1", { PublishPrototype: PublishPrototypeScreen });
+
+    fireEvent.press(await screen.findByTestId(TeamTools.prototypeKey));
+    expect(await screen.findByTestId(PublishPrototypeScreen.key)).toBeTruthy();
   });
 });
 
