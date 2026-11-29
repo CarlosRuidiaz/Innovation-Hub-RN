@@ -33,13 +33,18 @@ export type Application = {
   // en `applications` sino en `application_messages`; en la primera fase nadie
   // lo llena.
   message: string | null;
+  // T13: cuando se postulo y cuando el lider decidio. `null` en las filas de
+  // antes de las columnas `created_at` y `decided_at`.
+  createdAt: Date | null;
+  decidedAt: Date | null;
 };
 
 // El constructor de Flutter, con sus valores por omision.
 export function newApplication(
-  fields: Omit<Application, "id" | "status" | "message"> & Partial<Pick<Application, "id" | "status" | "message">>,
+  fields: Omit<Application, "id" | "status" | "message" | "createdAt" | "decidedAt"> &
+    Partial<Pick<Application, "id" | "status" | "message" | "createdAt" | "decidedAt">>,
 ): Application {
-  return { id: null, status: "pending", message: null, ...fields };
+  return { id: null, status: "pending", message: null, createdAt: null, decidedAt: null, ...fields };
 }
 
 export const isPending = (a: Application) => a.status === "pending";
