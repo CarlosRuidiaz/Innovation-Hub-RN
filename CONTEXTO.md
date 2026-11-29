@@ -97,6 +97,8 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - **T11 (hecha, PR #13):** funcionalidad nueva `src/features/board`: el **Tablero del equipo** se abre desde «Herramientas del equipo» del workspace y solo lo ve el equipo. Tiene el lienzo «Tablero colaborativo» con las herramientas Texto, Nota, Imagen, Deshacer y zoom (Forma y Dibujo avisan «pronto»), y «Agregar contenido»: **Subir archivos** (`expo-document-picker`), **Grabar audio** (`expo-audio`, hoja con «Lista para grabar», «Grabando» y «Grabación lista», hasta 2 minutos) y **Grabar video** (cámara de `expo-image-picker`). La herramienta **Kora Pen** importa las notas del Pen conectado (T12) como notas del tablero; sin Pen conectado, lleva a conectarlo. Lo agregado queda «Sin guardar» hasta **Guardar cambios**; mantener presionado algo lo quita. Revisado en web con `npm run start:local` frente a Figma.
 
+- **Fixes del aviso de tarea, la sesión sin conexión y el tablero (hechos, rama `fix/prueba-conjunta`):** aviso «… te asignó una tarea en…» (columnas nuevas en `tasks`); sin internet la app abre con la última cuenta del dispositivo; en el tablero se abren videos y archivos, reintentar guardar no duplica, solo se ofrece quitar lo propio y los fallos al grabar o elegir archivos se avisan. Agrega `expo-sharing`, `expo-intent-launcher` y `expo-file-system`. La rama la probó Claudia Elias.
+
 ### Siguiente paso recomendado
 
 T01 a T14 ya están en `main`. Lo que queda son las **pruebas a mano** de la sección 6.2 (en un teléfono y contra Roble) y decidir qué se cambia de Kora frente a Figma. Si una falla, se arregla en una rama `fix/<tema>`.
@@ -156,6 +158,7 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 
 | Para | Aviso | De |
 | --- | --- | --- |
+| Todos | Sugerencia **opcional**, no necesaria para el funcionamiento: copiar los archivos de la caché a la carpeta de documentos de la app (`expo-file-system`) al guardar, para que el sistema no los limpie. Seguirían siendo locales, ocuparían más espacio y en el navegador no aplica; para que los vea el equipo hace falta un bucket. El detalle de cómo se manejan hoy está en la sección 7 | Claudia Elias |
 | Todos | `fix/tablero-y-selectores` agrega `expo-sharing`, `expo-intent-launcher` y `expo-file-system`: corran `npm install` | Claudia Elias |
 | Todos | Roble se vació el 2026-11-29 (los usuarios quedan) y tiene datos de prueba nuevos. `fix/pruebas-roble` cambia `PillTabs`, `navLabelActive`, `ProjectsContext` (`reload` y las cifras), el pie del detalle, `ApplicationAction` (rechazada) y Mis proyectos (abre el espacio de trabajo). Ver la sección 7 | Carlos Ruidiaz |
 | Todos | T13 cambia `EmptyState` (ícono en un cuadro, título en Fraunces) y agrega `ErrorState`, `OfflineBanner` y `useIsOffline`; `ProjectRepository` tiene `getSavedProjects` (los falsos de las pruebas lo necesitan si `getProjects` falla) y `Application` tiene `createdAt` y `decidedAt`. Hay que correr `npm install` (`expo-network`) | T13 |
@@ -171,6 +174,7 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-29 | **Cómo se manejan los archivos hoy:** los audios, imágenes, videos y documentos del tablero y las fotos de avances, Galería, Crear idea y perfil se quedan en la **caché** de la app, en el teléfono donde se agregaron; en el dispositivo se guarda solo su ruta y sus datos (AsyncStorage). De las capturas de un prototipo, Roble guarda la ruta, que no sirve en otro teléfono. Nadie más los ve y el sistema puede limpiarlos. **Se deja así** | Roble no tiene bucket y para el funcionamiento de la app no hace falta más | Claudia Elias |
 | 2026-11-29 | Tocar un video o archivo del tablero lo abre: en Android con la app del teléfono (`expo-intent-launcher` y `expo-file-system`), en iOS con la hoja de compartir (`expo-sharing`) y en el navegador en otra pestaña | Se agregaban y no se podían ver | Claudia Elias (`fix/tablero-y-selectores`) |
 | 2026-11-29 | El tablero guarda de a un elemento; solo ofrece quitar lo propio (`BoardItem.ownerId`, que sale de `_owner`) y los fallos al grabar o al abrir un selector se avisan. La duración del audio se mide con el reloj | Reintentar duplicaba, Roble rechaza borrar notas ajenas y un audio detenido a los dos minutos quedaba de 1 segundo | Claudia Elias (`fix/tablero-y-selectores`) |
 | 2026-11-29 | Sin internet la app abre con la **última cuenta** que entró en el dispositivo (`AccountStore`: id, correo, nombre y perfil, sin contraseña), solo si es la misma de la sesión guardada. Se borra al cerrar sesión o si Roble rechaza la sesión al abrir | Salía la Bienvenida y no se llegaba a los proyectos guardados de T13 | Claudia Elias (`fix/sesion-sin-conexion`) |
