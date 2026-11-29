@@ -78,7 +78,7 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - La app está completa con la identidad «Cartelera»: autenticación con Roble, cartelera, detalle, postulación, seguir, mis proyectos, workspace (resumen, avances, tareas), gestión de postulantes, encuestas, vitrina con retroalimentación, perfil y notificaciones. Tiene pruebas unitarias, de componentes y de integración.
 - El diseño nuevo está terminado en Figma (zona NEGRO) y documentado en `docs/diseno/`.
-- **T02 (en revisión, rama `feat/kora-tokens`):** `src/theme/tokens.ts` ya tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces. Toda la app cambia de paleta y de fuente, pero los componentes todavía tienen la forma de «Cartelera» (radio 4, sin la sombra nueva): eso es T03.
+- **T02 (hecha, PR #3):** `src/theme/tokens.ts` tiene la paleta, los colores de etapa, los radios, bordes, medidas y la tipografía KORA, y la app carga Sora y Fraunces.
 - **T03 (hecha, PR #4):** los componentes de `src/core/components` tienen la forma KORA: botones en píldora con sombra dura, tarjeta de radio 20, píldora de 28 con borde de 1, etapa en su color sobre blanco, campo con la etiqueta arriba, hoja inferior con borde solo arriba y diálogo con su radio. Hay componentes nuevos: `HardShadow`, `SelectableChip`, `Checkbox`, `SectionTitle`, `SupportButton` (Apoyar) y `DetailHeader`. Las pantallas que ya usan los componentes cambian solas; las nuevas todavía no se usan en ninguna pantalla (eso es de T04 a T13).
 - **T04 (hecha, PR #5):** barra inferior KORA (blanca, raya de tinta arriba, 69 de alto, íconos de contorno, la pestaña activa en `primary`) con «Inicio, Mis proyectos, Crear, Notificaciones, Mi Perfil». Mi Perfil abre el perfil con su propia cabecera («Perfil» y el engranaje) y la presentación del estudiante; el engranaje lleva a la pantalla nueva **Ajustes y dispositivos** (Kora Touch, Kora Pen, Documentos, Favoritos, Cámara, Carpetas, Ajustes y «Cerrar sesión»). Revisado en web con `npm run start:local` frente a Figma.
 - **T05 (hecha, PR #6, con el PR #7):** sin sesión la app abre en la **Bienvenida** (logotipo KORA y los tres pasos), con **Iniciar sesión**, **Crear cuenta** (con términos y condiciones) y **Recuperar contraseña** (Roble manda el enlace con `forgotPassword`). El perfil se llena en **seis pasos**: nombre, rol (Estudiante, Docente, Trabajador, Organización o Egresado), lo que pide cada rol, habilidades de la **lista única de 17**, información adicional y foto (`expo-image-picker`, opcional). La cuenta se crea al terminar el paso 6 y la app abre en **¡Todo listo!** y **Bienvenida a la comunidad** antes de la cartelera. Mientras se recupera la sesión se ve la **Carga** de KORA.
@@ -93,11 +93,11 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - **Fix del detalle (hecho, PR #15):** el detalle y «Miembros del equipo» muestran el nombre del líder con «(Líder)», desde la tabla `project_leaders` de Roble (probado contra Roble el 2026-11-29); la portada del detalle es la foto que se puso al crear la idea o el recuadro morado con el ícono del tipo.
 
-- **T11 (en revisión, rama `feat/kora-tablero`):** funcionalidad nueva `src/features/board`: el **Tablero del equipo** se abre desde «Herramientas del equipo» del workspace y solo lo ve el equipo. Tiene el lienzo «Tablero colaborativo» con las herramientas Texto, Nota, Imagen, Deshacer y zoom (Forma y Dibujo avisan «pronto»), y «Agregar contenido»: **Subir archivos** (`expo-document-picker`), **Grabar audio** (`expo-audio`, hoja con «Lista para grabar», «Grabando» y «Grabación lista», hasta 2 minutos) y **Grabar video** (cámara de `expo-image-picker`). La herramienta **Kora Pen** importa las notas del Pen conectado (T12) como notas del tablero; sin Pen conectado, lleva a conectarlo. Lo agregado queda «Sin guardar» hasta **Guardar cambios**; mantener presionado algo lo quita. Revisado en web con `npm run start:local` frente a Figma.
+- **T11 (hecha, PR #13):** funcionalidad nueva `src/features/board`: el **Tablero del equipo** se abre desde «Herramientas del equipo» del workspace y solo lo ve el equipo. Tiene el lienzo «Tablero colaborativo» con las herramientas Texto, Nota, Imagen, Deshacer y zoom (Forma y Dibujo avisan «pronto»), y «Agregar contenido»: **Subir archivos** (`expo-document-picker`), **Grabar audio** (`expo-audio`, hoja con «Lista para grabar», «Grabando» y «Grabación lista», hasta 2 minutos) y **Grabar video** (cámara de `expo-image-picker`). La herramienta **Kora Pen** importa las notas del Pen conectado (T12) como notas del tablero; sin Pen conectado, lleva a conectarlo. Lo agregado queda «Sin guardar» hasta **Guardar cambios**; mantener presionado algo lo quita. Revisado en web con `npm run start:local` frente a Figma.
 
 ### Siguiente paso recomendado
 
-T03 a T10, T12 y T13 ya están en `main` (T08 con el PR #12). T11 está en revisión; cuando entre, queda **T14** (pruebas y revisión final contra Figma). Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
+T01 a T13 ya están en `main`. Queda **T14** (pruebas y revisión final contra Figma). Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
 
 ## 6. Tablero de tareas
 
@@ -106,7 +106,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | ID | Tarea | Carpeta principal | Depende de | Estado | Responsable | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
 | T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | Hecha | Carlos Ruidiaz | `docs/contexto-equipo` |
-| T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
+| T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | Hecha | Juan Diego Rojas | `feat/kora-tokens` |
 | T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | Hecha | Teffx410 | `feat/kora-componentes` |
 | T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Hecha | Teffx410 | `feat/kora-navegacion` |
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
@@ -115,7 +115,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-crear-idea` |
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-vitrina` |
-| T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En revisión | Juan Diego Rojas | `feat/kora-tablero` |
+| T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | Hecha | Juan Diego Rojas | `feat/kora-tablero` |
 | T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Hecha | Claudia Elias | `feat/kora-ecosistema` |
 | T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-notificaciones` |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
@@ -135,15 +135,7 @@ Formato:
 - Para retomar: archivos clave, comandos, decisiones a medias o problemas encontrados.
 ```
 
-#### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
-- Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
-- Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
-- Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
-
-#### T11 · Tablero del equipo (Juan Diego Rojas, `feat/kora-tablero`, 2026-11-29)
-- Hecho: `src/features/board` completa (dominio `BoardItem`, repositorio, fuente en el dispositivo y en memoria, `BoardScreen`, `AudioRecorderSheet`, `NoteSheet`, `BoardItemView`), ruta `Board` y el botón de `TeamTools`. `LocalRows` aprendió a borrar. `jest.setup.ts` simula `expo-audio`. Pruebas en `__tests__/component/board/TableroEquipo.test.tsx`. Integrada con `main` el 2026-11-29 (ya con T07, T10 y T12): `pickImages` se importa de `src/core/media` y se quitó la prueba de «Kora Touch… pronto», porque esa herramienta ya tiene pantalla. `typecheck` y `lint` en verde; `test:ci` en verde salvo `KoraPostulacion.test.tsx` (de `main`), que a veces falla en paralelo y pasa sola.
-- Falta: revisión y merge con capturas; probar la grabación de audio y de video en un teléfono (en el navegador, «Grabar video» abre el selector de videos).
-- Para retomar: la herramienta «Kora Pen» (`useKoraPenImport`, `KoraPenSheet`) pide el Pen conectado con `KoraRepository.getDevices("pen")`; sus notas son las de Figma, en `board/presentation/koraPenNotes.ts`, porque el Pen es simulado. La grabadora está aislada en `board/presentation/voiceRecorder.ts`.
+Ninguna: todas las tareas de T01 a T13 están hechas.
 
 ### 6.2 Pendientes entre tareas
 
@@ -173,7 +165,6 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
 | Todos | T11 agrega `expo-audio` y `expo-document-picker` (corran `npm install`), `LocalRows.delete`, el token `BoardRepo`, la ruta `Board` y el simulacro de `expo-audio` en `jest.setup.ts` | T11 |
-| T02 | Ya está en `main` y su fila sigue «En revisión» | T12 |
 
 ## 7. Decisiones tomadas durante la implementación
 
