@@ -390,6 +390,8 @@ export const AppTypography = {
   link: { fontFamily: AppFonts.bodySemiBold, fontSize: 13, color: AppColors.accent },
   wordmark: { fontFamily: AppFonts.bodyExtraBold, fontSize: 44, color: AppColors.primary, letterSpacing: 1 },
   tagline: { fontFamily: AppFonts.bodyBold, fontSize: 12, color: AppColors.orange, letterSpacing: 0.5 },
+  // El número de sección de Crear idea («01 Lo esencial»).
+  sectionNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.orange },
   onboardingTitle: { fontFamily: AppFonts.displayBold, fontSize: 28, color: AppColors.ink },
   statNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.primary },
   statLabel: { fontFamily: AppFonts.bodyMedium, fontSize: 11, color: AppColors.ink, lineHeight: 14 },

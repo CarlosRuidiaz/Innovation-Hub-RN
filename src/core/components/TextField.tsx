@@ -23,6 +23,8 @@ type Props = {
   numberOfLines?: number;
   maxLength?: number;
   onSubmitEditing?: () => void;
+  // Falso para un dato que se muestra y no se escribe (la fecha de Crear idea).
+  editable?: boolean;
   testID?: string;
 };
 
