@@ -11,21 +11,39 @@ type Props = {
   onReplyPress: () => void;
 };
 
-// Un comentario raiz con sus respuestas debajo, corridas y con una raya de
-// tinta a la izquierda: `comment_thread_view.dart`.
+// Un comentario raiz con sus respuestas (Figma, «Prototipo con
+// retroalimentación»): avatar de 30 con borde fino, nombre y texto; las
+// respuestas van corridas, con una raya fina `divider` a la izquierda, la
+// marca «Equipo del proyecto» y el texto en gris.
 export function CommentThreadView({ comment, replies, canReply, onReplyPress }: Props) {
   return (
     <View style={styles.thread} testID={CommentThreadView.keyFor(comment.id)}>
-      <CommentBody item={comment} showReply={canReply} onReplyPress={onReplyPress} />
-      {replies.length > 0 ? (
-        <View style={styles.replies}>
-          {replies.map((reply, index) => (
-            <View key={reply.id ?? `respuesta-${index}`} style={styles.reply}>
-              <CommentBody item={reply} showReply={false} />
-            </View>
-          ))}
+      <View style={styles.headerRow}>
+        <View style={[styles.avatar, { backgroundColor: avatarColorOf(comment.authorName) }]}>
+          <Text style={styles.avatarText}>{initialsOf(comment.authorName)}</Text>
         </View>
-      ) : null}
+        <View style={styles.author}>
+          <Text style={styles.authorName}>{comment.authorName}</Text>
+          {comment.isTeam ? <TeamBadge /> : null}
+        </View>
+        {canReply ? (
+          <Pressable
+            testID={CommentThreadView.replyKeyFor(comment.id)}
+            accessibilityRole="button"
+            onPress={onReplyPress}
+            hitSlop={AppTokens.gapXs}
+          >
+            <Text style={styles.replyLabel}>Responder</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Text style={styles.text}>{comment.text}</Text>
+      {replies.map((reply, index) => (
+        <View key={reply.id ?? `respuesta-${index}`} style={styles.reply}>
+          {reply.isTeam ? <TeamBadge /> : <Text style={styles.replyAuthor}>{reply.authorName}</Text>}
+          <Text style={styles.replyText}>{reply.text}</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -33,34 +51,10 @@ export function CommentThreadView({ comment, replies, canReply, onReplyPress }: 
 CommentThreadView.keyFor = (commentId: string | null) => `CommentThread_${commentId ?? ""}`;
 CommentThreadView.replyKeyFor = (commentId: string | null) => `ButtonReply_${commentId ?? ""}`;
 
-function CommentBody({ item, showReply, onReplyPress }: { item: ProjectComment; showReply: boolean; onReplyPress?: () => void }) {
+function TeamBadge() {
   return (
-    <View>
-      <View style={styles.headerRow}>
-        <View style={[styles.avatar, { backgroundColor: avatarColorOf(item.authorName) }]}>
-          <Text style={styles.avatarText}>{initialsOf(item.authorName)}</Text>
-        </View>
-        <View style={styles.author}>
-          <Text style={styles.authorName}>{item.authorName}</Text>
-          {item.isTeam ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>EQUIPO DEL PROYECTO</Text>
-            </View>
-          ) : null}
-        </View>
-        {showReply ? (
-          <Pressable
-            testID={CommentThreadView.replyKeyFor(item.id)}
-            accessibilityRole="button"
-            onPress={onReplyPress}
-            hitSlop={AppTokens.gapXs}
-            style={styles.replyButton}
-          >
-            <Text style={styles.replyLabel}>Responder</Text>
-          </Pressable>
-        ) : null}
-      </View>
-      <Text style={styles.text}>{item.text}</Text>
+    <View style={styles.badge}>
+      <Text style={styles.badgeText}>Equipo del proyecto</Text>
     </View>
   );
 }
@@ -77,11 +71,10 @@ export function initialsOf(name: string) {
   return letters.length > 0 ? letters : "?";
 }
 
-const AVATAR_COLORS = [AppStageColors.testing, AppColors.petrol, AppColors.persimmon, AppStageColors.research, AppColors.ink];
+// Los colores de avatar de KORA: lila, morado, azul de Research y verde de
+// Testing. Un color fijo por nombre (hash de texto h * 31 + letra).
+const AVATAR_COLORS = [AppColors.lilac, AppColors.primary, AppStageColors.research, AppStageColors.testing];
 
-// Un color fijo por nombre entre los cinco de Flutter. Flutter usa el
-// `hashCode` del texto, que no es el mismo fuera de Dart: aqui va el hash de
-// texto de siempre (h * 31 + letra), y el mismo nombre sale del mismo color.
 function avatarColorOf(name: string) {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
@@ -89,42 +82,37 @@ function avatarColorOf(name: string) {
 }
 
 const styles = StyleSheet.create({
-  thread: { marginBottom: AppTokens.gapL },
-  replies: { marginTop: AppTokens.gapM },
-  reply: {
-    marginLeft: AppTokens.gapL,
-    marginBottom: AppTokens.gapM,
-    paddingLeft: AppTokens.gapM,
-    borderLeftWidth: AppTokens.replyRuleWidth,
-    borderLeftColor: AppColors.ink,
-  },
+  thread: { gap: AppTokens.gapS },
   headerRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
   avatar: {
-    width: AppTokens.commentAvatarSize,
-    height: AppTokens.commentAvatarSize,
-    borderRadius: AppTokens.commentAvatarSize / 2,
-    borderWidth: AppTokens.commentAvatarBorder,
+    width: AppTokens.commentAvatarSizeKora,
+    height: AppTokens.commentAvatarSizeKora,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.hairline,
     borderColor: AppColors.ink,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: { ...AppTypography.bodySmall, fontFamily: AppFonts.bodyBold, color: AppColors.white },
-  author: { flex: 1, alignItems: "flex-start" },
-  authorName: { ...AppTypography.bodyMedium, fontFamily: AppFonts.bodyBold },
+  avatarText: { ...AppTypography.small, fontFamily: AppFonts.bodyBold, color: AppColors.white },
+  author: { flex: 1, alignItems: "flex-start", gap: AppTokens.hairGap },
+  authorName: AppTypography.labelLarge,
+  replyLabel: { ...AppTypography.labelLarge, color: AppColors.accent },
+  text: AppTypography.bodyMedium,
+  reply: {
+    marginTop: AppTokens.gapXs,
+    paddingLeft: AppTokens.gapM,
+    borderLeftWidth: AppTokens.hairline,
+    borderLeftColor: AppColors.divider,
+    alignItems: "flex-start",
+    gap: AppTokens.gapXs,
+  },
+  replyAuthor: AppTypography.small,
+  replyText: { ...AppTypography.bodySmall },
   badge: {
-    marginTop: AppTokens.hairGap,
-    paddingHorizontal: AppTokens.teamBadgePaddingH,
-    paddingVertical: AppTokens.teamBadgePaddingV,
-    backgroundColor: AppColors.ink,
-    borderRadius: AppTokens.radius,
+    paddingHorizontal: AppTokens.gapS,
+    paddingVertical: AppTokens.hairGap,
+    backgroundColor: AppColors.primary,
+    borderRadius: AppTokens.pillRadius,
   },
-  badgeText: {
-    fontFamily: AppFonts.bodyBold,
-    fontSize: AppTokens.teamBadgeFontSize,
-    letterSpacing: AppTokens.teamBadgeLetterSpacing,
-    color: AppColors.white,
-  },
-  replyButton: { paddingHorizontal: AppTokens.gapS },
-  replyLabel: { ...AppTypography.bodySmall, fontFamily: AppFonts.bodySemiBold, color: AppColors.persimmon },
-  text: { ...AppTypography.bodyMedium, marginTop: AppTokens.gapS },
+  badgeText: { fontFamily: AppFonts.bodySemiBold, fontSize: AppTokens.teamBadgeFontSize, color: AppColors.white },
 });

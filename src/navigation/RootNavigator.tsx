@@ -30,6 +30,7 @@ import IdeaCommentsScreen from "../features/project/presentation/screens/IdeaCom
 import ProjectDetailScreen from "../features/project/presentation/screens/ProjectDetailScreen";
 import ProjectFiltersScreen from "../features/project/presentation/screens/ProjectFiltersScreen";
 import PrototypeFeedbackScreen from "../features/showcase/presentation/screens/PrototypeFeedbackScreen";
+import PublishPrototypeScreen from "../features/showcase/presentation/screens/PublishPrototypeScreen";
 import ShowcaseScreen from "../features/showcase/presentation/screens/ShowcaseScreen";
 import ProjectCommentsScreen from "../features/workspace/presentation/screens/ProjectCommentsScreen";
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
@@ -127,9 +128,10 @@ export default function RootNavigator() {
           <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ title: "Crear Encuesta" }} />
-          <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={({ route }) => ({ title: route.params.poll.title })} />
-          <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ title: "Resultados" }} />
+          <Stack.Screen name="PublishPrototype" component={PublishPrototypeScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (

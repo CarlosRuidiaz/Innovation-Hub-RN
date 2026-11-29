@@ -42,7 +42,7 @@ export function ActivePollsBlock({ project }: { project: Project }) {
         return;
       }
       if (await vm.canRespond(poll)) {
-        navigation.navigate("RespondPoll", { poll });
+        navigation.navigate("RespondPoll", { poll, projectTitle: project.title });
         return;
       }
     } catch {
