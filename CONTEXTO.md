@@ -145,7 +145,10 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
-| Nadie recibe aviso de una tarea asignada: `tasks` solo guarda el nombre del responsable, sin su id ni fecha | T09 o T13 | Agregar `assignee_id` y `created_at` a `tasks` en Roble (pide permiso) y un aviso «… te asignó una tarea en…» |
+| **En curso (Claudia Elias, `fix/aviso-tarea`).** Nadie recibe aviso de una tarea asignada: `tasks` solo guarda el nombre del responsable, sin su id ni fecha | T09 o T13 | Agregar `assignee_id` y `created_at` a `tasks` en Roble (pide permiso) y un aviso «… te asignó una tarea en…» |
+| **En curso (Claudia Elias, `fix/sesion-sin-conexion`).** Al abrir la app sin internet no se puede validar la sesión y sale la Bienvenida, así que no se llega a los proyectos guardados (visto en el código) | T13 y T05 | Entrar con la última cuenta guardada en el dispositivo cuando el fallo es de red |
+| **En curso (Claudia Elias, `fix/tablero-y-selectores`).** Tablero: grabar audio no avisa si falla; guardar a medias y reintentar duplica; videos y archivos no se abren; el audio no vuelve a «Reproducir» al terminar; ofrece quitar notas de otros. Los selectores de fotos, archivos y video no avisan si fallan (visto en el código) | T11 y quienes usan los selectores | Corregirlo antes de las pruebas en un teléfono |
+| Falta la revisión pantalla por pantalla contra Figma (lo dice la nota de T14) | Equipo | Repartir las pantallas de `docs/diseno/pantallas.md` |
 | T13: «Sin conexión» se probó en el navegador simulando el corte (aparece la franja y se va al volver la conexión), pero no en un teléfono | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
 | El tablero (T11) y los selectores de fotos (Publicar avance, Galería, Publicar prototipo, Crear idea) solo se probaron en el navegador | T11, T09, T10 y T08, o quien haga las pruebas a mano | En un teléfono: grabar audio y video y subir un archivo en el tablero; elegir fotos en cada pantalla y ver que se muestran |
 | Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
