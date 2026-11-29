@@ -173,7 +173,8 @@ export default function BoardScreen() {
               testID={BoardScreen.filesKey}
               icon="cloud-upload"
               title="Subir archivos"
-              subtitle="Imágenes, PDF, DOCX y más"
+              // Las imágenes entran con «Imagen» de la barra: aquí, el resto.
+              subtitle="PDF, DOCX y más"
               color={AppColors.lilac}
               onPress={addFiles}
             />
@@ -194,6 +195,11 @@ export default function BoardScreen() {
               onPress={addVideo}
             />
           </View>
+
+          {/* Las notas van a Roble; los archivos no, porque Roble no tiene bucket. */}
+          <Text style={styles.storageNote}>
+            Las notas las ve todo el equipo. Imágenes, archivos, audios y videos se guardan solo en este dispositivo.
+          </Text>
 
           {pendingFiles.length > 0 ? (
             <View style={styles.uploaded}>
@@ -356,6 +362,7 @@ BoardScreen.saveKey = "ButtonBoardSave";
 BoardScreen.confirmRemoveKey = "ButtonBoardConfirmRemove";
 
 const styles = StyleSheet.create({
+  storageNote: { ...AppTypography.small, color: AppColors.muted },
   screen: { flex: 1, backgroundColor: AppColors.background },
   header: {
     flexDirection: "row",
