@@ -88,6 +88,8 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T12 (hecha, PR #10):** Kora Touch, Kora Pen y Documentos desde Ajustes, y proyectar un documento (también desde «Proyectar en Kora Touch» del workspace), con dispositivos simulados: buscar, conectar, cancelar, desconectar, elegir documento y proyectar.
 - **T10 (hecha, PR #8):** **Vitrina** con las tarjetas de Figma («N comentarios · N reacciones»); **página única de prototipo** con portada, «Publicado», detalles y «Ver colores», retroalimentación con «Calificar», chips Todos, Sugerencias y Dudas, comentarios con respuestas del equipo, «Compartir» con el `Share` del sistema y la hoja **«Expresa tu opinión»** con categoría; **Publicar prototipo** desde las herramientas del equipo (nombre, descripción, capturas, enlace y qué retroalimentación se busca); y **encuestas** (crear, responder y resultados) con el diseño KORA. En Roble: tabla nueva `prototypes` y columna `kind` en `comments`. Revisado en web frente a Figma y probado contra Roble.
 
+- **T08 (en revisión, rama `feat/kora-crear-idea`):** **Nueva idea de proyecto** con la cabecera KORA y la barra de avance naranja de 7 campos; secciones «01 Lo esencial», «02 El equipo que buscas» y «03 Dale contexto (opcional)»; los seis tipos con «Otros»; la fecha de creación; las habilidades se eligen de la lista única de 17 en una hoja («+ Agregar habilidad»); fotos con `expo-image-picker` que quedan en la **Galería** del proyecto; **Guardar borrador** funciona (se recupera al volver). **Idea publicada** («Tu idea ya está en KORA») con el resumen y los dos botones. Revisado en web con `npm run start:local` frente a Figma.
+
 ### Siguiente paso recomendado
 
 T03 a T07, T09, T10 y T12 ya están en `main`. Solo queda libre **T13**; T08 y T11 están en curso, y T14 espera a todas. T11 conecta su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
@@ -105,7 +107,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | Hecha | Teffx410 | `feat/kora-detalle` |
-| T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En curso | Juan Diego Rojas | `feat/kora-crear-idea` |
+| T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En revisión | Juan Diego Rojas | `feat/kora-crear-idea` |
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
@@ -132,6 +134,11 @@ Formato:
 - Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
+
+#### T08 · Crear idea e Idea publicada (Juan Diego Rojas, `feat/kora-crear-idea`, 2026-11-28)
+- Hecho: `CreateIdeaScreen` e `IdeaPublishedScreen` con el diseño KORA; hooks `useIdeaDraft` (borrador en el dispositivo) y `useSaveIdeaPhotos` (fotos a la Galería de T09) en `project/presentation/viewmodels`. `TextField` acepta `editable`. Pruebas nuevas en `__tests__/component/project/CrearIdeaKora.test.tsx`. `typecheck`, `lint` y `test:ci` en verde.
+- Falta: revisión y merge, con capturas junto a Figma en el PR.
+- Para retomar: las fotos de la idea viven en el dispositivo (`LocalRows` de la Galería), como las de T09; cuando Roble tenga bucket, se suben desde `useSaveIdeaPhotos`.
 
 ### 6.2 Pendientes entre tareas
 
@@ -163,6 +170,10 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Las fotos de Crear idea se guardan en la **Galería** del proyecto recién creado, con el título de la idea | El proyecto no tiene campo de imágenes y Roble no guarda archivos; la Galería de T09 ya guarda fotos en el dispositivo | Juan Diego Rojas (T08) |
+| 2026-11-28 | «Guardar borrador» guarda el formulario en el dispositivo y lo recupera al abrir Crear idea; se borra al publicar | En Flutter el botón no hacía nada; un botón que no hace nada confunde | Juan Diego Rojas (T08) |
+| 2026-11-28 | «Fecha de creación» se muestra sin poder editarse: es el día en que se publica | La fecha de creación la pone el sistema; dejarla editable permitiría fechas falsas | Juan Diego Rojas (T08) |
+| 2026-11-28 | `TextField` (core) acepta `editable` | Para mostrar la fecha de creación con la forma de un campo | Juan Diego Rojas (T08) |
 | 2026-11-28 | Las fotos de **Publicar avance** (T09) y **Publicar prototipo** (T10) usan un solo componente, `src/core/components/PhotoPickerField.tsx`: vacío es el recuadro punteado que abre la galería; con fotos, las miniaturas van dentro del recuadro, cada una con su **✕** para quitarla, y al lado el «+» lavanda. Ya no se quita una foto tocándola. La Galería no cambia | Figma («Publicar avance · fotos añadidas») pone las fotos dentro del recuadro con el «+», y quitar tocando la foto no se descubría. Tokens nuevos `photoRadius`, `photoGap` y `photoRemoveSize`; sale `uploadThumbSize` | Carlos Ruidiaz |
 | 2026-11-28 | El selector de fotos se probó en un teléfono Android con Expo Go: Publicar prototipo, Publicar avance y la Galería abren la galería y guardan las fotos | Cierra las dos filas de la sección 6.2 que pedían probarlo en un teléfono | Carlos Ruidiaz |
 | 2026-11-28 | **Apoyar** se guarda en la tabla nueva `project_supports` de Roble (`project_id`, `user_id`, `active`), creada y probada el mismo día | Apoyar ≠ Seguir, y las tablas existentes no se cambian | Teffx410 (T07) |

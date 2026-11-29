@@ -1,91 +1,103 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { PaperCard } from "@/src/core/components/PaperCard";
 import { Pill } from "@/src/core/components/Pill";
-import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { Project } from "@/src/features/project/domain/entities/Project";
-import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "@/src/navigation/types";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 type PublishedRoute = RouteProp<RootStackParamList, "IdeaPublished">;
 
-// Pantalla 11: confirmacion de que la idea fue publicada.
-// Reemplaza a `idea_published_page.dart`.
+// La idea ya publicada (Figma, «Tarea 4 · Idea publicada»). Reemplaza a
+// `idea_published_page.dart`: el cuadro morado con el chulo, el titulo en
+// Fraunces, el resumen de la idea y los dos botones.
 export default function IdeaPublishedScreen() {
   const route = useRoute<PublishedRoute>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
   const project: Project = route.params.project;
 
   return (
     <ScrollView
       testID={IdeaPublishedScreen.key}
-      contentContainerStyle={styles.scroll}
+      style={styles.root}
+      contentContainerStyle={[styles.scroll, { paddingTop: insets.top + AppTokens.gapXl }]}
     >
-      {/* Icono de exito */}
-      <View style={styles.icon}>
-        <MaterialIcons name="check-circle-outline" size={AppTokens.emptyIconSize * 2} color={AppColors.petrol} />
+      <View style={styles.badge}>
+        <MaterialIcons name="check" size={AppTokens.iconSize} color={AppColors.white} />
       </View>
 
-      <Text style={styles.headline}>Tu idea ya está en la cartelera</Text>
+      <Text accessibilityRole="header" style={styles.headline}>
+        Tu idea ya está en KORA
+      </Text>
+      <Text style={styles.lead}>
+        Ya es visible para toda la comunidad. Los estudiantes con las habilidades que pediste pueden encontrarla y
+        postularse.
+      </Text>
 
-      <View style={styles.gapXl} />
-
-      {/* Resumen de la idea */}
-      <PaperCard>
+      <PaperCard margin={styles.card}>
         <Text style={styles.projectTitle}>{project.title}</Text>
-        <View style={styles.gapM} />
         {project.skillsWanted.length > 0 ? (
-          <View style={styles.pills}>
-            {project.skillsWanted.map((s) => (
-              <Pill key={s} label={s} />
-            ))}
-          </View>
+          <>
+            <Text style={styles.small}>Habilidades que buscas</Text>
+            <View style={styles.pills}>
+              {project.skillsWanted.map((s) => (
+                <Pill key={s} label={s} />
+              ))}
+            </View>
+          </>
         ) : null}
-        <View style={styles.gapM} />
         <Text style={styles.meta}>
           Máximo {project.maxMembers} miembros · {project.academicProgram}
         </Text>
       </PaperCard>
 
-      <View style={styles.gapXl} />
-      <View style={styles.gapXl} />
-
-      {/* Ver el detalle */}
-      <PrimaryButton
-        label="Ver mi idea publicada"
-        onPress={() => navigation.navigate("ProjectDetail", { project })}
-      />
-
-      <View style={styles.gapM} />
-
-      {/* Volver a la cartelera */}
-      <SecondaryButton
-        testID="ButtonIdeaPublishedHome"
-        label="Ver proyectos publicados"
-        onPress={() => navigation.popToTop()}
-      />
+      <View style={styles.buttons}>
+        <PrimaryButton
+          testID={IdeaPublishedScreen.viewButtonKey}
+          label="Ver mi idea publicada"
+          onPress={() => navigation.navigate("ProjectDetail", { project })}
+        />
+        <SecondaryButton
+          testID={IdeaPublishedScreen.homeButtonKey}
+          label="Ver proyectos publicados"
+          onPress={() => navigation.popToTop()}
+        />
+      </View>
     </ScrollView>
   );
 }
 
 IdeaPublishedScreen.key = "IdeaPublishedPage";
+IdeaPublishedScreen.viewButtonKey = "ButtonIdeaPublishedView";
+IdeaPublishedScreen.homeButtonKey = "ButtonIdeaPublishedHome";
 
 const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 1,
-    backgroundColor: AppColors.paper,
-    padding: AppTokens.gapXl,
-    alignItems: "stretch",
+  root: { flex: 1, backgroundColor: AppColors.background },
+  scroll: { flexGrow: 1, paddingHorizontal: AppTokens.screenPadding, paddingBottom: AppTokens.gapXl },
+  badge: {
+    width: AppTokens.typeTileSize,
+    height: AppTokens.typeTileSize,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColors.primary,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.dashedRadius,
+    marginBottom: AppTokens.gapXl,
   },
-  icon: { alignSelf: "center", marginBottom: AppTokens.gapL },
-  headline: { ...AppTypography.headlineMedium, textAlign: "center" },
-  projectTitle: { ...AppTypography.titleLarge },
-  meta: { ...AppTypography.bodyMedium, color: AppColors.secondary },
-  pills: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapXs },
-  gapXl: { height: AppTokens.gapXl },
-  gapM: { height: AppTokens.gapM },
+  headline: { ...AppTypography.headlineMedium, marginBottom: AppTokens.gapS },
+  lead: { ...AppTypography.bodyMedium, color: AppColors.muted, marginBottom: AppTokens.gapXl },
+  card: { margin: 0, marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.gapXl },
+  projectTitle: { ...AppTypography.titleMedium, marginBottom: AppTokens.gapS },
+  small: { ...AppTypography.small, marginBottom: AppTokens.gapXs },
+  pills: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapXs, marginBottom: AppTokens.gapS },
+  meta: AppTypography.bodySmall,
+  buttons: { gap: AppTokens.gapM, paddingRight: AppTokens.shadowOffset },
 });
