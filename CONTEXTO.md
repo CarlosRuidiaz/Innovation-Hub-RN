@@ -148,8 +148,6 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 | «al entrar se ve la cartelera con proyectos en Explorar» falla alguna vez en local, aun con más espera: no llega al login | T06 o T14 | Probable: el toque en «Iniciar sesión» de la Bienvenida cae antes de que la navegación termine de montarse. Esperar a que esté lista antes de tocar |
 | Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
 | Kora (T12) no es idéntico a Figma: dispositivos dibujados, portada sin foto, «Cancelar» en morado, sin manchas de fondo, y agregados «Proyectar», «Elegir otro documento» y la pista para conectar | T14 | Decidir en la revisión final si algo cambia; el motivo de cada una está en la sección 7 |
-| El selector de fotos de Publicar prototipo solo se probó en el navegador | T10 (Carlos Ruidiaz) | Probarlo en un teléfono |
-| El selector de fotos de Publicar avance y de la Galería solo se probó en el navegador | T09 (Claudia Elias) | Probarlo en un teléfono |
 
 ### 6.3 Avisos al equipo
 
@@ -168,6 +166,8 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Las fotos de **Publicar avance** (T09) y **Publicar prototipo** (T10) usan un solo componente, `src/core/components/PhotoPickerField.tsx`: vacío es el recuadro punteado que abre la galería; con fotos, las miniaturas van dentro del recuadro, cada una con su **✕** para quitarla, y al lado el «+» lavanda. Ya no se quita una foto tocándola. La Galería no cambia | Figma («Publicar avance · fotos añadidas») pone las fotos dentro del recuadro con el «+», y quitar tocando la foto no se descubría. Tokens nuevos `photoRadius`, `photoGap` y `photoRemoveSize`; sale `uploadThumbSize` | Carlos Ruidiaz |
+| 2026-11-28 | El selector de fotos se probó en un teléfono Android con Expo Go: Publicar prototipo, Publicar avance y la Galería abren la galería y guardan las fotos | Cierra las dos filas de la sección 6.2 que pedían probarlo en un teléfono | Carlos Ruidiaz |
 | 2026-11-28 | **Apoyar** se guarda en la tabla nueva `project_supports` de Roble (`project_id`, `user_id`, `active`), creada y probada el mismo día | Apoyar ≠ Seguir, y las tablas existentes no se cambian | Teffx410 (T07) |
 | 2026-11-28 | El ♡ de las tarjetas (`ProjectCounters`) y «Más apoyadas» cuentan apoyos, no seguidores | Lo pide `decisiones-de-producto.md`: Apoyar suma al contador ♡ | Teffx410 (T07) |
 | 2026-11-28 | En el detalle, «¿Cómo puedes aportar?» de Figma se muestra como **«Problema a resolver»**, con el mismo ícono | El proyecto no tiene un campo «cómo aportar» y no se agregan columnas; el problema es el otro texto que pide Crear idea. Sin problema, no se muestra | Teffx410 (T07) |
