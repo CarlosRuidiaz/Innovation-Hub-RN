@@ -25,14 +25,16 @@ const project = (fields: Partial<Project> = {}) =>
     ...fields,
   });
 
-// Los datos en memoria con dos seguidores del proyecto "p1".
+// Los datos en memoria con dos apoyos del proyecto "p1" y un seguidor, que no
+// cuenta en el ♡.
 function container() {
   const data = new DummyData({ latencyMs: 0 });
   data.session = data.users.find((u) => u.email === DummyData.demoEmail)!;
-  data.follows.push(
+  data.projectSupports.push(
     { _id: "k1", project_id: "p1", user_id: "u7", active: true },
     { _id: "k2", project_id: "p1", user_id: "u8", active: true },
   );
+  data.follows.push({ _id: "k3", project_id: "p1", user_id: "u6", active: true });
   return createLocalContainer(data);
 }
 
@@ -50,13 +52,13 @@ describe("ProjectCard de Kora", () => {
     expect(await screen.findByLabelText("Otros")).toBeTruthy();
   });
 
-  it("los contadores muestran miembros y seguidores, con su etiqueta", async () => {
+  it("los contadores muestran miembros y apoyos, con su etiqueta", async () => {
     renderCard(project());
     const members = await screen.findByTestId(ProjectCounters.membersKeyFor("p1"));
     expect(members.props.accessibilityLabel).toBe("3 de 5 miembros");
     expect(screen.getByText("3/5")).toBeTruthy();
-    const followers = screen.getByTestId(ProjectCounters.followersKeyFor("p1"));
-    await waitFor(() => expect(followers.props.accessibilityLabel).toBe("2 personas siguen este proyecto"));
+    const supporters = screen.getByTestId(ProjectCounters.supportersKeyFor("p1"));
+    await waitFor(() => expect(supporters.props.accessibilityLabel).toBe("2 personas apoyan este proyecto"));
   });
 
   it("la etapa va junto al programa y las reglas de Busca no cambian", async () => {

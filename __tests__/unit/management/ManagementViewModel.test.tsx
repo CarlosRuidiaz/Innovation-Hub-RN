@@ -104,6 +104,21 @@ describe("ManagementViewModel (management_controller_test.dart)", () => {
     expect(result.current.project?.id).toBe("2");
   });
 
+  it("dos cargas antes de dibujar no dejan la lista vacia ni la del otro proyecto", async () => {
+    const { renderVM } = setup();
+    const { result } = renderVM();
+
+    await act(async () => {
+      const otra = result.current.getApplicants("otro");
+      await result.current.getApplicants("2");
+      await otra;
+    });
+
+    expect(result.current.applicants).toHaveLength(2);
+    expect(result.current.project?.id).toBe("2");
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it("pendingCount cuenta solo las pendientes", async () => {
     const { renderVM } = setup();
     const { result } = renderVM();

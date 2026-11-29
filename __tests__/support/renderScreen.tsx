@@ -12,6 +12,7 @@ import { SessionProvider } from "@/src/features/auth/presentation/context/Sessio
 import { FollowsProvider } from "@/src/features/follow/presentation/context/FollowsContext";
 import { ProfileProvider } from "@/src/features/profile/presentation/context/ProfileContext";
 import { ProjectsProvider } from "@/src/features/project/presentation/context/ProjectsContext";
+import { SupportsProvider } from "@/src/features/support/presentation/context/SupportsContext";
 import { lightTheme } from "@/src/theme/theme";
 
 // Lo que en Flutter era `GetMaterialApp(home: LaPantalla())`: una pantalla
@@ -42,14 +43,16 @@ export function renderScreen(screen: React.ComponentType<any>, container: Contai
               <ProfileProvider>
                 <ProjectsProvider>
                   <FollowsProvider>
-                    <NavigationContainer>
-                      <Stack.Navigator>
-                        <Stack.Screen name="Screen" component={screen} initialParams={params} />
-                        {Object.entries(routes).map(([name, component]) => (
-                          <Stack.Screen key={name} name={name} component={component} />
-                        ))}
-                      </Stack.Navigator>
-                    </NavigationContainer>
+                    <SupportsProvider>
+                      <NavigationContainer>
+                        <Stack.Navigator>
+                          <Stack.Screen name="Screen" component={screen} initialParams={params} />
+                          {Object.entries(routes).map(([name, component]) => (
+                            <Stack.Screen key={name} name={name} component={component} />
+                          ))}
+                        </Stack.Navigator>
+                      </NavigationContainer>
+                    </SupportsProvider>
                   </FollowsProvider>
                 </ProjectsProvider>
               </ProfileProvider>

@@ -50,10 +50,12 @@ export function useProjectDetailViewModel(argument: Project) {
   const isLeader = myId != null && project.leaderId === myId;
   const isMember = myId != null && accepted.some((a) => a.applicantId === myId);
 
+  // El lider y los aceptados: el nombre completo para el avatar y el corto
+  // para la linea de nombres. Del lider solo se sabe el nombre si es quien mira.
   const team = useMemo(() => {
     const leaderName = isLeader ? (profile?.fullName ?? "Líder del proyecto") : "Líder del proyecto";
     return {
-      initials: [initials(leaderName), ...accepted.map((a) => initials(a.applicantName))],
+      members: [leaderName, ...accepted.map((a) => a.applicantName)],
       names: [isLeader ? shortName(leaderName) : leaderName, ...accepted.map((a) => shortName(a.applicantName))].join(" · "),
     };
   }, [accepted, isLeader, profile]);
@@ -61,18 +63,6 @@ export function useProjectDetailViewModel(argument: Project) {
   const reload = useCallback(() => refresh(), [refresh]);
 
   return { project, myId, isLeader, isMember, team, reload };
-}
-
-// Las dos primeras iniciales de un nombre completo.
-function initials(name: string) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join("");
-  return letters || "?";
 }
 
 // "Carlos R.": un nombre sin apellido (el marcador del lider) se deja tal cual.

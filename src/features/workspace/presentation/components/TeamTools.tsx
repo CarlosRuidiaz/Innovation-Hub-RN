@@ -4,12 +4,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { HardShadow } from "@/src/core/components/HardShadow";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
+import { documentsOfProject } from "@/src/features/kora/domain/entities/KoraDocument";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // «Herramientas del equipo»: lo que solo usan los integrantes (decisiones de
-// producto, seccion 3). El tablero es de T11, Kora Touch de T12 y publicar
-// prototipo de T10: mientras no exista su pantalla, cada una avisa.
+// producto, seccion 3). El tablero es de T11: mientras no exista su pantalla,
+// avisa. Kora Touch es de T12 y publicar prototipo, de T10.
 export function TeamTools({ project }: { project: Project }) {
   const navigation = useNavigation();
   const snackbar = useSnackbar();
@@ -22,8 +23,12 @@ export function TeamTools({ project }: { project: Project }) {
         <Tool testID={TeamTools.boardKey} label="Tablero del equipo" onPress={soon("Tablero del equipo")} />
       </View>
       <View style={styles.row}>
-        <Tool testID={TeamTools.koraKey} label="Proyectar en Kora Touch" onPress={soon("Proyectar en Kora Touch")} />
-        <Tool testID={TeamTools.prototypeKey} label="Publicar prototipo" onPress={soon("Publicar prototipo")} />
+        <Tool testID={TeamTools.koraKey} label="Proyectar en Kora Touch" onPress={() => navigation.navigate("KoraDocument", { documents: documentsOfProject(project) })} />
+        <Tool
+          testID={TeamTools.prototypeKey}
+          label="Publicar prototipo"
+          onPress={() => navigation.navigate("PublishPrototype", { project })}
+        />
       </View>
     </View>
   );

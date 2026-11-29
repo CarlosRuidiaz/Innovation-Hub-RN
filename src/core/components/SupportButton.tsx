@@ -3,12 +3,11 @@ import React from "react";
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { HardShadow } from "./HardShadow";
 
 // El boton «Apoyar» de KORA (guia de estilo, seccion 5; decisiones de
 // producto, seccion 2): un respaldo publico sin dinero, distinto de «Seguir».
-// Es una pildora con corazon y la forma de los botones (borde de tinta, 50 de
-// alto y sombra dura):
+// Es una pildora con corazon, mas chica que los botones y sin sombra, como en
+// Figma (T07): borde de tinta, 36 de alto.
 // - «Apoyar»: contorno, blanca con corazon vacio y texto de tinta;
 // - «Apoyando»: relleno `lavender` con corazon lleno y texto `primary`.
 //
@@ -28,26 +27,28 @@ export function SupportButton({ supported, onPress, loading, disabled, testID = 
   const label = supported ? "Apoyando" : "Apoyar";
 
   return (
-    <HardShadow radius={AppTokens.pillRadius} visible={!off} style={style}>
-      <Pressable
-        testID={testID}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ selected: supported, disabled: off, busy: loading }}
-        disabled={off}
-        onPress={onPress}
-        style={[styles.button, { backgroundColor: supported ? AppColors.lavender : AppColors.surface }]}
-      >
-        <View style={styles.content}>
-          {loading ? (
-            <ActivityIndicator size="small" color={color} />
-          ) : (
-            <MaterialIcons name={supported ? "favorite" : "favorite-border"} size={AppTokens.buttonIconSize} color={color} />
-          )}
-          <Text style={[styles.label, { color }]}>{label}</Text>
-        </View>
-      </Pressable>
-    </HardShadow>
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: supported, disabled: off, busy: loading }}
+      disabled={off}
+      onPress={onPress}
+      style={[styles.button, { backgroundColor: supported ? AppColors.lavender : AppColors.surface }, style]}
+    >
+      <View style={styles.content}>
+        {loading ? (
+          <ActivityIndicator size="small" color={color} />
+        ) : (
+          <MaterialIcons
+            name={supported ? "favorite" : "favorite-border"}
+            size={AppTokens.buttonIconSize}
+            color={color}
+          />
+        )}
+        <Text style={[styles.label, { color }]}>{label}</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -55,13 +56,19 @@ SupportButton.key = "SupportButton";
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: AppTokens.buttonHeight,
+    alignSelf: "flex-start",
+    minHeight: AppTokens.supportHeight,
     justifyContent: "center",
-    paddingHorizontal: AppTokens.buttonPaddingH,
+    paddingHorizontal: AppTokens.gapL,
     borderWidth: AppTokens.borderWidth,
     borderColor: AppColors.ink,
     borderRadius: AppTokens.pillRadius,
   },
-  content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: AppTokens.gapS },
-  label: AppTypography.button,
+  content: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: AppTokens.gapS,
+  },
+  label: AppTypography.tab,
 });

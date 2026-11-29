@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-28 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
+> **Última actualización:** 2026-11-29 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -10,7 +10,7 @@
 
 La app ya funciona con la identidad visual «Cartelera» (la de la versión Flutter). **Lo que sigue es aplicar el diseño nuevo**, hecho junto con los compañeros de Diseño y consolidado en Figma: la estética **KORA** (morados, Sora y Fraunces) con **bordes y sombras duras negras** y **fondo lavanda #FAF8FD**, más los cambios de producto que se decidieron en el camino (detalle de proyecto único, sin financiación, botón Apoyar, herramientas del equipo en el workspace, tablero separado de la vitrina, Mi Perfil con Ajustes y dispositivos…).
 
-**Integrantes:** Carlos Ruidiaz (CarlosRuidiaz), Claudia Elias (ClaudiaElias), Juan Diego Rojas (Bokter) y Teffx410 *(completar nombre)*.
+**Integrantes:** Carlos Ruidiaz (CarlosRuidiaz), Claudia Elias (ClaudiaElias), Juan Diego Rojas (Bokter) y Juan José Bolívar (Teffx410).
 
 **Fuentes de verdad, en orden:**
 
@@ -38,7 +38,7 @@ __tests__/       unit, component, integration
 - Hay dos fuentes de datos: **Roble** (remota) y **en memoria** (`npm run start:local`), con la misma interfaz.
 - **Regla de estilo:** ninguna pantalla escribe un color, tamaño o fuente suelto; todo sale de `src/theme/tokens.ts`. El cambio de diseño empieza por ahí (tarea T02).
 
-Funcionalidades actuales: `auth`, `project` (cartelera, detalle, crear idea, filtros), `application` (postulación), `follow`, `myProjects`, `workspace`, `management` (postulantes), `poll`, `showcase` (vitrina y retroalimentación), `profile`, `notifications`.
+Funcionalidades actuales: `auth`, `project` (cartelera, detalle, crear idea, filtros), `application` (postulación), `follow`, `myProjects`, `workspace`, `management` (postulantes), `poll`, `showcase` (vitrina y retroalimentación), `profile`, `notifications`, `kora` (dispositivos y documentos simulados).
 
 ## 3. Cómo ejecutar el proyecto
 
@@ -53,6 +53,8 @@ npm run start:local         # sin servidor, datos en memoria
 ```
 
 **Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient` y T09, `expo-image-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+
+**En el celular (Expo Go):** el proyecto usa **Expo SDK 57**, y la Expo Go de Play Store es la más nueva (SDK 58): con ella sale «Project is incompatible with this version of Expo Go». Hay que instalar la APK de Expo Go para SDK 57 desde <https://expo.dev/go?sdkVersion=57&platform=android&device=true> (permite instalar apps de origen desconocido). Después, con el celular y el computador en la misma Wi-Fi, corre `npm run start:local` (o `npm start` para Roble) y escanea el QR con Expo Go. Si la red no deja conectar (pasa en la de la universidad), conecta el celular por USB con la depuración activada, instala las *Android SDK Platform-Tools* (`adb`), corre `adb reverse tcp:8081 tcp:8081`, arranca con `npx expo start --localhost` y pulsa `a`; o usa `npx expo start --tunnel`. Para ver cambios después de un `git pull`, basta con pulsar `r` en la terminal de Expo; si reinicias Metro, vuelve a abrir el proyecto desde el QR o desde «Recently opened» en Expo Go.
 
 Pruebas y calidad (GitHub Actions las corre en cada push):
 
@@ -81,13 +83,16 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T04 (hecha, PR #5):** barra inferior KORA (blanca, raya de tinta arriba, 69 de alto, íconos de contorno, la pestaña activa en `primary`) con «Inicio, Mis proyectos, Crear, Notificaciones, Mi Perfil». Mi Perfil abre el perfil con su propia cabecera («Perfil» y el engranaje) y la presentación del estudiante; el engranaje lleva a la pantalla nueva **Ajustes y dispositivos** (Kora Touch, Kora Pen, Documentos, Favoritos, Cámara, Carpetas, Ajustes y «Cerrar sesión»). Revisado en web con `npm run start:local` frente a Figma.
 - **T05 (hecha, PR #6, con el PR #7):** sin sesión la app abre en la **Bienvenida** (logotipo KORA y los tres pasos), con **Iniciar sesión**, **Crear cuenta** (con términos y condiciones) y **Recuperar contraseña** (Roble manda el enlace con `forgotPassword`). El perfil se llena en **seis pasos**: nombre, rol (Estudiante, Docente, Trabajador, Organización o Egresado), lo que pide cada rol, habilidades de la **lista única de 17**, información adicional y foto (`expo-image-picker`, opcional). La cuenta se crea al terminar el paso 6 y la app abre en **¡Todo listo!** y **Bienvenida a la comunidad** antes de la cartelera. Mientras se recupera la sesión se ve la **Carga** de KORA.
 - **T06 (hecha, PR #6, con el PR #7):** el **Inicio** tiene la K de KORA y las pestañas en píldora; el bloque de la comunidad y el banner de la vitrina en `primary`. Las tarjetas dicen **«Ya te postulaste · En revisión»**, **«Postulación no aceptada»** o **«Ya eres parte del equipo»**, y tu propio proyecto ya no aparece en el inicio. **Explorar** tiene el campo de búsqueda y el botón «Filtros» con el círculo naranja. **Filtros** tiene su propia cabecera, las 17 habilidades, sin «Categoría», y un grupo nuevo **«Ordenar por»** (Más recientes, Más apoyadas, Buscan equipo). Revisado en web con `npm run start:local` frente a Figma.
+- **T07 (hecha, PR #9):** el **detalle de proyecto** es una sola plantilla para todos: cabecera con portada (foto o degradado con el ícono del tipo), etiquetas, miembros, **Apoyar** ↔ **Apoyando**, «Sobre el proyecto», «Problema a resolver», «Habilidades que buscan», «Equipo» con avatares de color, **«Prototipos publicados»** (lleva a la vitrina) y **«Comentar la idea»**. Al pie, fijo: Seguir y Postularme (o «Ver mi postulación»); con el reclutamiento cerrado, el recuadro punteado y Seguir debajo; el líder ve Postulantes y Espacio de trabajo. La **hoja Postularme** y **Cancelar postulación** tienen la barrita de las confirmaciones. **Mi postulación** tiene el cuadro del estado, la tarjeta con las habilidades que aportas, «¿Qué sigue?» y, si ya eres del equipo, «Ir al espacio del proyecto» y **«Salir del proyecto»**, que ahora funciona. **Comentarios de la idea** es una pantalla nueva y pública. El ♡ de las tarjetas y «Más apoyadas» cuentan apoyos, ya no seguidores. Los apoyos van en la tabla nueva `project_supports` de Roble ([`docs/tablas-roble.md`](docs/tablas-roble.md)).
 - **T09 (hecha, PR #7):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. Las fotos se guardan solo en el dispositivo; el chat, en la tabla `team_messages` de Roble.
+- **T12 (hecha, PR #10):** Kora Touch, Kora Pen y Documentos desde Ajustes, y proyectar un documento (también desde «Proyectar en Kora Touch» del workspace), con dispositivos simulados: buscar, conectar, cancelar, desconectar, elegir documento y proyectar.
+- **T10 (hecha, PR #8):** **Vitrina** con las tarjetas de Figma («N comentarios · N reacciones»); **página única de prototipo** con portada, «Publicado», detalles y «Ver colores», retroalimentación con «Calificar», chips Todos, Sugerencias y Dudas, comentarios con respuestas del equipo, «Compartir» con el `Share` del sistema y la hoja **«Expresa tu opinión»** con categoría; **Publicar prototipo** desde las herramientas del equipo (nombre, descripción, capturas, enlace y qué retroalimentación se busca); y **encuestas** (crear, responder y resultados) con el diseño KORA. En Roble: tabla nueva `prototypes` y columna `kind` en `comments`. Revisado en web frente a Figma y probado contra Roble.
 
 - **T08 (en revisión, rama `feat/kora-crear-idea`):** **Nueva idea de proyecto** con la cabecera KORA y la barra de avance naranja de 7 campos; secciones «01 Lo esencial», «02 El equipo que buscas» y «03 Dale contexto (opcional)»; los seis tipos con «Otros»; la fecha de creación; las habilidades se eligen de la lista única de 17 en una hoja («+ Agregar habilidad»); fotos con `expo-image-picker` que quedan en la **Galería** del proyecto; **Guardar borrador** funciona (se recupera al volver). **Idea publicada** («Tu idea ya está en KORA») con el resumen y los dos botones. Revisado en web con `npm run start:local` frente a Figma.
 
 ### Siguiente paso recomendado
 
-T03, T04, T05, T06 y T09 ya están en `main`. Quedan libres **T08**, **T11**, **T12** y **T13** (T07 y T10 están en curso). T10, T11 y T12 conectan su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes entre tareas (sección 6.2).
+T03 a T07, T09, T10 y T12 ya están en `main`. Solo queda libre **T13**; T08 y T11 están en curso, y T14 espera a todas. T11 conecta su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
 
 ## 6. Tablero de tareas
 
@@ -95,19 +100,19 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 
 | ID | Tarea | Carpeta principal | Depende de | Estado | Responsable | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
-| T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | En revisión | Carlos Ruidiaz | `docs/contexto-equipo` |
+| T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | Hecha | Carlos Ruidiaz | `docs/contexto-equipo` |
 | T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
 | T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | Hecha | Teffx410 | `feat/kora-componentes` |
 | T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Hecha | Teffx410 | `feat/kora-navegacion` |
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
-| T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | En curso | Teffx410 | `feat/kora-detalle` |
+| T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | Hecha | Teffx410 | `feat/kora-detalle` |
 | T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En revisión | Juan Diego Rojas | `feat/kora-crear-idea` |
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
-| T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-vitrina` |
+| T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
-| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | En curso | Claudia Elias | `feat/kora-ecosistema` |
-| T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Pendiente | | |
+| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Hecha | Claudia Elias | `feat/kora-ecosistema` |
+| T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-notificaciones` |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
 
 Después de T02 y T03, el trabajo se reparte en cuatro frentes paralelos con poco cruce: **descubrir y postularse** (T05, T06, T07), **mis proyectos y workspace** (T08, T09, T11), **vitrina y perfil** (T04, T10, T12) y **notificaciones y calidad** (T13, T14).
@@ -125,21 +130,10 @@ Formato:
 - Para retomar: archivos clave, comandos, decisiones a medias o problemas encontrados.
 ```
 
-#### T01 · Documento de contexto y guías del diseño (Carlos Ruidiaz, `docs/contexto-equipo`, 2026-11-27)
-- Hecho: `CONTEXTO.md`, `AGENTS.md`, `CLAUDE.md`, `docs/arquitectura.md` y `docs/diseno/` (guía de estilo, mapa de pantallas y decisiones de producto).
-- Falta: revisión del equipo, completar el nombre de Teffx410 y hacer merge.
-- Para retomar: los valores de la guía se midieron en Figma, zona NEGRO de «Prototipo integrado 2». Si Figma cambia, actualiza la guía en la misma rama del cambio.
-
 #### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
 - Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
-
-#### T10 · Vitrina, publicar prototipo y encuestas (Carlos Ruidiaz, `feat/kora-vitrina`, 2026-11-28)
-- Hecho: dominio y datos de los **prototipos publicados** (`Prototype`, `PrototypeMapper`, fuentes en memoria y Roble, `getPrototypes` y `publishPrototype` en `ShowcaseRepository`) y la **categoría de los comentarios** (`kind`). Vitrina, página única de prototipo (cabecera, detalles con «Ver colores», retroalimentación, chips Todos/Sugerencias/Dudas, comentarios, «Compartir» con el `Share` del sistema, hoja «Expresa tu opinión» y hoja de calificar) y las tres pantallas de encuestas, con el diseño KORA. Revisado en web con `npm run start:local` (428 × 926) frente a Figma: vitrina, página, opinión escrita, responder encuesta y resultados. Pruebas de vitrina y encuestas en verde.
-- Hecho en Roble (2026-11-28): tabla `prototypes` (todas las columnas `text` y nulas, como `comments`; el rol `user` ya tiene `prototypes:create` y `prototypes:read`) y columna `kind` (`text`, nula) en `comments`. Probado contra Roble el mismo día: la vitrina lee `prototypes` (200), la página lee comentarios y retroalimentación, y un comentario publicado como Duda se guarda con `kind = question` (insert 201) y sale en el chip «Dudas». Quedó un comentario de prueba en «prueba fatima» que dice «Prueba T10…»: se puede borrar.
-- Falta, en orden: (1) pantalla **Publicar prototipo**, que necesita `expo-image-picker` y el botón de `TeamTools.tsx` de T09 (se espera el merge de T09, decidido el 2026-11-28); (2) «Ver todos los comentarios» debe abrir `ProjectComments` de T09 cuando se fusione (hoy baja a los comentarios); (3) probar publicar un prototipo contra Roble cuando exista la pantalla; (4) pull request con capturas. Crear encuesta ya se revisó en el navegador contra Roble (sin publicar).
-- Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
 #### T08 · Crear idea e Idea publicada (Juan Diego Rojas, `feat/kora-crear-idea`, 2026-11-28)
 - Hecho: `CreateIdeaScreen` e `IdeaPublishedScreen` con el diseño KORA; hooks `useIdeaDraft` (borrador en el dispositivo) y `useSaveIdeaPhotos` (fotos a la Galería de T09) en `project/presentation/viewmodels`. `TextField` acepta `editable`. Pruebas nuevas en `__tests__/component/project/CrearIdeaKora.test.tsx`. `typecheck`, `lint` y `test:ci` en verde.
@@ -152,16 +146,23 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
-| «Ver todos los comentarios» de T10 piensa abrir `ProjectComments`, que es solo para el equipo: los demás verían «No tienes acceso» | T10 (con T07) | Abrirla solo si quien mira es del equipo; para los demás, la pantalla pública de comentarios de T07 |
-| Los comentarios tienen `kind` (T10), pero los que se escriben en «Comentarios de mi proyecto» (T09) van sin él | T10 | Tratar el vacío como «sin categoría» |
-| T09, T10 y T07 leen los mismos comentarios: la tabla solo distingue por proyecto, no entre la idea y el prototipo | T07 y T10 | Acordar si se separan y con qué campo |
 | La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
 | Hay dos pestañas en píldora: `TabButton` de la cartelera (38 de alto) y `PillTabs` de `core/components` (35) | T06 | Usar `PillTabs` en el inicio |
-| El ♡ de las tarjetas cuenta seguidores y «Más apoyadas» ordena por él | T07 | Cuando exista Apoyar, contar apoyos en `ProjectCounters` y ordenar por ellos en `CarteleraScreen` |
-| «Salir del proyecto» de `ApplicationStatusScreen` no hace nada | T07 | Abrir la hoja de confirmación, como en Figma (`LeaveProjectSheet` depende del workspace) |
 | `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
-| «al entrar se ve la cartelera con proyectos en Explorar» falló 1 de 10 veces en local, con la suite en paralelo | T06 o T14 | Darle más tiempo a la prueba si vuelve a fallar |
-| El selector de fotos de Publicar avance y de la Galería solo se probó en el navegador | T09 (Claudia Elias) | Probarlo en un teléfono |
+| «al entrar se ve la cartelera con proyectos en Explorar» falla alguna vez en local, aun con más espera: no llega al login | T06 o T14 | Probable: el toque en «Iniciar sesión» de la Bienvenida cae antes de que la navegación termine de montarse. Esperar a que esté lista antes de tocar |
+| Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
+| Kora (T12) no es idéntico a Figma: dispositivos dibujados, portada sin foto, «Cancelar» en morado, sin manchas de fondo, y agregados «Proyectar», «Elegir otro documento» y la pista para conectar | T14 | Decidir en la revisión final si algo cambia; el motivo de cada una está en la sección 7 |
+
+### 6.3 Avisos al equipo
+
+Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede borrar su parte.
+
+| Para | Aviso | De |
+| --- | --- | --- |
+| Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
+| Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
+| T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
+| T02 | Ya está en `main` y su fila sigue «En revisión» | T12 |
 
 ## 7. Decisiones tomadas durante la implementación
 
@@ -173,6 +174,31 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 | 2026-11-28 | «Guardar borrador» guarda el formulario en el dispositivo y lo recupera al abrir Crear idea; se borra al publicar | En Flutter el botón no hacía nada; un botón que no hace nada confunde | Juan Diego Rojas (T08) |
 | 2026-11-28 | «Fecha de creación» se muestra sin poder editarse: es el día en que se publica | La fecha de creación la pone el sistema; dejarla editable permitiría fechas falsas | Juan Diego Rojas (T08) |
 | 2026-11-28 | `TextField` (core) acepta `editable` | Para mostrar la fecha de creación con la forma de un campo | Juan Diego Rojas (T08) |
+| 2026-11-28 | Las fotos de **Publicar avance** (T09) y **Publicar prototipo** (T10) usan un solo componente, `src/core/components/PhotoPickerField.tsx`: vacío es el recuadro punteado que abre la galería; con fotos, las miniaturas van dentro del recuadro, cada una con su **✕** para quitarla, y al lado el «+» lavanda. Ya no se quita una foto tocándola. La Galería no cambia | Figma («Publicar avance · fotos añadidas») pone las fotos dentro del recuadro con el «+», y quitar tocando la foto no se descubría. Tokens nuevos `photoRadius`, `photoGap` y `photoRemoveSize`; sale `uploadThumbSize` | Carlos Ruidiaz |
+| 2026-11-28 | El selector de fotos se probó en un teléfono Android con Expo Go: Publicar prototipo, Publicar avance y la Galería abren la galería y guardan las fotos | Cierra las dos filas de la sección 6.2 que pedían probarlo en un teléfono | Carlos Ruidiaz |
+| 2026-11-28 | **Apoyar** se guarda en la tabla nueva `project_supports` de Roble (`project_id`, `user_id`, `active`), creada y probada el mismo día | Apoyar ≠ Seguir, y las tablas existentes no se cambian | Teffx410 (T07) |
+| 2026-11-28 | El ♡ de las tarjetas (`ProjectCounters`) y «Más apoyadas» cuentan apoyos, no seguidores | Lo pide `decisiones-de-producto.md`: Apoyar suma al contador ♡ | Teffx410 (T07) |
+| 2026-11-28 | En el detalle, «¿Cómo puedes aportar?» de Figma se muestra como **«Problema a resolver»**, con el mismo ícono | El proyecto no tiene un campo «cómo aportar» y no se agregan columnas; el problema es el otro texto que pide Crear idea. Sin problema, no se muestra | Teffx410 (T07) |
+| 2026-11-28 | Pie del detalle: el líder ve «Postulantes» y «Espacio de trabajo»; un miembro aceptado, «Seguir» y «Ver mi postulación» (de allí al espacio de trabajo). Con el reclutamiento cerrado, el recuadro dice «El equipo ya está completo.» o «El equipo no está recibiendo postulaciones.» | Figma no dibuja el pie del líder ni del miembro, y no se pierden esas acciones | Teffx410 (T07) |
+| 2026-11-28 | `DetailHeader`: la portada lleva el margen del texto (24) dentro de la tarjeta, el área va en `primary` y hay `topInset` para la barra de estado. `SupportButton`: píldora de 36 sin sombra dura | Así está en Figma; T03 lo había dejado con la forma de los botones | Teffx410 (T07) |
+| 2026-11-28 | «Salir del proyecto» desde Mi postulación hace lo mismo que en el workspace (postulación en `left` y el equipo baja en 1), con su propia hoja de confirmación | La hoja del workspace depende del viewmodel del workspace | Teffx410 (T07) |
+| 2026-11-28 | «Cancelar» del diálogo de conexión va en morado sobre lavanda, no en blanco; los enlaces de Documentos van con guiones y sin «hpts://» | El blanco de Figma no se lee sobre ese fondo, y «hpts» es un error de escritura | Claudia Elias (T12) |
+| 2026-11-28 | Cada prueba tiene 30 s de límite (`testTimeout` en `package.json`) y `findBy…` y `waitFor` esperan hasta 10 s (`jest.setupAfterEnv.ts`). No hace falta poner tiempos sueltos en las pruebas | Con toda la suite en paralelo varias no alcanzaban los 5 s y 1 s de fábrica, y GitHub Actions salía en rojo a veces sin fallo real | Claudia Elias (T12) |
+| 2026-11-28 | Los dispositivos y documentos de Kora son simulados (`KoraSimulatedDataSource`), también con Roble. Lo conectado dura lo que dura la app abierta | No hay equipos reales; la interfaz pasa por `KoraRepository`, así que cambiar la fuente no toca las pantallas | Claudia Elias (T12) |
+| 2026-11-28 | Kora Touch y Kora Pen son la misma pantalla base (`KoraDeviceView`). El dispositivo se dibuja con vistas | En Figma solo cambian el texto y el ícono, y el repositorio no tiene esas imágenes | Claudia Elias (T12) |
+| 2026-11-28 | La portada del documento es el bloque morado con el ícono del tipo, sin foto | La misma regla de portada de las decisiones de producto; los documentos no tienen foto | Claudia Elias (T12) |
+| 2026-11-28 | «Proyectar en Kora Touch» del workspace abre los documentos de ese proyecto (Kora Pen y Kora Touch) para elegir. «Información» del dispositivo abre una hoja con «Desconectar». Las notas del Kora Pen no se proyectan | Figma muestra los íconos sin decir a dónde llevan; las notas son del tablero (T11) | Claudia Elias (T12) |
+| 2026-11-28 | T12 agrega tokens `kora…`, el token `KoraRepo` y las rutas `KoraTouch`, `KoraPen`, `KoraDocuments` y `KoraDocument` | Archivos compartidos | Claudia Elias (T12) |
+| 2026-11-28 | **Un solo hilo de comentarios por proyecto**, sin separar los de la idea y los del prototipo: el detalle (T07, «Comentar la idea»), la página del prototipo en la vitrina (T10) y «Comentarios de mi proyecto» (T09) leen y escriben la misma tabla `comments` por `project_id`. Lo que sí distingue un comentario es su categoría (`kind`: sugerencia o duda). **T07:** al comentar desde el detalle, usa `ShowcaseRepository.addComment` con `kind` si ofreces la categoría; no hace falta otra tabla ni columna | En Figma las tres pantallas de comentarios muestran la misma lista («Conversa con la comunidad sobre tu idea») y «Ver todos los comentarios» del prototipo enlaza a «Comentarios de mi proyecto». Separarlos pediría otra columna y cambiar T09 y T07 sin que el diseño lo pida | Carlos Ruidiaz (T10) |
+| 2026-11-28 | `pickImages` pasa de `workspace/presentation` a **`src/core/media/pickImages.ts`**; Publicar avance y la Galería (T09) lo importan de allí | Publicar prototipo (T10) también lo usa, y una funcionalidad no importa archivos internos de otra (`docs/arquitectura.md`, regla 5) | Carlos Ruidiaz (T10) |
+| 2026-11-28 | Los comentarios sin `kind` (los de antes y los de «Comentarios de mi proyecto» de T09) se clasifican por el texto: con «?» son dudas | Resuelve la fila de la sección 6.2 sin tocar T09 | Carlos Ruidiaz (T10) |
+| 2026-11-28 | Roble (creadas el 2026-11-28): tabla nueva **`prototypes`** (`project_id`, `author_id`, `name`, `description`, `image_uris` y `feedback_wanted` como texto JSON, `link`, `size`, `colors` como texto JSON, `materials`, `features`, `file_name`, `created_at` en hora local sin zona) y columna nueva **`kind`** en `comments` (`suggestion` o `question`, nula en las filas de antes). La app Flutter ya no es prioridad: si vuelve, se adapta | Publicar un prototipo necesita guardarse aparte del proyecto, y los chips «Sugerencias» y «Dudas» necesitan saber la categoría que eligió quien comentó | Carlos Ruidiaz (T10) |
+| 2026-11-28 | Publicar un prototipo **no cambia la etapa** del proyecto; Usabilidad y Diseño visual vienen marcadas, como en Figma, y hay que dejar al menos un criterio | La vitrina ya incluye a quien publicó, así que no hace falta tocar `projects` | Carlos Ruidiaz (T10) |
+| 2026-11-28 | La vitrina muestra los proyectos en etapa Prototype y los que publicaron un prototipo aunque estén en otra etapa; la tarjeta dice «N comentarios · N reacciones» (reacciones = retroalimentaciones) | Publicar es ponerlo frente a la comunidad; las cifras son las de Figma | Carlos Ruidiaz (T10) |
+| 2026-11-28 | La página del prototipo toma el nombre, la descripción y la portada del prototipo publicado y dice «Prototipo de &lt;proyecto&gt;»; sin prototipo publicado usa los del proyecto. Su cabecera va sin borde de tinta ni sombra dura, como en Figma. «Detalles del prototipo» solo sale si el prototipo trae datos (Publicar prototipo no los pide) | Una sola plantilla para todos los prototipos, con y sin detalles | Carlos Ruidiaz (T10) |
+| 2026-11-28 | «Categorías» de «Expresa tu opinión» es Sugerencia o Duda (por omisión, sugerencia). Los comentarios sin `kind` se clasifican por el texto: con «?» son dudas. La hoja no tiene el ícono de imagen | Es lo que filtran los chips de la página; los comentarios no guardan imágenes | Carlos Ruidiaz (T10) |
+| 2026-11-28 | Calificar un prototipo se abre con el enlace **«Calificar»** junto al título «Retroalimentación» (solo para quien no es del equipo) | Figma muestra las barras pero no dónde se califica | Carlos Ruidiaz (T10) |
+| 2026-11-28 | Encuestas: cabecera propia (sin la barra de navegación), audiencia con chips de los programas en lugar del menú, y los comentarios de los resultados sin nombre de autor | Es lo que muestra Figma; las respuestas no guardan el nombre de quien responde | Carlos Ruidiaz (T10) |
 | 2026-11-28 | El semestre de quien se postula solo se muestra si es mayor que 0; sin él, «¡Se ha unido!» no dice «Estudiante de…» | Con los roles de T05, solo el estudiante tiene semestre | Claudia Elias (T09) |
 | 2026-11-28 | Tu propio proyecto no sale en el inicio (ni en Para tus habilidades ni en Explorar), pero sí cuenta en las cifras de la comunidad | Así lo pide `decisiones-de-producto.md`; las cifras son de toda la comunidad | Juan Diego Rojas (T06) |
 | 2026-11-28 | En Filtros, «Más recientes» y «Más apoyadas» se excluyen entre sí y no cuentan como filtro; «Buscan equipo» sí es filtro (el mismo de la cifra de Explorar). «Más apoyadas» usa el contador ♡ de hoy (seguidores) hasta que exista Apoyar | Figma los pone juntos en «Ordenar por» y cuenta «Aplicar 3 filtros» sin el orden. La categoría (tags) sale de los filtros porque Figma ya no la tiene | Juan Diego Rojas (T06) |
@@ -195,7 +221,6 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 | 2026-11-28 | La etapa se cambia en una hoja que abre «Cambiar»; «Añadir hito» pasa a un enlace junto al título de los hitos; los avances ya no muestran «% al publicarse» | Es lo que muestra Figma (el hito no aparece allí, pero hace falta) | Claudia Elias (T09) |
 | 2026-11-28 | Componentes nuevos en `core/components`: `ScreenHeader`, `PillTabs`, `FooterBar`, `HomeButton` y `MemberAvatar` (antes en workspace). Tokens nuevos de T09 al final de `AppTokens` y `AppTypography` | Los comparten varias funcionalidades | Claudia Elias (T09) |
 | 2026-11-28 | `ProjectComments`, `ReplyComment`, `TeamChat`, `ApplicantProfile` y `MemberJoined` son rutas nuevas de la pila, sin la barra inferior de Figma. Mis proyectos, Workspace, Publicar avance y Postulantes pintan su propia cabecera | La misma decisión de Ajustes (T04) | Claudia Elias (T09) |
-| 2026-11-28 | Roble (creadas el 2026-11-28): tabla nueva **`prototypes`** (`project_id`, `author_id`, `name`, `description`, `image_uris` y `feedback_wanted` como texto JSON, `link`, `size`, `colors` como texto JSON, `materials`, `features`, `file_name`, `created_at` en hora local sin zona) y columna nueva **`kind`** en `comments` (`suggestion` o `question`, nula en las filas de antes). La app Flutter ya no es prioridad: si vuelve, se adapta | Publicar un prototipo necesita guardarse aparte del proyecto, y los chips «Sugerencias» y «Dudas» necesitan saber la categoría que eligió quien comentó | Carlos Ruidiaz (T10) |
 | 2026-11-28 | «Cerrar sesión» pasa del perfil a **Ajustes y dispositivos**, como botón secundario al final | En Figma el perfil ya no lo tiene, y Ajustes es donde se esperan las opciones de la cuenta | Teffx410 (T04) |
 | 2026-11-28 | Las filas de Ajustes sin pantalla avisan «… estará disponible pronto»; «Editar perfil» no se muestra | No hay pantallas para esos destinos todavía (Kora es de T12) y un botón que no hace nada confunde | Teffx410 (T04) |
 | 2026-11-28 | Ajustes se abre como ruta de la pila, sin la barra inferior que muestra Figma | Meterla dentro de la pestaña exige una pila anidada en Mi Perfil; se puede hacer si el equipo lo pide | Teffx410 (T04) |

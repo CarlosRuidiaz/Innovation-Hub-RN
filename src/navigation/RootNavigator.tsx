@@ -13,6 +13,10 @@ import ProfileReadyScreen from "../features/auth/presentation/screens/ProfileRea
 import RecoverPasswordScreen from "../features/auth/presentation/screens/RecoverPasswordScreen";
 import SignupScreen from "../features/auth/presentation/screens/SignupScreen";
 import WelcomeScreen from "../features/auth/presentation/screens/WelcomeScreen";
+import DocumentsScreen from "../features/kora/presentation/screens/DocumentsScreen";
+import KoraDocumentScreen from "../features/kora/presentation/screens/KoraDocumentScreen";
+import KoraPenScreen from "../features/kora/presentation/screens/KoraPenScreen";
+import KoraTouchScreen from "../features/kora/presentation/screens/KoraTouchScreen";
 import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
@@ -26,9 +30,11 @@ import SettingsScreen from "../features/profile/presentation/screens/SettingsScr
 import CarteleraScreen from "../features/project/presentation/screens/CarteleraScreen";
 import CreateIdeaScreen from "../features/project/presentation/screens/CreateIdeaScreen";
 import IdeaPublishedScreen from "../features/project/presentation/screens/IdeaPublishedScreen";
+import IdeaCommentsScreen from "../features/project/presentation/screens/IdeaCommentsScreen";
 import ProjectDetailScreen from "../features/project/presentation/screens/ProjectDetailScreen";
 import ProjectFiltersScreen from "../features/project/presentation/screens/ProjectFiltersScreen";
 import PrototypeFeedbackScreen from "../features/showcase/presentation/screens/PrototypeFeedbackScreen";
+import PublishPrototypeScreen from "../features/showcase/presentation/screens/PublishPrototypeScreen";
 import ShowcaseScreen from "../features/showcase/presentation/screens/ShowcaseScreen";
 import ProjectCommentsScreen from "../features/workspace/presentation/screens/ProjectCommentsScreen";
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
@@ -110,10 +116,11 @@ export default function RootNavigator() {
             </>
           ) : null}
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-          <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={({ route }) => ({ title: route.params.project.title })} />
+          <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
+          <Stack.Screen name="IdeaComments" component={IdeaCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
           <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ headerShown: false }} />
           <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación" }} />
+          <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación", headerShown: false }} />
           <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes", headerShown: false }} />
           <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros", headerShown: false }} />
           <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
@@ -125,9 +132,14 @@ export default function RootNavigator() {
           <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ title: "Crear Encuesta" }} />
-          <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={({ route }) => ({ title: route.params.poll.title })} />
-          <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ title: "Resultados" }} />
+          <Stack.Screen name="PublishPrototype" component={PublishPrototypeScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="KoraTouch" component={KoraTouchScreen} options={{ title: "Kora Touch", headerShown: false }} />
+          <Stack.Screen name="KoraPen" component={KoraPenScreen} options={{ title: "Kora Pen", headerShown: false }} />
+          <Stack.Screen name="KoraDocuments" component={DocumentsScreen} options={{ title: "Documentos", headerShown: false }} />
+          <Stack.Screen name="KoraDocument" component={KoraDocumentScreen} options={{ title: "Proyectar documento", headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (

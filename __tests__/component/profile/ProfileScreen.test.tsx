@@ -142,8 +142,8 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
     const { render } = renderProfile();
     render();
     fireEvent.press(await screen.findByTestId(ProfileScreen.settingsKey));
-    fireEvent.press(await screen.findByLabelText("Kora Touch"));
-    expect(await screen.findByText("Kora Touch estará disponible pronto.")).toBeTruthy();
+    fireEvent.press(await screen.findByLabelText("Favoritos"));
+    expect(await screen.findByText("Favoritos estará disponible pronto.")).toBeTruthy();
   });
 
   it("cerrar sesion, desde Ajustes, pide confirmacion y cierra sesion", async () => {

@@ -22,7 +22,7 @@ import { useProjects } from "@/src/features/project/presentation/context/Project
 import { IdeaDraft, useIdeaDraft } from "@/src/features/project/presentation/viewmodels/useIdeaDraft";
 import { useSaveIdeaPhotos } from "@/src/features/project/presentation/viewmodels/useSaveIdeaPhotos";
 import { Thumbnail } from "@/src/features/workspace/presentation/components/Thumbnail";
-import { pickImages } from "@/src/features/workspace/presentation/pickImages";
+import { pickImages } from "@/src/core/media/pickImages";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 

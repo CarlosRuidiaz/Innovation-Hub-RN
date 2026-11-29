@@ -17,6 +17,10 @@ import { StageChip } from "./StageChip";
 // degradado morado (#3C00A0 → #7C3AED) con el icono blanco de su tipo de
 // innovacion. Sobre la portada, el boton de volver a la izquierda y la etapa a
 // la derecha. Debajo, el titulo en Fraunces y el area con su icono de etiqueta.
+//
+// Como en Figma, la portada no toca los bordes: lleva el mismo margen que el
+// texto (24). La tarjeta llega hasta arriba de la pantalla: `topInset` deja
+// libre la barra de estado.
 type Props = {
   title: string;
   stage: ProjectStage;
@@ -26,18 +30,30 @@ type Props = {
   imageUrl?: string | null;
   // Sin `onBack` no se dibuja el boton de volver.
   onBack?: () => void;
+  // La altura de la barra de estado, si la tarjeta va pegada arriba.
+  topInset?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 const CORNERS = { top: 0, bottom: AppTokens.coverRadius };
 
-export function DetailHeader({ title, stage, innovationType, area, imageUrl, onBack, style, testID = DetailHeader.key }: Props) {
+export function DetailHeader({
+  title,
+  stage,
+  innovationType,
+  area,
+  imageUrl,
+  onBack,
+  topInset = 0,
+  style,
+  testID = DetailHeader.key,
+}: Props) {
   const kind = innovationTypeOf(innovationType);
 
   return (
     <HardShadow radius={CORNERS} style={style}>
-      <View testID={testID} style={styles.card}>
+      <View testID={testID} style={[styles.card, { paddingTop: topInset }]}>
         <View style={styles.cover}>
           {imageUrl ? (
             <Image testID={DetailHeader.photoKey} source={{ uri: imageUrl }} contentFit="cover" style={StyleSheet.absoluteFill} />
@@ -74,7 +90,7 @@ export function DetailHeader({ title, stage, innovationType, area, imageUrl, onB
           </Text>
           {area ? (
             <View style={styles.areaRow}>
-              <MaterialIcons name="label-outline" size={AppTokens.counterIconSize} color={AppColors.muted} />
+              <MaterialIcons name="label-outline" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
               <Text style={styles.area}>{area}</Text>
             </View>
           ) : null}
@@ -98,8 +114,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: AppTokens.coverRadius,
     overflow: "hidden",
   },
-  // La portada va recta (radio 0) dentro de la tarjeta.
-  cover: { height: AppTokens.coverHeight, backgroundColor: AppColors.lavender },
+  // La portada va recta (radio 0) dentro de la tarjeta, con el margen del texto.
+  cover: {
+    height: AppTokens.coverHeight,
+    marginHorizontal: AppTokens.screenPadding,
+    overflow: "hidden",
+    backgroundColor: AppColors.lavender,
+  },
   placeholder: { alignItems: "center", justifyContent: "center" },
   overlay: { position: "absolute", top: AppTokens.gapM },
   back: {
@@ -114,8 +135,9 @@ const styles = StyleSheet.create({
     borderRadius: AppTokens.pillRadius,
   },
   stage: { right: AppTokens.gapM },
-  body: { padding: AppTokens.gapL, gap: AppTokens.gapXs },
+  body: { paddingHorizontal: AppTokens.screenPadding, paddingVertical: AppTokens.gapL, gap: AppTokens.gapXs },
   title: AppTypography.screenTitle,
   areaRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapXs },
-  area: AppTypography.small,
+  // El area va en `primary`, como en Figma.
+  area: { ...AppTypography.tab, color: AppColors.primary },
 });

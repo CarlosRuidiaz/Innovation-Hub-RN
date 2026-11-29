@@ -1,10 +1,12 @@
 import { registerApplication } from "@/src/features/application/di";
 import { registerAuth } from "@/src/features/auth/di";
 import { registerFollow } from "@/src/features/follow/di";
+import { registerKora } from "@/src/features/kora/di";
 import { registerPoll } from "@/src/features/poll/di";
 import { registerProfile } from "@/src/features/profile/di";
 import { registerProject } from "@/src/features/project/di";
 import { registerShowcase } from "@/src/features/showcase/di";
+import { registerSupport } from "@/src/features/support/di";
 import { registerWorkspace } from "@/src/features/workspace/di";
 import { robleConfig } from "../roble/robleConfig";
 import { RobleClient } from "../roble/RobleClient";
@@ -26,8 +28,10 @@ export function createAppContainer(): Container {
   registerProject(c, client);
   registerApplication(c, client);
   registerFollow(c, client);
+  registerSupport(c, client);
   registerWorkspace(c, client);
   registerPoll(c, client);
+  registerKora(c);
   registerShowcase(c, client);
 
   return c;

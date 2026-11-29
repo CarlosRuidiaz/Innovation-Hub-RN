@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import { AppCatalogs } from "@/src/core/catalogs";
+import { DetailHeader } from "@/src/core/components/DetailHeader";
 import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
@@ -106,12 +107,13 @@ describe("crear idea con tipo de innovacion", () => {
 });
 
 describe("el tipo en el detalle", () => {
-  it("muestra la etiqueta con el tipo del proyecto", async () => {
+  // KORA: el tipo va en la portada, como el icono blanco sobre el degradado.
+  it("muestra el icono del tipo del proyecto en la portada", async () => {
     const container = createLocalContainer(signedIn());
     const projects = await container.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects();
     const withType = projects.find((p) => p.innovationType === "tecnologica")!;
     renderScreen(ProjectDetailScreen, container, { params: { project: withType } });
-    const chip = await screen.findByTestId(ProjectDetailScreen.typeChipKey);
-    expect(chip.props.accessibilityLabel).toBe("Tipo de innovación: Tecnológica");
+    await screen.findByTestId(DetailHeader.placeholderKey);
+    expect(screen.getByLabelText("Tecnológica")).toBeTruthy();
   });
 });
