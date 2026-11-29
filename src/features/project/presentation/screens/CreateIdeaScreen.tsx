@@ -47,7 +47,7 @@ export default function CreateIdeaScreen() {
   const { profile } = useProfile();
   const { createProject } = useProjects();
   const snackbar = useSnackbar();
-  const draft = useIdeaDraft();
+  const draft = useIdeaDraft(profile?.id);
   const savePhotos = useSaveIdeaPhotos();
 
   const [title, setTitle] = useState("");

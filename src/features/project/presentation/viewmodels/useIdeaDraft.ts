@@ -5,7 +5,8 @@ import { InnovationTypeKey } from "@/src/core/catalogs";
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
 
 // Lo escrito en «Nueva idea de proyecto» que todavia no se publica. Vive solo
-// en el dispositivo: un borrador no es de nadie mas.
+// en el dispositivo y con la cuenta en la clave: si otra persona entra en el
+// mismo telefono, no ve el borrador ajeno.
 export type IdeaDraft = {
   title: string;
   innovationType: InnovationTypeKey | null;
@@ -18,7 +19,7 @@ export type IdeaDraft = {
   photos: string[];
 };
 
-const KEY = "innovation-hub.idea-draft";
+const keyFor = (userId: string) => `innovation-hub.idea-draft.${userId}`;
 
 function parse(text: string | null): IdeaDraft | null {
   if (text == null) return null;
@@ -42,14 +43,21 @@ function parse(text: string | null): IdeaDraft | null {
   }
 }
 
-// Guardar, leer y borrar el borrador de la idea.
-export function useIdeaDraft() {
+// Guardar, leer y borrar el borrador de la idea de `userId`. Sin cuenta
+// conocida no hay borrador: no se lee ni se guarda nada.
+export function useIdeaDraft(userId: string | null | undefined) {
   return useMemo(
     () => ({
-      load: async () => parse(await AsyncStorage.getItem(KEY)),
-      save: (draft: IdeaDraft) => AsyncStorage.setItem(KEY, JSON.stringify(draft)),
-      clear: () => AsyncStorage.removeItem(KEY),
+      ready: !!userId,
+      load: async () => (userId ? parse(await AsyncStorage.getItem(keyFor(userId))) : null),
+      save: async (draft: IdeaDraft) => {
+        if (!userId) throw new Error("Sin cuenta");
+        await AsyncStorage.setItem(keyFor(userId), JSON.stringify(draft));
+      },
+      clear: async () => {
+        if (userId) await AsyncStorage.removeItem(keyFor(userId));
+      },
     }),
-    [],
+    [userId],
   );
 }

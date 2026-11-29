@@ -63,6 +63,14 @@ describe("crear idea KORA", () => {
     open();
     await waitFor(() => expect(screen.getByTestId(CreateIdeaScreen.titleFieldKey).props.value).toBe("Huerta en la terraza"));
     expect(screen.getByTestId(`ChipIdeaSelectedSkill-${AppCatalogs.skillPython}`)).toBeTruthy();
+    screen.unmount();
+
+    // Otra cuenta en el mismo dispositivo no ve el borrador.
+    const other = new DummyData({ latencyMs: 0 });
+    other.session = other.users.find((u) => u.email !== DummyData.demoEmail)!;
+    open(other);
+    await screen.findByText("Lo esencial");
+    await waitFor(() => expect(screen.getByTestId(CreateIdeaScreen.titleFieldKey).props.value).toBe(""));
   });
 
   it("las fotos de la idea quedan en la galería del proyecto y el borrador se borra", async () => {
@@ -87,6 +95,6 @@ describe("crear idea KORA", () => {
     const project = data.projects.find((p) => p.title === "Huerta en la terraza")!;
     const photos = data.projectImages.filter((r) => r.project_id === project._id);
     expect(photos.map((r) => r.uri)).toEqual(["file:///a.jpg", "file:///b.jpg"]);
-    expect(await AsyncStorage.getItem("innovation-hub.idea-draft")).toBeNull();
+    expect(await AsyncStorage.getItem(`innovation-hub.idea-draft.${data.session!.userId}`)).toBeNull();
   });
 });
