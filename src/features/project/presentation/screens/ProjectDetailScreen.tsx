@@ -66,14 +66,6 @@ export default function ProjectDetailScreen() {
         />
 
         <View style={styles.body}>
-          {project.tags.length > 0 ? (
-            <View style={styles.pills}>
-              {project.tags.map((tag) => (
-                <Pill key={tag} label={tag} />
-              ))}
-            </View>
-          ) : null}
-
           <View style={styles.membersRow}>
             <MaterialIcons name="people-outline" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
             <Text style={[styles.members, isFull(project) ? styles.membersFull : null]}>

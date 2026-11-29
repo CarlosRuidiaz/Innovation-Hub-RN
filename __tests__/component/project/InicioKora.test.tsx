@@ -52,7 +52,7 @@ describe("inicio KORA", () => {
     expect(screen.getAllByTestId(/^ProjectCard-/)).toHaveLength(data.projects.length - 1);
   });
 
-  it("los filtros ofrecen las 17 habilidades y Ordenar por", async () => {
+  it("los filtros ofrecen las 14 habilidades y Ordenar por", async () => {
     renderScreen(ProjectFiltersScreen, createLocalContainer(demo()));
     const group = await screen.findByTestId("grupo-habilidades");
     for (const skill of skills) expect(within(group).getByText(skill)).toBeTruthy();

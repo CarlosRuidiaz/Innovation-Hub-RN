@@ -11,7 +11,7 @@ import { SelectableChip } from "@/src/core/components/Pill";
 import { ScreenHeader } from "@/src/core/components/ScreenHeader";
 import { stageLabelOf } from "@/src/core/components/StageChip";
 import { TextField } from "@/src/core/components/TextField";
-import { InnovationTypeKey, innovationTypes, skills as skillsCatalog, tags as tagsCatalog } from "@/src/core/catalogs";
+import { InnovationTypeKey, innovationTypes, skills as skillsCatalog } from "@/src/core/catalogs";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { errorMessage } from "@/src/core/roble/errorMessage";
 import { useProfile } from "@/src/features/profile/presentation/context/ProfileContext";
@@ -59,7 +59,6 @@ export default function CreateIdeaScreen() {
   const [selectedStage, setSelectedStage] = useState<ProjectStage | null>(null);
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
   const [skillsWanted, setSkillsWanted] = useState<string[]>([]);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
   const [showSkills, setShowSkills] = useState(false);
   // Mientras la peticion esta en vuelo el boton se apaga: un segundo toque con
@@ -79,7 +78,6 @@ export default function CreateIdeaScreen() {
       setSelectedStage(saved.stage);
       setMaxMembers(Math.max(saved.maxMembers, MIN_MEMBERS));
       setSkillsWanted(saved.skillsWanted);
-      setSelectedTags(saved.tags);
       setPhotos(saved.photos);
     });
     return () => {
@@ -119,7 +117,8 @@ export default function CreateIdeaScreen() {
       stage: selectedStage,
       maxMembers,
       skillsWanted,
-      tags: selectedTags,
+      // Los tags ya no se piden (2026-11-29): casi no se veian y no se filtran.
+      tags: [],
       photos,
     };
     try {
@@ -148,7 +147,7 @@ export default function CreateIdeaScreen() {
           currentMembers: 1,
           maxMembers,
           skillsWanted: [...skillsWanted],
-          tags: [...selectedTags],
+          tags: [],
           leaderId: profile.id,
           innovationType,
         }),
@@ -308,21 +307,6 @@ export default function CreateIdeaScreen() {
         </View>
 
         <NumberedSection number="03" title="Dale contexto" optional />
-        <View style={styles.group}>
-          <Text style={styles.label}>Tags del proyecto</Text>
-          <View style={styles.chips}>
-            {tagsCatalog.map((tag) => (
-              <SelectableChip
-                key={tag}
-                testID={`ChipIdeaTag-${tag}`}
-                label={tag}
-                selected={selectedTags.includes(tag)}
-                onPress={() => toggle(setSelectedTags, tag)}
-              />
-            ))}
-          </View>
-        </View>
-
         <View style={styles.group}>
           <Text style={styles.label}>Imágenes o adjuntos</Text>
           {photos.length > 0 ? (

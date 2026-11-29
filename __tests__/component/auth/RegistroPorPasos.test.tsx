@@ -94,7 +94,7 @@ describe("registro por pasos", () => {
     fireEvent.changeText(screen.getByTestId(CompleteProfileScreen.detailKey("subjects")), "Tipografía");
     pressContinue();
     expect(await screen.findByText("¿Cuáles son tus habilidades?")).toBeTruthy();
-    expect(screen.getAllByTestId(/^ChipProfileSkill-/)).toHaveLength(17);
+    expect(screen.getAllByTestId(/^ChipProfileSkill-/)).toHaveLength(14);
   });
 
   it("un estudiante manda el registro entero al terminar el paso 6", async () => {

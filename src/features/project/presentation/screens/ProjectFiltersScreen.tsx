@@ -15,7 +15,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // Los filtros del inicio (Figma, «Tarea 3 · Filtros»). Reemplaza a
 // `project_filters_page.dart`. Grupos de selección múltiple: tipo de
-// innovación, las 17 habilidades, programa académico y etapa; al final,
+// innovación, las 14 habilidades, programa académico y etapa; al final,
 // «Ordenar por», donde «Más recientes» y «Más apoyadas» se excluyen entre sí y
 // «Buscan equipo» deja solo los proyectos que aceptan postulaciones.
 //

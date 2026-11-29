@@ -1,3 +1,4 @@
+import { canonicalSkills } from "@/src/core/catalogs";
 import { Row } from "@/src/core/roble/guard";
 import { boolOf, idOf, intOf, listOf, textOf } from "@/src/core/roble/rowFormat";
 import { Project } from "../../domain/entities/Project";
@@ -18,7 +19,7 @@ export const ProjectMapper = {
       academicProgram: textOf(row.academic_program),
       currentMembers: intOf(row.current_members),
       maxMembers: intOf(row.max_members),
-      skillsWanted: listOf(row.skills_wanted),
+      skillsWanted: canonicalSkills(listOf(row.skills_wanted)),
       tags: listOf(row.tags),
       leaderId: textOf(row.leader_id),
       recruitmentOpen: boolOf(row.recruitment_open, true),

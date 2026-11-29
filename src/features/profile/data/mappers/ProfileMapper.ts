@@ -1,3 +1,4 @@
+import { canonicalSkills } from "@/src/core/catalogs";
 import { Row } from "@/src/core/roble/guard";
 import { intOf } from "@/src/core/roble/rowFormat";
 import { Profile } from "../../domain/entities/Profile";
@@ -16,7 +17,7 @@ export const ProfileMapper = {
       academicProgram: typeof extra.academicProgram === "string" ? extra.academicProgram : "",
       // El semestre puede volver como texto si alguien lo escribio a mano.
       semester: intOf(extra.semester),
-      skills: Array.isArray(extra.skills) ? extra.skills.map((s: unknown) => String(s)) : [],
+      skills: Array.isArray(extra.skills) ? canonicalSkills(extra.skills.map((s: unknown) => String(s))) : [],
       // Vacia y ausente son lo mismo: no hay biografia que mostrar.
       bio: bio ? bio : null,
       role: typeof extra.role === "string" ? extra.role : null,
