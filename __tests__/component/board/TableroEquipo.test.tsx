@@ -21,7 +21,7 @@ jest.mock("@/src/features/board/presentation/boardPickers", () => ({
   recordVideo: jest.fn(),
   playAudio: jest.fn(() => () => undefined),
 }));
-jest.mock("@/src/features/workspace/presentation/pickImages", () => ({ pickImages: jest.fn(async () => []) }));
+jest.mock("@/src/core/media/pickImages", () => ({ pickImages: jest.fn(async () => []) }));
 
 const mockRecorder = { start: jest.fn(), stop: jest.fn(), isRecording: false, elapsedSec: 0 };
 jest.mock("@/src/features/board/presentation/voiceRecorder", () => ({ useVoiceRecorder: () => mockRecorder }));

@@ -36,3 +36,23 @@ Probada con dos cuentas del mismo equipo. Un mensaje tarda hasta 5 segundos en a
 | Falla al abrir con otro mensaje | El nombre de la tabla o de una columna (`project_id`) |
 | Lee pero no envía | Falta `create`, o falta o sobra una columna obligatoria |
 | Cada quien ve solo lo suyo | La lectura está limitada a las filas propias |
+
+## `project_supports` · «Apoyar» (T07, creada el 2026-11-28)
+
+Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador ♡ de las tarjetas. Es distinto de seguir (`follows`): por eso va en una tabla aparte. Dejar de apoyar no borra la fila: pone `active` en falso, como `follows`.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `project_id` | texto (`varchar`) | no | `_id` del proyecto |
+| `user_id` | texto (`varchar`) | no | `userId` de quien apoya |
+| `active` | booleano | no | `true` mientras apoya |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | sí | no |
+
+- Propiedad de las filas (el escudo de la tabla): **Actualizar** y **Eliminar sólo lo propio** encendidos, **Leer sólo lo propio** apagado. La lectura no se limita a las filas propias: el ♡ cuenta los apoyos de todos.
+- `update` hace falta para dejar de apoyar y volver a apoyar.
+
+Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.

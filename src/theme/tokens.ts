@@ -36,6 +36,15 @@ export const AppColors = {
   // El blanco al 80 %: texto secundario sobre un bloque de color.
   whiteMuted: "rgba(255, 255, 255, 0.8)",
 
+  // Los dispositivos Kora dibujados (T12): cuerpo, brillo, luz y haz; y el lila
+  // del circulo de un documento y de «Cancelar».
+  koraBody: "#55525E",
+  koraBodyDark: "#2A2833",
+  koraShine: "rgba(255, 255, 255, 0.12)",
+  koraLight: "#DCD2FF",
+  koraGlow: "rgba(124, 58, 237, 0.12)",
+  koraLilac: "#C7B8DC",
+
   // ── Nombres de la identidad «Cartelera», de transición ──
   // Las pantallas todavía los usan. Apuntan al color KORA que cumple el mismo
   // papel, para que toda la app cambie de paleta sin tocar cada pantalla. T03
@@ -137,6 +146,16 @@ export const AppTokens = {
   // El cuadro del tipo de innovacion: en la cartelera y en las tarjetas compactas.
   typeTileSize: 44,
   typeTileSizeSmall: 36,
+  // T07: el cuadro con el icono del estado de una postulacion (el reloj en
+  // revision, el chulo si la aceptaron), medido en Figma.
+  statusTileSize: 64,
+  statusTileRadius: 14,
+  // El boton «Apoyar» del detalle: una pildora mas baja que los botones.
+  supportHeight: 36,
+  // «Prototipos publicados» del detalle (Figma, EcoHogar): tarjetas de 150 de
+  // ancho con la captura de 96 de alto arriba.
+  prototypeTileWidth: 150,
+  prototypeTileImageHeight: 96,
   // La raya bajo la pestaña activa de la barra inferior de «Cartelera». La
   // barra KORA ya no la usa, pero la siguen usando las pestañas de arriba de la
   // cartelera y de Mis proyectos y el borde de crear idea; se van con T06,
@@ -201,6 +220,39 @@ export const AppTokens = {
   teamBadgePaddingV: 2,
   closeIconSize: 16,
   sectionLetterSpacing: 1,
+
+  // T10 · Vitrina KORA (Figma, «NEGRO · Tarea 7»): la miniatura de 68 con
+  // radio 14 de la tarjeta de la vitrina y el relleno de 14 de esa tarjeta;
+  // las barras de retroalimentacion de 9 de alto con separacion de 4; el
+  // avatar de 30 de los comentarios; la raya de 1 de las respuestas; y el
+  // campo de comentar de 48 de alto.
+  prototypeThumbSize: 68,
+  prototypeThumbRadius: 14,
+  prototypeCardPadding: 14,
+  ratingSegmentHeight: 9,
+  ratingSegmentGap: 4,
+  commentAvatarSizeKora: 30,
+  commentInputHeight: 48,
+  // «Colores propuestos»: los 4 circulos de 18 a la vista y, con «Ver más», la
+  // paleta completa en circulos de 20 dentro de un recuadro de radio 14.
+  colorSwatchSize: 18,
+  colorSwatchSizeLarge: 20,
+  colorPaletteRadius: 14,
+  colorPreviewCount: 4,
+  // El maximo de la opinion escrita: «0/ 500».
+  opinionMaxLength: 500,
+  // Encuestas: cada opcion de responder mide 54 con un circulo de 20, y la
+  // barra de cada opcion en los resultados mide 22.
+  pollOptionHeight: 54,
+  pollRadioSize: 20,
+  pollResultBarHeight: 22,
+  // Las fotos de un formulario (`PhotoPickerField`, Figma «Publicar avance ·
+  // fotos añadidas»): el recuadro punteado mide 88 de alto; cada foto, 72 con
+  // radio 10 y separacion 10, con una ✕ de 22; el «+» mide 72 × 33.
+  uploadBoxHeight: 88,
+  photoRadius: 10,
+  photoGap: 10,
+  photoRemoveSize: 22,
   // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
   // pildora, los botones de «Herramientas del equipo», las miniaturas de las
   // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha
@@ -227,6 +279,19 @@ export const AppTokens = {
   // La barrita de las hojas de confirmacion.
   sheetHandleWidth: 36,
   sheetHandleHeight: 4,
+
+  // T12 · Kora (Figma, «Mi Perfil, ajustes y dispositivos Kora»): el icono de
+  // la tarjeta de cabecera, la portada del documento y el dispositivo dibujado.
+  koraHeaderIconSize: 30,
+  koraCoverHeight: 226,
+  koraArtHeight: 140,
+  koraDomeWidth: 90,
+  koraLightHeight: 4,
+  koraBaseHeight: 18,
+  koraBeamWidth: 200,
+  koraBeamHeight: 80,
+  koraSearchHeight: 36,
+  koraPenWidth: 34,
 
   // T05 · Entrar y registro (Figma, «Tarea 1» y «Tarea 2»). La K de KORA: alto
   // de 44 con trazos de 11. El logotipo de la bienvenida (44) y el de la carga

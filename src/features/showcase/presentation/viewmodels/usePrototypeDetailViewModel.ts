@@ -6,9 +6,13 @@ import { ApplicationRepository } from "@/src/features/application/domain/reposit
 import { useProfile } from "@/src/features/profile/presentation/context/ProfileContext";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { summarizeFeedback } from "../../domain/entities/FeedbackSummary";
-import { isReply, newProjectComment, ProjectComment } from "../../domain/entities/ProjectComment";
+import { CommentKind, commentKindOf, isReply, newProjectComment, ProjectComment } from "../../domain/entities/ProjectComment";
 import { newProjectFeedback, ProjectFeedback } from "../../domain/entities/ProjectFeedback";
+import { latestPrototypeOf, Prototype } from "../../domain/entities/Prototype";
 import { ShowcaseRepository } from "../../domain/repositories/ShowcaseRepository";
+
+// Los chips de los comentarios: «Todos», «Sugerencias» y «Dudas».
+export type CommentFilter = "all" | CommentKind;
 
 export type FeedbackScores = {
   usability: number;
@@ -105,6 +109,27 @@ export function usePrototypeDetailViewModel(project: Project) {
     }
   }, [key, readThread]);
 
+  // El prototipo publicado mas reciente del proyecto, si lo hay. Sin el, la
+  // pagina se arma con los datos del proyecto.
+  const [prototype, setPrototype] = useState<Prototype | null>(null);
+  useEffect(() => {
+    if (projectId.length === 0) return;
+    let active = true;
+    showcaseRepository
+      .getPrototypes()
+      .then((all) => latestPrototypeOf(all, projectId))
+      .catch(() => null)
+      .then((found) => {
+        if (active) setPrototype(found);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showcaseRepository, projectId]);
+
+  // Los chips «Todos», «Sugerencias» y «Dudas» de los comentarios.
+  const [commentFilter, setCommentFilter] = useState<CommentFilter>("all");
+
   const feedbackSummary = useMemo(() => summarizeFeedback(feedbackList), [feedbackList]);
 
   const myFeedback = useMemo(
@@ -118,6 +143,12 @@ export function usePrototypeDetailViewModel(project: Project) {
     [comments],
   );
 
+  // Los comentarios raiz que deja ver el filtro elegido.
+  const visibleComments = useMemo(
+    () => (commentFilter === "all" ? rootComments : rootComments.filter((c) => commentKindOf(c) === commentFilter)),
+    [rootComments, commentFilter],
+  );
+
   // Las respuestas a un comentario raiz, en orden cronologico.
   const repliesFor = useCallback(
     (parentId: string) =>
@@ -126,7 +157,8 @@ export function usePrototypeDetailViewModel(project: Project) {
   );
 
   const addComment = useCallback(
-    async (text: string, parentId: string | null = null): Promise<boolean> => {
+    // `kind` es la categoria de «Expresa tu opinión»; las respuestas no llevan.
+    async (text: string, parentId: string | null = null, kind: CommentKind | null = null): Promise<boolean> => {
       const trimmed = text.trim();
       if (trimmed.length === 0 || projectId.length === 0 || current == null) return false;
       const replying = parentId != null && parentId.length > 0;
@@ -146,6 +178,7 @@ export function usePrototypeDetailViewModel(project: Project) {
             text: trimmed,
             parentId: replying ? parentId : null,
             isTeam: isTeamMember,
+            kind: replying ? null : kind,
             createdAt: new Date(),
           }),
         );
@@ -190,6 +223,10 @@ export function usePrototypeDetailViewModel(project: Project) {
 
   return {
     project,
+    prototype,
+    commentFilter,
+    setCommentFilter,
+    visibleComments,
     isLoading,
     isTeamMember,
     comments,

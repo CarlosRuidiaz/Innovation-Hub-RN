@@ -24,7 +24,8 @@ type Props = {
   onDismiss: () => void;
 };
 
-// La hoja para calificar un prototipo del 1 al 5 en los cuatro criterios:
+// La hoja para calificar un prototipo del 1 al 5 en los cuatro criterios (se
+// abre con «Calificar», junto a «Retroalimentación»):
 // `feedback_bottom_sheet.dart`, sobre la hoja compartida. Arranca con lo que el
 // estudiante ya habia dejado, o con 5 en todo. Se monta al abrirla, asi que
 // cada vez parte de la retroalimentacion guardada.
@@ -154,19 +155,19 @@ const styles = StyleSheet.create({
   selector: { marginBottom: AppTokens.gapM },
   selectorHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   selectorLabel: { ...AppTypography.bodyMedium, fontFamily: AppFonts.bodyBold },
-  selectorValue: { ...AppTypography.bodySmall, fontFamily: AppFonts.bodySemiBold, color: AppColors.persimmon },
+  selectorValue: { ...AppTypography.bodySmall, fontFamily: AppFonts.bodySemiBold, color: AppColors.primary },
   cells: { flexDirection: "row", gap: AppTokens.gapXs, marginTop: AppTokens.gapS },
   cell: {
     flex: 1,
     height: AppTokens.scoreCellHeight,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: AppColors.card,
+    backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
-    borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
+    borderWidth: AppTokens.chipBorderWidth,
+    borderRadius: AppTokens.pillRadius,
   },
-  cellSelected: { backgroundColor: AppColors.persimmon },
+  cellSelected: { backgroundColor: AppColors.primary },
   cellText: { ...AppTypography.bodyMedium, fontFamily: AppFonts.bodyBold },
   cellTextSelected: { color: AppColors.white },
   commentLabel: { ...AppTypography.bodyMedium, fontFamily: AppFonts.bodyBold, marginTop: AppTokens.gapM },

@@ -21,6 +21,7 @@ import KoraSplashScreen from "./src/features/auth/presentation/screens/SplashScr
 import { FollowsProvider } from "./src/features/follow/presentation/context/FollowsContext";
 import { ProfileProvider } from "./src/features/profile/presentation/context/ProfileContext";
 import { ProjectsProvider } from "./src/features/project/presentation/context/ProjectsContext";
+import { SupportsProvider } from "./src/features/support/presentation/context/SupportsContext";
 import { navigationRef } from "./src/navigation/navigationRef";
 import RootNavigator from "./src/navigation/RootNavigator";
 import { darkTheme, lightTheme } from "./src/theme/theme";
@@ -123,9 +124,11 @@ export function AppRoot({ container }: { container?: Container }) {
             <ProfileProvider>
               <ProjectsProvider>
                 <FollowsProvider>
-                  <NavigationContainer ref={navigationRef} theme={navigationTheme}>
-                    <Shell />
-                  </NavigationContainer>
+                  <SupportsProvider>
+                    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+                      <Shell />
+                    </NavigationContainer>
+                  </SupportsProvider>
                 </FollowsProvider>
               </ProjectsProvider>
             </ProfileProvider>

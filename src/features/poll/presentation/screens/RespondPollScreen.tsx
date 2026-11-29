@@ -1,21 +1,25 @@
 import { RouteProp, StackActions, useNavigation, useRoute } from "@react-navigation/native";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { RadioButton } from "react-native-paper";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
+import { HardShadow } from "@/src/core/components/HardShadow";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { newPollResponse } from "../../domain/entities/PollResponse";
+import { closingMeta, PollFooter, PollHeader } from "../components/PollChrome";
 import { usePollViewModel } from "../viewmodels/usePollViewModel";
 
-// Responder una encuesta: `respond_poll_page.dart`. Una opcion por pregunta y
-// un comentario opcional. Al enviar, los resultados reemplazan esta pantalla.
+// Responder una encuesta (Figma, «NEGRO · Tarea 7 · Responder encuesta»): la
+// cabecera con el proyecto, la pregunta y cuando cierra; cada opcion es una
+// tarjeta con borde y sombra dura que se rellena de morado al elegirla; un
+// comentario opcional; y «Enviar respuesta» fijo abajo. Al enviar, los
+// resultados reemplazan esta pantalla.
 export default function RespondPollScreen() {
-  const { poll } = useRoute<RouteProp<RootStackParamList, "RespondPoll">>().params;
+  const { poll, projectTitle } = useRoute<RouteProp<RootStackParamList, "RespondPoll">>().params;
   const navigation = useNavigation();
   const snackbar = useSnackbar();
   const { currentUser } = useSession();
@@ -24,6 +28,13 @@ export default function RespondPollScreen() {
   const [answers, setAnswers] = useState<(number | null)[]>(() => poll.questions.map(() => null));
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
+
+  // Para «47 respuestas» en la cabecera.
+  const { loadResponsesForPoll } = vm;
+  useEffect(() => {
+    if (poll.id != null) loadResponsesForPoll(poll.id);
+  }, [loadResponsesForPoll, poll.id]);
+  const responseCount = (vm.pollResponses[poll.id ?? ""] ?? []).length;
 
   const choose = (question: number, option: number) =>
     setAnswers((prev) => prev.map((a, k) => (k === question ? option : a)));
@@ -63,51 +74,48 @@ export default function RespondPollScreen() {
   };
 
   return (
-    <ScrollView testID={RespondPollScreen.key} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      {poll.description.length > 0 ? (
-        <>
-          <Text style={AppTypography.bodyLarge}>{poll.description}</Text>
-          <View style={styles.gapXl} />
-        </>
-      ) : null}
-      {poll.questions.map((question, i) => (
-        <View key={i}>
-          <Text style={AppTypography.titleMedium}>{`${i + 1}. ${question.text}`}</Text>
-          <View style={styles.gapS} />
-          {question.options.map((option, j) => (
-            <Pressable
-              key={j}
-              testID={RespondPollScreen.optionKey(i, j)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: answers[i] === j }}
-              onPress={() => choose(i, j)}
-              style={styles.option}
-            >
-              <RadioButton.Android
-                value={`${j}`}
-                status={answers[i] === j ? "checked" : "unchecked"}
-                color={AppColors.persimmon}
-                uncheckedColor={AppColors.ink}
-                onPress={() => choose(i, j)}
-              />
-              <Text style={[AppTypography.bodyLarge, styles.flex]}>{option}</Text>
-            </Pressable>
+    <View style={styles.screen} testID={RespondPollScreen.key}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <PollHeader kicker={projectTitle ?? "Encuesta"} title={poll.title} meta={closingMeta(poll.closesAt, responseCount)} />
+        <View style={styles.body}>
+          {poll.description.length > 0 ? <Text style={styles.description}>{poll.description}</Text> : null}
+          {poll.questions.map((question, i) => (
+            <View key={i} style={styles.question}>
+              <Text style={styles.questionText}>{`${i + 1}. ${question.text}`}</Text>
+              {question.options.map((option, j) => {
+                const selected = answers[i] === j;
+                return (
+                  <HardShadow key={j} radius={AppTokens.fieldRadius} style={styles.optionShadow}>
+                    <Pressable
+                      testID={RespondPollScreen.optionKey(i, j)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => choose(i, j)}
+                      style={[styles.option, selected ? styles.optionSelected : null]}
+                    >
+                      <View style={[styles.radio, selected ? styles.radioSelected : null]} />
+                      <Text style={[styles.optionText, selected ? styles.optionTextSelected : null]}>{option}</Text>
+                    </Pressable>
+                  </HardShadow>
+                );
+              })}
+            </View>
           ))}
-          <View style={styles.gapM} />
+          <TextField
+            testID={RespondPollScreen.commentFieldKey}
+            label="¿Por qué elegiste esa opción?"
+            placeholder="Opcional, pero nos ayuda mucho."
+            value={comment}
+            onChangeText={setComment}
+            multiline
+            numberOfLines={3}
+          />
         </View>
-      ))}
-      <View style={styles.gapXl} />
-      <TextField
-        testID={RespondPollScreen.commentFieldKey}
-        label="¿Por qué elegiste estas opciones? (Opcional)"
-        value={comment}
-        onChangeText={setComment}
-        multiline
-        numberOfLines={3}
-      />
-      <View style={styles.gapXxl} />
-      <PrimaryButton testID={RespondPollScreen.submitKey} label="Enviar" loading={sending} onPress={send} />
-    </ScrollView>
+      </ScrollView>
+      <PollFooter>
+        <PrimaryButton testID={RespondPollScreen.submitKey} label="Enviar respuesta" loading={sending} onPress={send} />
+      </PollFooter>
+    </View>
   );
 }
 
@@ -117,11 +125,34 @@ RespondPollScreen.commentFieldKey = "RespondPollPage.comment";
 RespondPollScreen.submitKey = "RespondPollPage.submit";
 
 const styles = StyleSheet.create({
-  container: { padding: AppTokens.gapL },
-  flex: { flex: 1 },
-  gapS: { height: AppTokens.gapS },
-  gapM: { height: AppTokens.gapM },
-  gapXl: { height: AppTokens.gapXl },
-  gapXxl: { height: AppTokens.gapXl * 2 },
-  option: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
+  screen: { flex: 1, backgroundColor: AppColors.background },
+  scroll: { paddingBottom: AppTokens.gapXl },
+  body: { paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapM, gap: AppTokens.sectionGap },
+  description: AppTypography.bodySmall,
+  question: { gap: AppTokens.gapM },
+  questionText: { ...AppTypography.labelLarge, fontSize: AppTypography.bodyLarge.fontSize },
+  optionShadow: { marginRight: AppTokens.shadowOffset },
+  option: {
+    minHeight: AppTokens.pollOptionHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: AppTokens.gapM,
+    paddingHorizontal: AppTokens.gapL,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.fieldRadius,
+  },
+  optionSelected: { backgroundColor: AppColors.primary },
+  radio: {
+    width: AppTokens.pollRadioSize,
+    height: AppTokens.pollRadioSize,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.hairline,
+    borderColor: AppColors.ink,
+    backgroundColor: AppColors.surface,
+  },
+  radioSelected: { borderColor: AppColors.white, borderWidth: AppTokens.borderWidth },
+  optionText: { ...AppTypography.bodyMedium, flex: 1 },
+  optionTextSelected: { ...AppTypography.labelLarge, color: AppColors.white },
 });

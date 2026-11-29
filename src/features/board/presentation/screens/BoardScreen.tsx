@@ -9,7 +9,7 @@ import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { AccessGate } from "@/src/features/workspace/presentation/components/AccessGate";
-import { pickImages } from "@/src/features/workspace/presentation/pickImages";
+import { pickImages } from "@/src/core/media/pickImages";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { BoardItem } from "../../domain/entities/BoardItem";

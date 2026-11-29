@@ -6,6 +6,7 @@ import { DummyData } from "@/src/core/data/dummyData";
 import { Container } from "@/src/core/di/container";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
+import KoraDocumentScreen from "@/src/features/kora/presentation/screens/KoraDocumentScreen";
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import { Project } from "@/src/features/project/domain/entities/Project";
@@ -25,6 +26,7 @@ import ReplyCommentScreen from "@/src/features/workspace/presentation/screens/Re
 import TeamChatScreen from "@/src/features/workspace/presentation/screens/TeamChatScreen";
 import WorkspaceScreen from "@/src/features/workspace/presentation/screens/WorkspaceScreen";
 import BoardScreen from "@/src/features/board/presentation/screens/BoardScreen";
+import PublishPrototypeScreen from "@/src/features/showcase/presentation/screens/PublishPrototypeScreen";
 import { fake } from "@/__tests__/support/fake";
 import { renderScreen } from "@/__tests__/support/renderScreen";
 
@@ -68,19 +70,13 @@ describe("Resumen · herramientas del equipo", () => {
   it("muestra la comunidad con sus cifras y las cuatro herramientas", async () => {
     await abrir(WorkspaceScreen);
 
-    expect(await screen.findByText("Ver comentarios (2)")).toBeTruthy();
+    // Tres comentarios sembrados en el proyecto 3: T10 agrego la sugerencia c3.
+    expect(await screen.findByText("Ver comentarios (3)")).toBeTruthy();
     for (const label of ["Abrir chat del equipo", "Tablero del equipo", "Proyectar en Kora Touch", "Publicar prototipo"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
     // Solo el lider revisa solicitudes.
     expect(screen.queryByTestId(SummaryTab.applicantsKey)).toBeNull();
-  });
-
-  it("una herramienta sin pantalla avisa que llega pronto", async () => {
-    await abrir(WorkspaceScreen);
-
-    fireEvent.press(await screen.findByTestId(TeamTools.koraKey));
-    expect(await screen.findByText("Proyectar en Kora Touch estará disponible pronto.")).toBeTruthy();
   });
 
   it("abre el tablero del equipo", async () => {
@@ -90,11 +86,28 @@ describe("Resumen · herramientas del equipo", () => {
     expect(await screen.findByTestId(BoardScreen.key)).toBeTruthy();
   });
 
+  it("«Proyectar en Kora Touch» abre los documentos del proyecto", async () => {
+    await abrir(WorkspaceScreen, "1", { KoraDocument: KoraDocumentScreen });
+
+    fireEvent.press(await screen.findByTestId(TeamTools.koraKey));
+    expect(await screen.findByTestId(KoraDocumentScreen.key)).toBeTruthy();
+    expect(screen.getByText(project.description)).toBeTruthy();
+    expect(screen.getByText("Documento Kora Pen")).toBeTruthy();
+    expect(screen.getByText("Documento Kora Touch")).toBeTruthy();
+  });
+
   it("abre el chat del equipo", async () => {
     await abrir(WorkspaceScreen, "1", { TeamChat: TeamChatScreen });
 
     fireEvent.press(await screen.findByTestId(TeamTools.chatKey));
     expect(await screen.findByTestId(TeamChatScreen.key)).toBeTruthy();
+  });
+
+  it("abre «Publicar prototipo» (T10)", async () => {
+    await abrir(WorkspaceScreen, "1", { PublishPrototype: PublishPrototypeScreen });
+
+    fireEvent.press(await screen.findByTestId(TeamTools.prototypeKey));
+    expect(await screen.findByTestId(PublishPrototypeScreen.key)).toBeTruthy();
   });
 });
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
@@ -26,22 +26,27 @@ export function useManagementViewModel(): ManagementViewModel {
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  // El proyecto vivo, para decidir sin esperar al siguiente render.
   const projectRef = useRef<Project | null>(null);
-  useEffect(() => {
-    projectRef.current = project;
-  }, [project]);
+  // De que proyecto es la lista que se ve, y la ultima carga: una respuesta
+  // vieja no pisa la nueva.
+  const shownRef = useRef<string | null>(null);
+  const ticketRef = useRef(0);
 
   const pendingCount = applicants.filter(isPending).length;
 
   const getApplicants = useCallback(
     async (projectId: string) => {
-      setProject((curr) => {
-        if (curr?.id !== projectId) {
-          setApplicants([]);
-          return null;
-        }
-        return curr;
-      });
+      const ticket = ++ticketRef.current;
+      // Otro proyecto: lo anterior no se muestra ni un instante. No se vacia
+      // dentro del actualizador de `setProject`: React puede correrlo despues
+      // de llenar la lista, y la borraba.
+      if (shownRef.current !== projectId) {
+        shownRef.current = projectId;
+        projectRef.current = null;
+        setProject(null);
+        setApplicants([]);
+      }
 
       setIsLoading(true);
       try {
@@ -49,12 +54,13 @@ export function useManagementViewModel(): ManagementViewModel {
           applicationRepo.getApplicationsFor(projectId),
           projectRepo.getProjects(),
         ]);
+        if (ticket !== ticketRef.current) return;
         const found = projects.find((p) => p.id === projectId) ?? null;
         projectRef.current = found;
         setApplicants(apps);
         setProject(found);
       } finally {
-        setIsLoading(false);
+        if (ticket === ticketRef.current) setIsLoading(false);
       }
     },
     [applicationRepo, projectRepo],

@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
-import { Pill } from "@/src/core/components/Pill";
+import { Pill, SelectableChip } from "@/src/core/components/Pill";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { Project } from "@/src/features/project/domain/entities/Project";
-import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { Application, newApplication } from "../../domain/entities/Application";
 
 type Props = {
@@ -19,9 +19,10 @@ type Props = {
   onSubmit: (application: Application) => Promise<Application | null>;
 };
 
-// Kora (07K): la hoja para postularse, sobre la hoja compartida. Las
-// habilidades que busca el proyecto, con las del perfil ya marcadas, y un
-// mensaje opcional para el lider. La hoja compartida sube con el teclado.
+// Kora (Figma, «Detalle · Postularme»): la hoja para postularse, con la
+// barrita arriba y el texto a la izquierda. Las habilidades que busca el
+// proyecto, con las del perfil ya marcadas, y un mensaje opcional para el
+// lider. La hoja compartida sube con el teclado.
 const MESSAGE_MAX = 280;
 
 export function ApplySheet({ visible, project, profile, onDismiss, onSubmit }: Props) {
@@ -80,7 +81,7 @@ export function ApplySheet({ visible, project, profile, onDismiss, onSubmit }: P
   };
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} testID={ApplySheet.key}>
+    <BottomSheet visible={visible} onDismiss={onDismiss} testID={ApplySheet.key} confirmation>
       <View style={styles.header}>
         <Text testID={ApplySheet.titleKey} style={styles.title}>
           Postularme
@@ -89,21 +90,19 @@ export function ApplySheet({ visible, project, profile, onDismiss, onSubmit }: P
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>¿CÓMO PUEDES APORTAR?</Text>
+        <Text style={styles.sectionTitle}>¿Cómo puedes aportar?</Text>
         <Text style={styles.helperText}>Marcamos las que coinciden con tu perfil.</Text>
         <View style={styles.skillsWrap}>
           {availableSkills.map((skill) => {
             const isSelected = selectedSkills.includes(skill);
             return (
-              <Pressable
+              <SelectableChip
                 key={skill}
+                label={isSelected ? `✓ ${skill}` : skill}
+                selected={isSelected}
                 onPress={() => toggleSkill(skill)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: isSelected }}
                 testID={`SkillChip_${skill}`}
-              >
-                <Pill label={isSelected ? `✓ ${skill}` : skill} background={isSelected ? AppColors.ink : AppColors.card} />
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -111,8 +110,8 @@ export function ApplySheet({ visible, project, profile, onDismiss, onSubmit }: P
 
       <View style={styles.section}>
         <View style={styles.labelRow}>
-          <Text style={styles.sectionTitle}>¿POR QUÉ QUIERES UNIRTE?</Text>
-          <Pill label="opcional" background={AppColors.card} />
+          <Text style={styles.sectionTitle}>¿Por qué quieres unirte?</Text>
+          <Pill label="opcional" />
         </View>
         <TextField
           testID={ApplySheet.messageFieldKey}
@@ -153,9 +152,9 @@ ApplySheet.cancelButtonKey = "ButtonCancelApplication";
 const styles = StyleSheet.create({
   header: { gap: AppTokens.gapXs, marginBottom: AppTokens.gapS },
   title: AppTypography.headlineMedium,
-  projectName: { ...AppTypography.bodyMedium, color: AppColors.secondary },
+  projectName: { ...AppTypography.bodyLarge, color: AppColors.muted },
   section: { gap: AppTokens.gapS, marginBottom: AppTokens.gapM },
-  sectionTitle: { ...AppTypography.bodySmall, fontFamily: AppFonts.bodyBold, color: AppColors.ink },
+  sectionTitle: { ...AppTypography.labelLarge, color: AppColors.muted },
   helperText: AppTypography.bodySmall,
   skillsWrap: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
   labelRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
