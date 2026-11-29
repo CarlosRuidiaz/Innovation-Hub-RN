@@ -14,13 +14,13 @@ describe("ProjectFiltersScreen", () => {
     return renderScreen(ProjectFiltersScreen, container);
   }
 
-  it("muestra los cuatro grupos de filtros", async () => {
+  it("muestra los grupos de filtros de KORA", async () => {
     const { getByTestId } = setup();
     await waitFor(() => {
       getByTestId("grupo-habilidades");
       getByTestId("grupo-programas");
       getByTestId("grupo-etapas");
-      getByTestId("grupo-categorias");
+      getByTestId("grupo-orden");
     });
   });
 

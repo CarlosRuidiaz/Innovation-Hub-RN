@@ -3,8 +3,8 @@ import { AppUser, SignUpData } from "../entities/AppUser";
 // El contrato de sesion (`IAuthRepository` de Flutter). La UI depende de esto,
 // nunca de Roble.
 //
-// No estan `validate`, `validateToken` ni `forgotPassword`: ninguna pantalla de
-// Flutter los usa, porque el registro activa la cuenta sin codigo.
+// No estan `validate` ni `validateToken`: el registro activa la cuenta sin
+// codigo. `requestPasswordReset` llega con KORA («Recuperar contraseña»).
 export interface AuthRepository {
   // El usuario de la sesion guardada, o `null` si no hay ninguna.
   restoreSession(): Promise<AppUser | null>;
@@ -19,4 +19,7 @@ export interface AuthRepository {
   signUp(data: SignUpData): Promise<AppUser>;
 
   logout(): Promise<void>;
+
+  // Pide a Roble que mande al correo el enlace para restablecer la contraseña.
+  requestPasswordReset(email: string): Promise<void>;
 }

@@ -19,6 +19,8 @@ export const ProfileMapper = {
       skills: Array.isArray(extra.skills) ? extra.skills.map((s: unknown) => String(s)) : [],
       // Vacia y ausente son lo mismo: no hay biografia que mostrar.
       bio: bio ? bio : null,
+      role: typeof extra.role === "string" ? extra.role : null,
+      photoUri: typeof extra.photoUri === "string" && extra.photoUri ? extra.photoUri : null,
     };
   },
 };

@@ -3,15 +3,15 @@ import React from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
-import { Pill } from "@/src/core/components/Pill";
+import { FooterBar } from "@/src/core/components/FooterBar";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { ProgressUpdate } from "../../domain/entities/ProgressUpdate";
+import { ProjectImage } from "../../domain/entities/ProjectImage";
+import { dateOf } from "../format";
+import { useGalleryViewModel } from "../viewmodels/useGalleryViewModel";
 import { useWorkspace } from "../viewmodels/WorkspaceViewModelContext";
 import { useRefreshControl } from "./refreshControl";
-
-const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
-
-const dateOf = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+import { Thumbnail } from "./Thumbnail";
 
 // Pestaña "Avances": `progress_tab.dart`. La bitacora del proyecto, la mas
 // reciente arriba, y el boton para publicar un avance.
@@ -20,6 +20,7 @@ export function ProgressTab() {
   const navigation = useNavigation();
   const refreshControl = useRefreshControl(vm.reload);
   const { updates, project } = vm;
+  const { imagesOf } = useGalleryViewModel(project?.id ?? "", updates);
 
   return (
     <View style={styles.flex}>
@@ -35,15 +36,15 @@ export function ProgressTab() {
             Todavía no hay avances. Publica el primero para contarle al equipo en qué van.
           </Text>
         }
-        renderItem={({ item, index }) => <TimelineItem update={item} last={index === updates.length - 1} />}
+        renderItem={({ item, index }) => <TimelineItem update={item} images={imagesOf(item.id)} last={index === updates.length - 1} />}
       />
-      <View style={styles.footer}>
+      <FooterBar>
         <PrimaryButton
           testID={ProgressTab.publishKey}
           label="Publicar avance"
           onPress={project == null ? undefined : () => navigation.navigate("PublishUpdate", { project })}
         />
-      </View>
+      </FooterBar>
     </View>
   );
 }
@@ -51,7 +52,7 @@ export function ProgressTab() {
 ProgressTab.key = "workspace.progress";
 ProgressTab.publishKey = "workspace.progress.publish";
 
-function TimelineItem({ update, last }: { update: ProgressUpdate; last: boolean }) {
+function TimelineItem({ update, images, last }: { update: ProgressUpdate; images: ProjectImage[]; last: boolean }) {
   return (
     <View style={styles.item}>
       <View style={styles.rail}>
@@ -59,12 +60,16 @@ function TimelineItem({ update, last }: { update: ProgressUpdate; last: boolean 
         {!last ? <View style={styles.line} /> : null}
       </View>
       <View style={styles.body}>
-        <Text style={AppTypography.timelineDate}>{dateOf(update.createdAt)}</Text>
-        <Text style={[AppTypography.titleMedium, styles.gapXs]}>{update.title}</Text>
-        <Text style={[AppTypography.bodyMedium, styles.gapXs]}>{update.description}</Text>
-        <View style={styles.pill}>
-          <Pill label={`${update.completionPercentage} % al publicarse`} background={AppColors.card} />
-        </View>
+        <Text style={AppTypography.small}>{dateOf(update.createdAt)}</Text>
+        <Text style={AppTypography.updateTitle}>{update.title}</Text>
+        <Text style={styles.description}>{update.description}</Text>
+        {images.length > 0 ? (
+          <View style={styles.images}>
+            {images.map((image, i) => (
+              <Thumbnail key={image.id ?? `${i}`} uri={image.uri} />
+            ))}
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -72,21 +77,20 @@ function TimelineItem({ update, last }: { update: ProgressUpdate; last: boolean 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { padding: AppTokens.gapL },
+  list: { padding: AppTokens.screenPadding },
   // Vacia, el texto queda centrado y la lista sigue pudiendo deslizarse.
-  emptyList: { flexGrow: 1, justifyContent: "center", padding: AppTokens.gapXl },
+  emptyList: { flexGrow: 1, justifyContent: "center", padding: AppTokens.screenPadding },
   empty: { ...AppTypography.bodyMedium, textAlign: "center" },
-  footer: { padding: AppTokens.gapL },
-  item: { flexDirection: "row" },
+  item: { flexDirection: "row", gap: AppTokens.gapM },
   rail: { alignItems: "center" },
   dot: {
     width: AppTokens.timelineDotSize,
     height: AppTokens.timelineDotSize,
     borderRadius: AppTokens.pillRadius,
-    backgroundColor: AppColors.persimmon,
+    backgroundColor: AppColors.primary,
   },
-  line: { flex: 1, width: AppTokens.timelineLineWidth, backgroundColor: AppColors.secondary },
-  body: { flex: 1, marginLeft: AppTokens.gapM, paddingBottom: AppTokens.gapL },
-  gapXs: { marginTop: AppTokens.gapXs },
-  pill: { marginTop: AppTokens.gapS },
+  line: { flex: 1, width: AppTokens.timelineLineWidth, backgroundColor: AppColors.primary },
+  body: { flex: 1, paddingBottom: AppTokens.gapL, gap: AppTokens.hairGap },
+  description: { ...AppTypography.bodyMedium, color: AppColors.muted },
+  images: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS, marginTop: AppTokens.gapS },
 });

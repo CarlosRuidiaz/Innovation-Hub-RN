@@ -10,5 +10,6 @@ export interface AuthDataSource {
   // Registra y deja la sesion abierta, como `register` con `autoLogin`.
   register(params: { email: string; password: string; name: string; extra: Row }): Promise<Row>;
   logout(): Promise<void>;
+  forgotPassword(email: string): Promise<void>;
   onSessionExpired(listener: () => void): () => void;
 }

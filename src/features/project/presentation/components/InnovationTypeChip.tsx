@@ -16,6 +16,7 @@ type Props = {
 
 // El tipo de innovacion de un proyecto en una pildora con su icono (Kora): en
 // el detalle junto a la etapa, y como opcion al crear una idea y en los filtros.
+// Con KORA va como el chip seleccionable: borde de 1 y, marcada, `primary`.
 export function InnovationTypeChip({ type, selected = false, onPress, testID }: Props) {
   const kind = innovationTypeOf(type);
   const color = selected ? AppColors.white : AppColors.ink;
@@ -53,13 +54,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     gap: AppTokens.gapXs,
-    paddingHorizontal: AppTokens.pillPaddingH,
-    paddingVertical: AppTokens.gapXs,
+    minHeight: AppTokens.chipHeight,
+    paddingHorizontal: AppTokens.chipPaddingH,
+    paddingVertical: AppTokens.chipPaddingV,
     borderRadius: AppTokens.pillRadius,
-    borderWidth: AppTokens.borderWidth,
+    borderWidth: AppTokens.chipBorderWidth,
     borderColor: AppColors.ink,
-    backgroundColor: AppColors.card,
+    backgroundColor: AppColors.surface,
   },
-  selected: { backgroundColor: AppColors.ink },
+  selected: { backgroundColor: AppColors.primary },
   label: AppTypography.pill,
 });

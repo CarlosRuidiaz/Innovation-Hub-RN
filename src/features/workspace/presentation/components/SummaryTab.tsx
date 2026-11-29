@@ -1,27 +1,30 @@
+import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Button } from "react-native-paper";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { SecondaryButton } from "@/src/core/components/Buttons";
-import { PaperCard } from "@/src/core/components/PaperCard";
-import { Pill } from "@/src/core/components/Pill";
+import { MemberAvatar } from "@/src/core/components/MemberAvatar";
 import { WorkspacePollsBlock } from "@/src/features/poll/presentation/components/WorkspacePollsBlock";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { roleOf, TeamMember } from "../viewmodels/TeamMember";
+import { useCommunityCounts } from "../viewmodels/useCommunityCounts";
 import { useWorkspace } from "../viewmodels/WorkspaceViewModelContext";
 import { LeaveProjectSheet } from "./LeaveProjectSheet";
-import { MemberAvatar } from "./MemberAvatar";
 import { useRefreshControl } from "./refreshControl";
 import { RemoveMemberSheet } from "./RemoveMemberSheet";
 import { StageSelector } from "./StageSelector";
+import { TeamTools } from "./TeamTools";
 
-const AVATAR_COLORS = [AppColors.petrol, AppColors.persimmon, AppColors.gold];
+// La cifra entre parentesis, cuando ya se conoce.
+const withCount = (label: string, count: number | null) => (count == null ? label : `${label} (${count})`);
 
-// Pestaña "Resumen": `summary_tab.dart`. Estado actual, equipo, tarjeta de
-// reclutamiento, salir del proyecto y las encuestas.
+// Pestaña «Resumen»: estado actual, comunidad, herramientas del equipo,
+// miembros, reclutamiento, encuestas y salir del proyecto.
 export function SummaryTab() {
   const vm = useWorkspace();
+  const navigation = useNavigation();
   const refreshControl = useRefreshControl(vm.reload);
+  const counts = useCommunityCounts(vm.project?.id ?? "", vm.members);
   const [leaving, setLeaving] = useState(false);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
 
@@ -33,63 +36,69 @@ export function SummaryTab() {
   return (
     <>
       <ScrollView testID={SummaryTab.key} contentContainerStyle={styles.list} refreshControl={refreshControl}>
-        <Text style={AppTypography.titleMedium}>Estado actual</Text>
-        <View style={styles.gapS} />
         <StageSelector stage={project.stage} />
-        <View style={styles.gapXl} />
-        <Text style={AppTypography.titleMedium}>Miembros del equipo</Text>
-        <View style={styles.gapM} />
-        {vm.members.map((member, i) => (
-          <View key={`${member.id}-${i}`} style={styles.memberRow}>
-            <MemberAvatar name={member.name} background={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
-            <View style={styles.memberText}>
-              <Text style={AppTypography.titleMedium}>{member.name}</Text>
-              <Text style={AppTypography.bodySmall}>
-                {member.academicProgram.length === 0 ? roleOf(member) : `${member.academicProgram} · ${roleOf(member)}`}
-              </Text>
-            </View>
-            {vm.isLeader && !member.isLeader ? (
-              <Button
-                testID={SummaryTab.removeKey(member.id)}
-                mode="text"
-                textColor={AppColors.persimmon}
-                onPress={() => setRemoving(member)}
-              >
-                Remover
-              </Button>
-            ) : null}
-          </View>
-        ))}
-        <View style={styles.gapS} />
-        <PaperCard margin={styles.cardMargin}>
-          <View style={styles.cardHeader}>
-            <Text style={AppTypography.titleMedium}>Reclutamiento</Text>
-            <Pill
-              label={project.recruitmentOpen ? "Abierto" : "Cerrado"}
-              background={project.recruitmentOpen ? AppColors.petrol : AppColors.card}
-              foreground={project.recruitmentOpen ? AppColors.white : undefined}
-            />
-          </View>
-          <View style={styles.gapS} />
-          <Text style={AppTypography.bodyMedium}>
-            {spotsLeft > 0
-              ? `Quedan ${spotsLeft} ${spotsLeft === 1 ? "cupo" : "cupos"} de ${project.maxMembers}.`
-              : "Sin cupos disponibles."}
-          </Text>
-        </PaperCard>
-        {vm.canLeave ? (
-          <>
-            <View style={styles.gapXl} />
-            <SecondaryButton
-              testID={SummaryTab.leaveKey}
-              label="Salir del proyecto"
-              color={AppColors.persimmon}
-              onPress={() => setLeaving(true)}
-            />
-          </>
+
+        <Text style={styles.label}>Comunidad</Text>
+        <SecondaryButton
+          testID={SummaryTab.commentsKey}
+          label={withCount("Ver comentarios", counts.comments)}
+          onPress={() => navigation.navigate("ProjectComments", { project })}
+        />
+        {/* Solo el lider decide quien entra. */}
+        {vm.isLeader ? (
+          <SecondaryButton
+            testID={SummaryTab.applicantsKey}
+            label={withCount("Revisar solicitudes", counts.pending)}
+            onPress={() => navigation.navigate("Applicants", { project })}
+          />
         ) : null}
-        <View style={styles.gapXl} />
+
+        <Text style={styles.label}>Herramientas del equipo</Text>
+        <TeamTools project={project} />
+
+        <Text style={styles.label}>Miembros del equipo</Text>
+        <View>
+          {vm.members.map((member, i) => (
+            <View key={`${member.id}-${i}`} style={styles.memberRow}>
+              <MemberAvatar name={member.name} />
+              <View style={styles.memberText}>
+                <Text style={AppTypography.itemTitle}>{member.name}</Text>
+                <Text style={AppTypography.bodySmall}>
+                  {member.academicProgram.length === 0 ? roleOf(member) : `${member.academicProgram} · ${roleOf(member)}`}
+                </Text>
+              </View>
+              {vm.isLeader && !member.isLeader ? (
+                <Pressable
+                  testID={SummaryTab.removeKey(member.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remover a ${member.name}`}
+                  hitSlop={AppTokens.gapM}
+                  onPress={() => setRemoving(member)}
+                >
+                  <Text style={styles.remove}>Remover</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.label}>{`Reclutamiento · ${project.recruitmentOpen ? "Abierto" : "Cerrado"}`}</Text>
+        <Text style={AppTypography.bodyMedium}>
+          {spotsLeft > 0
+            ? `Quedan ${spotsLeft} ${spotsLeft === 1 ? "cupo" : "cupos"} de ${project.maxMembers}.`
+            : "Sin cupos disponibles."}
+        </Text>
+
         <WorkspacePollsBlock project={project} />
+
+        {vm.canLeave ? (
+          <SecondaryButton
+            testID={SummaryTab.leaveKey}
+            label="Salir del proyecto"
+            onPress={() => setLeaving(true)}
+            style={styles.leave}
+          />
+        ) : null}
       </ScrollView>
       <LeaveProjectSheet visible={leaving} onDismiss={() => setLeaving(false)} />
       <RemoveMemberSheet member={removing} onDismiss={() => setRemoving(null)} />
@@ -98,18 +107,29 @@ export function SummaryTab() {
 }
 
 SummaryTab.key = "workspace.summary";
+SummaryTab.commentsKey = "workspace.summary.comments";
+SummaryTab.applicantsKey = "workspace.summary.applicants";
 SummaryTab.leaveKey = "workspace.summary.leave";
 SummaryTab.removeKey = (memberId: string) => `workspace.summary.remove.${memberId}`;
 
 const styles = StyleSheet.create({
-  list: { padding: AppTokens.gapL },
-  gapS: { height: AppTokens.gapS },
-  gapM: { height: AppTokens.gapM },
-  gapXl: { height: AppTokens.gapXl },
-  memberRow: { flexDirection: "row", alignItems: "center", marginBottom: AppTokens.gapM },
-  memberText: { flex: 1, marginLeft: AppTokens.gapM },
-  // La tarjeta va dentro de la lista, que ya tiene su margen: solo se deja
-  // sitio para la sombra.
-  cardMargin: { marginLeft: 0, marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.shadowOffset },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  list: {
+    paddingVertical: AppTokens.gapL,
+    paddingLeft: AppTokens.screenPadding,
+    // Se deja lugar para la sombra dura de los botones.
+    paddingRight: AppTokens.screenPadding + AppTokens.shadowOffset,
+    gap: AppTokens.gapM,
+  },
+  label: { ...AppTypography.blockLabel, marginTop: AppTokens.gapS },
+  memberRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: AppTokens.gapM,
+    paddingVertical: AppTokens.gapM,
+    borderBottomWidth: AppTokens.hairline,
+    borderBottomColor: AppColors.divider,
+  },
+  memberText: { flex: 1 },
+  remove: { ...AppTypography.small, color: AppColors.orange },
+  leave: { marginTop: AppTokens.gapM },
 });

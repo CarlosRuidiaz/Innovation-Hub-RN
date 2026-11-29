@@ -42,6 +42,9 @@ export class DummyData {
 
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
+  // El chat del equipo y las fotos, que no van a Roble.
+  teamMessages: Row[] = [];
+  projectImages: Row[] = [];
 
   // Quien tiene la sesion abierta, o `null`.
   session: Row | null = null;
@@ -391,6 +394,24 @@ export class DummyData {
       file_name: "ficha-tecnica.pdf",
       created_at: this.at(-4 * day),
     });
+    this.teamMessages.push(
+      {
+        _id: "tm1",
+        project_id: "3",
+        author_id: "u5",
+        author_name: "Líder del proyecto",
+        text: "¡Bienvenidos! Este es el espacio para coordinarnos, compartir ideas y avanzar juntos.",
+        created_at: this.at(-2 * day),
+      },
+      {
+        _id: "tm2",
+        project_id: "3",
+        author_id: "1",
+        author_name: "Carlos Ruidíaz",
+        text: "¡Gracias! Puedo comenzar con la calibración del sensor.",
+        created_at: this.at(-1 * day),
+      },
+    );
 
     this.applicationMessages.push({
       _id: "am1",

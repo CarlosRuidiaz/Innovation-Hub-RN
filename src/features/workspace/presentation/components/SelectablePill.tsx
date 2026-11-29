@@ -10,7 +10,7 @@ import { AppColors, AppTokens } from "@/src/theme/tokens";
 export function SelectablePill({
   label,
   selected,
-  selectedColor = AppColors.persimmon,
+  selectedColor = AppColors.primary,
   onPress,
   testID,
 }: {
@@ -28,7 +28,7 @@ export function SelectablePill({
       onPress={onPress}
       style={styles.touch}
     >
-      <Pill label={label} background={selected ? selectedColor : AppColors.card} />
+      <Pill label={label} background={selected ? selectedColor : AppColors.surface} />
     </Pressable>
   );
 }

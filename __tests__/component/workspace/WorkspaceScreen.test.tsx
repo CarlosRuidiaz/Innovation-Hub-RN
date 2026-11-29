@@ -17,6 +17,7 @@ import { newProgressUpdate } from "@/src/features/workspace/domain/entities/Prog
 import { WorkspaceRepository } from "@/src/features/workspace/domain/repositories/WorkspaceRepository";
 import { LeaveProjectSheet } from "@/src/features/workspace/presentation/components/LeaveProjectSheet";
 import { RemoveMemberSheet } from "@/src/features/workspace/presentation/components/RemoveMemberSheet";
+import { StageSelector } from "@/src/features/workspace/presentation/components/StageSelector";
 import { SummaryTab } from "@/src/features/workspace/presentation/components/SummaryTab";
 import WorkspaceScreen from "@/src/features/workspace/presentation/screens/WorkspaceScreen";
 import { renderScreen } from "@/__tests__/support/renderScreen";
@@ -131,12 +132,13 @@ describe("WorkspaceScreen · salir del proyecto", () => {
     expect(screen.queryByText("Salir del proyecto")).toBeNull();
   });
 
-  it('pide confirmacion, y "Quedarme" no cambia nada', async () => {
+  it('pide confirmacion, y "Volver" no cambia nada', async () => {
     await abrir({ perfil: mariana, preparar: aceptarAMariana });
 
     fireEvent.press(await screen.findByTestId(SummaryTab.leaveKey));
     expect(await screen.findByText("¿Salir del proyecto?")).toBeTruthy();
 
+    expect(screen.getByText(/el equipo quedará en 1 de 4 miembros/)).toBeTruthy();
     fireEvent.press(screen.getByTestId(LeaveProjectSheet.stayKey));
     await waitFor(() => expect(screen.queryByText("¿Salir del proyecto?")).toBeNull());
 
@@ -198,34 +200,38 @@ describe("WorkspaceScreen · remover y cambiar la etapa", () => {
     await abrir({ perfil: lider });
     await screen.findByText("Miembros del equipo");
 
-    // Las seis etapas a la vista como pildoras.
+    // «Cambiar» abre la hoja con las seis etapas.
+    fireEvent.press(screen.getByTestId(StageSelector.changeKey));
     for (const etapa of ["Idea", "Formando equipo", "Investigación", "Prototipo", "Pruebas", "Terminado"]) {
       expect(screen.getAllByText(etapa).length).toBeGreaterThan(0);
     }
 
-    fireEvent.press(screen.getByText("Prototipo"));
+    fireEvent.press(screen.getByTestId(StageSelector.stageKey("prototype")));
 
-    await waitFor(async () => expect((await proyecto()).stage).toBe("prototype"));
-    // La cabecera de la pantalla ya muestra la etapa nueva.
-    await waitFor(() => expect(screen.getAllByText("Prototipo")).toHaveLength(2));
-  });
+    // La hoja se cierra al guardar y el Resumen ya muestra la etapa nueva.
+    await waitFor(() => expect(screen.queryByTestId(StageSelector.stageKey("idea"))).toBeNull(), { timeout: 10000 });
+    expect(screen.getAllByText("Prototipo")).toHaveLength(1);
+    expect((await proyecto()).stage).toBe("prototype");
+    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
+  }, 15000);
 
   it("un miembro ve la etapa pero no puede cambiarla", async () => {
     await abrir({ perfil: mariana, preparar: aceptarAMariana });
     await screen.findByText("Miembros del equipo");
 
-    // Solo la etiqueta actual (en la cabecera y en "Estado actual").
-    expect(screen.getAllByText("Idea")).toHaveLength(2);
+    // Solo la etiqueta actual, en "Estado actual", y sin "Cambiar".
+    expect(screen.getAllByText("Idea")).toHaveLength(1);
+    expect(screen.queryByTestId(StageSelector.changeKey)).toBeNull();
     expect(screen.queryByText("Prototipo")).toBeNull();
     expect(screen.queryByText("Terminado")).toBeNull();
   });
 });
 
 describe("WorkspaceScreen · deslizar para refrescar", () => {
-  it("las tres pestañas tienen su deslizar para refrescar", async () => {
+  it("las cuatro pestañas tienen su deslizar para refrescar", async () => {
     await abrir({ perfil: lider });
 
-    for (const pestania of [0, 1, 2]) {
+    for (const pestania of [0, 1, 2, 3]) {
       irA(pestania);
       expect(screen.UNSAFE_getAllByType(RefreshControl)).toHaveLength(1);
     }

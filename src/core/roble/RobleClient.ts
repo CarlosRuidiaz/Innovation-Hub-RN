@@ -47,6 +47,8 @@ export class RobleClient {
   // T10: los prototipos publicados en la vitrina. La tabla `comments` recibe
   // ademas la columna `kind` (sugerencia o duda).
   static readonly prototypes = "prototypes";
+  // El chat del equipo (docs/tablas-roble.md).
+  static readonly teamMessages = "team_messages";
 
   // El `userId` de la sesion, sacado del token sin ir al servidor.
   get currentUserId(): string | null {

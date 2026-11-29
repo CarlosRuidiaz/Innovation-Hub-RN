@@ -1,16 +1,18 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
-import { Keyboard, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 
-import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
+import { BackButton } from "@/src/core/components/BackButton";
+import { PrimaryButton } from "@/src/core/components/Buttons";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
-import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AuthHeader } from "../components/AuthHeader";
+import { AuthScaffold, TextLink } from "../components/AuthScaffold";
 import { useSession } from "../context/SessionContext";
 import { EMAIL_HINT, emailError, passwordError } from "../validators";
 
-// Entrar con el correo institucional: `login_page.dart`.
+// Entrar con el correo institucional (Figma, «Tarea 1 · Iniciar sesión»).
 export default function LoginScreen() {
   const navigation = useNavigation();
   const session = useSession();
@@ -35,10 +37,13 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView testID={LoginScreen.key} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Innovation Hub</Text>
-        <Text style={styles.subtitle}>Entra con tu correo institucional para ver la cartelera.</Text>
+    <AuthScaffold testID={LoginScreen.key}>
+      {navigation.canGoBack() ? <BackButton round /> : null}
+      <View style={styles.body}>
+        <AuthHeader
+          title="Iniciar sesión"
+          subtitle="Usa el mismo correo y contraseña con los que entras a los servicios de la universidad."
+        />
         <View style={styles.fields}>
           <TextField
             testID={LoginScreen.emailFieldKey}
@@ -60,20 +65,31 @@ export default function LoginScreen() {
             onSubmitEditing={submit}
             error={errors.password}
           />
+          <View style={styles.forgot}>
+            <TextLink
+              testID={LoginScreen.forgotPasswordKey}
+              label="¿Olvidaste tu contraseña?"
+              underline={false}
+              onPress={() => navigation.navigate("RecoverPassword")}
+            />
+          </View>
         </View>
         <PrimaryButton
           testID={LoginScreen.submitButtonKey}
-          label={session.isLoading ? "Entrando..." : "Entrar"}
-          onPress={session.isLoading ? undefined : submit}
+          label="Entrar"
+          loading={session.isLoading}
+          onPress={submit}
         />
-        <SecondaryButton
-          testID={LoginScreen.createAccountButtonKey}
-          label="Crear cuenta"
-          onPress={() => navigation.navigate("Signup")}
-          style={styles.secondary}
-        />
-      </ScrollView>
-    </SafeAreaView>
+        <Text style={styles.help}>¿Problemas para entrar? Escribe a soporte@uninorte.edu.co</Text>
+        <View style={styles.footer}>
+          <TextLink
+            testID={LoginScreen.createAccountButtonKey}
+            label="¿No tienes cuenta? Regístrate"
+            onPress={() => navigation.navigate("Signup")}
+          />
+        </View>
+      </View>
+    </AuthScaffold>
   );
 }
 
@@ -84,12 +100,12 @@ LoginScreen.emailFieldKey = "TextFormFieldLoginEmail";
 LoginScreen.passwordFieldKey = "TextFormFieldLoginPassword";
 LoginScreen.submitButtonKey = "ButtonLoginSubmit";
 LoginScreen.createAccountButtonKey = "ButtonLoginCreateAccount";
+LoginScreen.forgotPasswordKey = "ButtonLoginForgotPassword";
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: AppColors.paper },
-  container: { flexGrow: 1, justifyContent: "center", padding: AppTokens.gapXl },
-  title: { ...AppTypography.headlineMedium, textAlign: "center" },
-  subtitle: { ...AppTypography.bodyMedium, textAlign: "center", marginTop: AppTokens.gapS },
-  fields: { gap: AppTokens.gapM, marginVertical: AppTokens.gapXl },
-  secondary: { marginTop: AppTokens.gapS },
+  body: { flex: 1, justifyContent: "center" },
+  fields: { gap: AppTokens.gapM, marginBottom: AppTokens.gapXl },
+  forgot: { alignItems: "flex-end" },
+  help: { ...AppTypography.bodySmall, textAlign: "center", marginTop: AppTokens.gapL },
+  footer: { alignItems: "center", marginTop: AppTokens.gapS },
 });

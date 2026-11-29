@@ -81,4 +81,5 @@ La app Flutter sigue en uso sobre el mismo proyecto de Roble. Por eso:
   mismo que su `toJsonNoId` (listas como texto JSON, fechas en hora local sin zona) y sus pruebas lo comparan.
 - El perfil del estudiante viaja en el `extra` de la cuenta con los nombres que lee Flutter
   (`academicProgram`, `semester`, `skills`, `bio`).
-- Lo nuevo va en tablas nuevas: `project_types` y `application_messages`.
+- Lo nuevo va en tablas nuevas: `project_types`, `application_messages` y `team_messages`
+  (ver [`docs/tablas-roble.md`](docs/tablas-roble.md)).

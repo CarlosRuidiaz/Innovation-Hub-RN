@@ -7,6 +7,8 @@ import { Application, newApplication } from "@/src/features/application/domain/e
 import { ApplicationRepository } from "@/src/features/application/domain/repositories/ApplicationRepository";
 import { AuthRepository } from "@/src/features/auth/domain/repositories/AuthRepository";
 import ApplicantsScreen from "@/src/features/management/presentation/screens/ApplicantsScreen";
+import ApplicantProfileScreen from "@/src/features/management/presentation/screens/ApplicantProfileScreen";
+import MemberJoinedScreen from "@/src/features/management/presentation/screens/MemberJoinedScreen";
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import { Project, newProject } from "@/src/features/project/domain/entities/Project";
@@ -40,6 +42,7 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
 
     const appRepo = fake<ApplicationRepository>({
       getApplicationsFor: async (pid) => appsList.filter((a) => a.projectId === pid),
+      getMyApplications: async () => [],
       decide: async (id, decision) => {
         const found = appsList.find((a) => a.id === id);
         if (found) found.status = decision;
@@ -74,7 +77,10 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
       .register(TOKENS.AuthRepo, authRepo);
 
     return {
-      render: () => renderScreen(ApplicantsScreen, container, { params: { project: currentProject } }),
+      render: () => renderScreen(ApplicantsScreen, container, {
+        params: { project: currentProject },
+        routes: { MemberJoined: MemberJoinedScreen, ApplicantProfile: ApplicantProfileScreen },
+      }),
       appsList,
       getProject: () => currentProject,
     };
@@ -136,7 +142,7 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     expect(screen.getByText("Diseño UX")).toBeTruthy();
     expect(screen.getByText("Investigación")).toBeTruthy();
     expect(screen.getByText("“Ya hice pruebas de usabilidad en otro proyecto.”")).toBeTruthy();
-    expect(screen.getByText("1 postulaciones pendientes")).toBeTruthy();
+    expect(screen.getByText("1 postulación pendiente")).toBeTruthy();
   });
 
   it("los dos botones llaman a aceptar y rechazar", async () => {
@@ -160,6 +166,68 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     await waitFor(() => {
       expect(appsList[0].status).toBe("accepted");
     });
+    expect(await screen.findByText("¡Daniela se ha unido a tu proyecto!")).toBeTruthy();
+  });
+
+  const pendiente = (id: string, applicantName: string) =>
+    newApplication({
+      id,
+      projectId: "p1",
+      applicantId: `u_${id}`,
+      applicantName,
+      applicantProgram: "Diseño Industrial",
+      applicantSemester: 7,
+      skillsOffered: [],
+    });
+
+  it("los filtros separan las pendientes de las aceptadas", async () => {
+    const aceptada = { ...pendiente("a2", "Andrés Peña"), status: "accepted" as const };
+    const { render } = renderApplicants({ project: baseProject, apps: [pendiente("a1", "Daniela Cárdenas"), aceptada] });
+    render();
+
+    expect(await screen.findByText("Daniela Cárdenas")).toBeTruthy();
+    expect(screen.queryByText("Andrés Peña")).toBeNull();
+    fireEvent.press(screen.getByTestId(ApplicantsScreen.filterKey("accepted")));
+    expect(screen.getByText("Andrés Peña")).toBeTruthy();
+    expect(screen.queryByText("Daniela Cárdenas")).toBeNull();
+  });
+
+  it("quien no es estudiante no muestra semestre", async () => {
+    const docente = { ...pendiente("a1", "Laura Gil"), applicantProgram: "Ingeniería", applicantSemester: 0 };
+    const { render } = renderApplicants({ project: baseProject, apps: [docente] });
+    render();
+
+    expect(await screen.findByText("Ingeniería")).toBeTruthy();
+    expect(screen.queryByText(/semestre/)).toBeNull();
+    fireEvent.press(screen.getByTestId("Accept_a1"));
+    expect(await screen.findByText("¡Laura se ha unido a tu proyecto!")).toBeTruthy();
+    expect(screen.queryByText(/Estudiante de/)).toBeNull();
+  });
+
+  it("con el equipo lleno no se puede aceptar", async () => {
+    const { render, appsList } = renderApplicants({
+      project: { ...baseProject, currentMembers: 6 },
+      apps: [pendiente("a1", "Daniela Cárdenas")],
+    });
+    render();
+
+    const accept = await screen.findByTestId("Accept_a1");
+    expect(accept.props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(accept);
+    expect(appsList[0].status).toBe("pending");
+    expect(screen.getByTestId("Reject_a1").props.accessibilityState.disabled).toBe(false);
+  });
+
+  it("el perfil del solicitante deja rechazar", async () => {
+    const { render, appsList } = renderApplicants({ project: baseProject, apps: [pendiente("a1", "Daniela Cárdenas")] });
+    render();
+
+    fireEvent.press(await screen.findByTestId(ApplicantsScreen.openKey("a1")));
+    expect(await screen.findByText("Solicitante")).toBeTruthy();
+    const reject = await screen.findByTestId(ApplicantProfileScreen.rejectKey);
+    await waitFor(() => expect(reject.props.accessibilityState.disabled).toBe(false));
+    fireEvent.press(reject);
+    await waitFor(() => expect(appsList[0].status).toBe("rejected"));
   });
 
   it("cerrar reclutamiento pide confirmacion y actualiza", async () => {

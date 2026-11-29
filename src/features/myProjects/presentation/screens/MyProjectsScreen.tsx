@@ -10,20 +10,34 @@ import {
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
 import { PaperCard } from "@/src/core/components/PaperCard";
-import { Pill } from "@/src/core/components/Pill";
+import { Pill, SelectableChip } from "@/src/core/components/Pill";
+import { PillTabs } from "@/src/core/components/PillTabs";
+import { ScreenHeader } from "@/src/core/components/ScreenHeader";
 import { TypeTile } from "@/src/core/components/TypeTile";
-import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { CompactProjectCard } from "../components/CompactProjectCard";
 import { useMyProjectsViewModel } from "../viewmodels/useMyProjectsViewModel";
 
 type Tab = "created" | "participating" | "following";
+type CreatedFilter = "all" | "pending" | "active";
+
+const CREATED_FILTERS: readonly { id: CreatedFilter; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "pending", label: "Pendientes" },
+  { id: "active", label: "Activas" },
+];
+
+const pendingLabel = (n: number) =>
+  n === 0 ? "Sin postulaciones pendientes" : n === 1 ? "1 postulación pendiente" : `${n} postulaciones pendientes`;
 
 export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void }) {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<Tab>("created");
+  const [createdFilter, setCreatedFilter] = useState<CreatedFilter>("all");
 
   const {
     isLoading,
@@ -62,6 +76,13 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
     return inReviewApplications.filter((a) => a.status === "pending").length;
   }, [inReviewApplications]);
 
+  // «Pendientes» son los que tienen postulaciones por decidir; «Activas», los
+  // que no han terminado.
+  const createdBy = (filter: CreatedFilter) =>
+    createdProjects.filter((p) =>
+      filter === "pending" ? pendingFor(p.id) > 0 : filter === "active" ? p.stage !== "finished" : true,
+    );
+
   const handleExplore = () => {
     if (onExplore) {
       onExplore();
@@ -72,41 +93,13 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
   };
 
   return (
-    <View testID={MyProjectsScreen.key} style={styles.flex}>
-      <View style={styles.tabBar}>
-        <Pressable
-          testID={MyProjectsScreen.createdTabKey}
-          onPress={() => setActiveTab("created")}
-          style={styles.tabItem}
-        >
-          <Text style={[styles.tabText, activeTab === "created" && styles.tabTextActive]}>
-            Creados por mí
-          </Text>
-          {activeTab === "created" ? <View style={styles.tabIndicator} /> : null}
-        </Pressable>
-
-        <Pressable
-          testID={MyProjectsScreen.participatingTabKey}
-          onPress={() => setActiveTab("participating")}
-          style={styles.tabItem}
-        >
-          <Text style={[styles.tabText, activeTab === "participating" && styles.tabTextActive]}>
-            Donde participo
-          </Text>
-          {activeTab === "participating" ? <View style={styles.tabIndicator} /> : null}
-        </Pressable>
-
-        <Pressable
-          testID={MyProjectsScreen.followingTabKey}
-          onPress={() => setActiveTab("following")}
-          style={styles.tabItem}
-        >
-          <Text style={[styles.tabText, activeTab === "following" && styles.tabTextActive]}>
-            Siguiendo
-          </Text>
-          {activeTab === "following" ? <View style={styles.tabIndicator} /> : null}
-        </Pressable>
-      </View>
+    <SafeAreaView edges={["top"]} testID={MyProjectsScreen.key} style={styles.flex}>
+      <ScreenHeader title="Mis proyectos" back={false} />
+      <PillTabs
+        tabs={TABS}
+        selected={TABS.findIndex((t) => t.id === activeTab)}
+        onSelect={(i) => setActiveTab(TABS[i].id)}
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -114,7 +107,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
           <RefreshControl
             refreshing={isLoading}
             onRefresh={reload}
-            colors={[AppColors.persimmon]}
+            colors={[AppColors.primary]}
           />
         }
       >
@@ -127,7 +120,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
           </View>
         ) : isLoading && createdProjects.length === 0 && participatingProjects.length === 0 ? (
           <View style={styles.centerContainer}>
-            <ActivityIndicator color={AppColors.persimmon} size="large" />
+            <ActivityIndicator color={AppColors.primary} size="large" />
           </View>
         ) : activeTab === "created" ? (
           createdProjects.length === 0 ? (
@@ -141,24 +134,30 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
               </View>
             </View>
           ) : (
-            createdProjects.map((project) => {
-              const pending = pendingFor(project.id);
-              const label = pending === 1 ? "1 pendiente" : `${pending} pendientes`;
-              return (
+            <>
+              <View style={styles.filters}>
+                {CREATED_FILTERS.map((f) => (
+                  <SelectableChip
+                    key={f.id}
+                    testID={MyProjectsScreen.filterKey(f.id)}
+                    label={`${f.label} (${createdBy(f.id).length})`}
+                    selected={createdFilter === f.id}
+                    onPress={() => setCreatedFilter(f.id)}
+                  />
+                ))}
+              </View>
+              {createdBy(createdFilter).length === 0 ? (
+                <Text style={styles.filterEmpty}>No tienes proyectos con este filtro.</Text>
+              ) : null}
+              {createdBy(createdFilter).map((project) => (
                 <CompactProjectCard
                   key={project.id}
                   project={project}
                   onTap={() => navigation.navigate("ProjectDetail", { project })}
-                  trailing={
-                    <Pill
-                      label={label}
-                      background={AppColors.card}
-                      foreground={pending > 0 ? AppColors.persimmon : AppColors.secondary}
-                    />
-                  }
+                  bottomWidget={<Pill label={pendingLabel(pendingFor(project.id))} foreground={AppColors.orange} />}
                 />
-              );
-            })
+              ))}
+            </>
           )
         ) : activeTab === "participating" ? (
           inReviewApplications.length === 0 && participatingProjects.length === 0 ? (
@@ -173,7 +172,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
               {inReviewApplications.length > 0 ? (
                 <>
                   <Text style={styles.sectionHeader}>
-                    {`TUS POSTULACIONES · ${pendingReviewCount} EN REVISIÓN`}
+                    {`Tus postulaciones · ${pendingReviewCount} en revisión`}
                   </Text>
                   <PaperCard margin={styles.postulacionesCardMargin} padding={0}>
                     {inReviewApplications.map((app, index) => {
@@ -201,16 +200,15 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                             <View style={styles.postulacionPillWrapper}>
                               {app.status === "pending" ? (
                                 <Pill
-                                  label="EN REVISIÓN"
-                                  background={AppColors.gold}
-                                  foreground={AppColors.ink}
+                                  label="En revisión"
+                                  background={AppColors.lavender}
+                                  foreground={AppColors.accent}
                                 />
                               ) : (
                                 <Pill
-                                  label="NO ACEPTADA"
-                                  background={AppColors.card}
-                                  foreground={AppColors.secondary}
-                                  borderColor={AppColors.secondary}
+                                  label="No aceptada"
+                                  background={AppColors.divider}
+                                  foreground={AppColors.muted}
                                 />
                               )}
                             </View>
@@ -219,7 +217,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                           <MaterialIcons
                             name="chevron-right"
                             size={AppTokens.iconSize}
-                            color={AppColors.secondary}
+                            color={AppColors.muted}
                           />
                         </Pressable>
                       );
@@ -228,18 +226,18 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
                 </>
               ) : null}
 
-              {participatingProjects.length > 0 ? (
-                <>
-                  <Text style={styles.sectionHeader}>TUS EQUIPOS</Text>
-                  {participatingProjects.map((project) => (
-                    <CompactProjectCard
-                      key={project.id}
-                      project={project}
-                      onTap={() => navigation.navigate("ProjectDetail", { project })}
-                    />
-                  ))}
-                </>
-              ) : null}
+              {participatingProjects.map((project) => (
+                <CompactProjectCard
+                  key={project.id}
+                  project={project}
+                  onTap={() => navigation.navigate("ProjectDetail", { project })}
+                  bottomWidget={
+                    project.skillsWanted.length > 0 ? (
+                      <Text style={styles.wanted}>{`Busca: ${project.skillsWanted.join(" · ")}`}</Text>
+                    ) : null
+                  }
+                />
+              ))}
             </View>
           )
         ) : followingProjects.length === 0 ? (
@@ -259,7 +257,7 @@ export default function MyProjectsScreen({ onExplore }: { onExplore?: () => void
           ))
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -268,38 +266,23 @@ MyProjectsScreen.createdTabKey = "TabCreados";
 MyProjectsScreen.participatingTabKey = "TabParticipo";
 MyProjectsScreen.followingTabKey = "TabSiguiendo";
 
+MyProjectsScreen.filterKey = (filter: CreatedFilter) => `FiltroCreados-${filter}`;
+
+const TABS: readonly { id: Tab; label: string; testID: string }[] = [
+  { id: "created", label: "Creados por mí", testID: MyProjectsScreen.createdTabKey },
+  { id: "participating", label: "Donde participo", testID: MyProjectsScreen.participatingTabKey },
+  { id: "following", label: "Siguiendo", testID: MyProjectsScreen.followingTabKey },
+];
+
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: AppColors.paper },
-  tabBar: {
+  flex: { flex: 1, backgroundColor: AppColors.background },
+  filters: {
     flexDirection: "row",
-    backgroundColor: AppColors.paper,
-    borderBottomWidth: AppTokens.hairline,
-    borderBottomColor: AppColors.ink,
+    flexWrap: "wrap",
+    gap: AppTokens.gapS,
+    paddingHorizontal: AppTokens.screenPadding,
   },
-  tabItem: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: AppTokens.gapM,
-    position: "relative",
-  },
-  tabText: {
-    ...AppTypography.tab,
-    color: AppColors.secondary,
-  },
-  tabTextActive: {
-    color: AppColors.ink,
-    fontFamily: AppFonts.bodyBold,
-  },
-  tabIndicator: {
-    position: "absolute",
-    bottom: -AppTokens.hairline,
-    left: AppTokens.gapL,
-    right: AppTokens.gapL,
-    height: AppTokens.navIndicatorHeight,
-    backgroundColor: AppColors.persimmon,
-    borderRadius: AppTokens.navIndicatorRadius,
-  },
+  filterEmpty: { ...AppTypography.bodyMedium, color: AppColors.muted, paddingHorizontal: AppTokens.screenPadding },
   scrollContent: {
     paddingVertical: AppTokens.gapL,
     gap: AppTokens.gapM,
@@ -325,16 +308,11 @@ const styles = StyleSheet.create({
   sectionGroup: {
     gap: AppTokens.gapM,
   },
-  sectionHeader: {
-    ...AppTypography.bodySmall,
-    textTransform: "uppercase",
-    fontFamily: AppFonts.bodyBold,
-    letterSpacing: AppTokens.labelLetterSpacing,
-    paddingHorizontal: AppTokens.gapL,
-    color: AppColors.secondary,
-  },
+  sectionHeader: { ...AppTypography.blockLabel, paddingHorizontal: AppTokens.screenPadding },
+  wanted: { ...AppTypography.small, color: AppColors.ink },
   postulacionesCardMargin: {
-    marginHorizontal: AppTokens.gapL,
+    marginLeft: AppTokens.screenPadding,
+    marginRight: AppTokens.screenPadding + AppTokens.shadowOffset,
     marginBottom: AppTokens.gapM,
   },
   postulacionRow: {
@@ -345,19 +323,18 @@ const styles = StyleSheet.create({
   },
   postulacionDivider: {
     borderBottomWidth: AppTokens.hairline,
-    borderBottomColor: AppColors.hatch,
+    borderBottomColor: AppColors.divider,
   },
   postulacionInfo: {
     flex: 1,
     gap: AppTokens.gapXs,
   },
   postulacionTitle: {
-    ...AppTypography.titleMedium,
-    fontFamily: AppFonts.displayBold,
+    ...AppTypography.itemTitle,
   },
   postulacionSkills: {
     ...AppTypography.bodySmall,
-    color: AppColors.secondary,
+    color: AppColors.muted,
   },
   postulacionPillWrapper: {
     alignSelf: "flex-start",

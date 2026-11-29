@@ -24,6 +24,10 @@ export class AuthRemoteDataSource implements AuthDataSource {
     return this.client.db.register({ ...params, autoLogin: true });
   }
 
+  async forgotPassword(email: string) {
+    await this.client.db.forgotPassword({ email });
+  }
+
   logout() {
     return this.client.db.logout();
   }

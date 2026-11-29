@@ -27,9 +27,9 @@ export function useRefreshControl(onRefresh: () => Promise<void>) {
     <RefreshControl
       refreshing={refreshing}
       onRefresh={handleRefresh}
-      colors={[AppColors.persimmon]}
-      tintColor={AppColors.persimmon}
-      progressBackgroundColor={AppColors.card}
+      colors={[AppColors.primary]}
+      tintColor={AppColors.primary}
+      progressBackgroundColor={AppColors.surface}
     />
   );
 }

@@ -25,6 +25,8 @@ describe("ProfileMapper", () => {
       semester: 5,
       skills: ["Desarrollo web", "Python"],
       bio: null,
+      role: null,
+      photoUri: null,
     });
   });
 
