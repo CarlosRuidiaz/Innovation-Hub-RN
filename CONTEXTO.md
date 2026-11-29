@@ -83,6 +83,8 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T06 (hecha, PR #6, con el PR #7):** el **Inicio** tiene la K de KORA y las pestañas en píldora; el bloque de la comunidad y el banner de la vitrina en `primary`. Las tarjetas dicen **«Ya te postulaste · En revisión»**, **«Postulación no aceptada»** o **«Ya eres parte del equipo»**, y tu propio proyecto ya no aparece en el inicio. **Explorar** tiene el campo de búsqueda y el botón «Filtros» con el círculo naranja. **Filtros** tiene su propia cabecera, las 17 habilidades, sin «Categoría», y un grupo nuevo **«Ordenar por»** (Más recientes, Más apoyadas, Buscan equipo). Revisado en web con `npm run start:local` frente a Figma.
 - **T09 (hecha, PR #7):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. Las fotos se guardan solo en el dispositivo; el chat, en la tabla `team_messages` de Roble.
 
+- **T08 (en revisión, rama `feat/kora-crear-idea`):** **Nueva idea de proyecto** con la cabecera KORA y la barra de avance naranja de 7 campos; secciones «01 Lo esencial», «02 El equipo que buscas» y «03 Dale contexto (opcional)»; los seis tipos con «Otros»; la fecha de creación; las habilidades se eligen de la lista única de 17 en una hoja («+ Agregar habilidad»); fotos con `expo-image-picker` que quedan en la **Galería** del proyecto; **Guardar borrador** funciona (se recupera al volver). **Idea publicada** («Tu idea ya está en KORA») con el resumen y los dos botones. Revisado en web con `npm run start:local` frente a Figma.
+
 ### Siguiente paso recomendado
 
 T03, T04, T05, T06 y T09 ya están en `main`. Quedan libres **T08**, **T11**, **T12** y **T13** (T07 y T10 están en curso). T10, T11 y T12 conectan su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes entre tareas (sección 6.2).
@@ -100,7 +102,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T05 | Entrar, registro y perfil por pasos (Tareas 1 y 2 de Figma), habilidades desde la lista única de 17 | `src/features/auth/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T06 | Inicio: Para tus habilidades, Explorar, Filtros (17 habilidades) y estado de postulación en las tarjetas | `src/features/project/` | T03 | Hecha | Juan Diego Rojas | `feat/kora-auth-inicio` |
 | T07 | **Detalle de proyecto único** (plantilla de la Tarea 3) para todos los proyectos, sin financiación, con Apoyar; hoja Postularme, estados de postulación y comentarios de la idea | `src/features/project/`, `src/features/application/` | T03 | En curso | Teffx410 | `feat/kora-detalle` |
-| T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En curso | Juan Diego Rojas | `feat/kora-crear-idea` |
+| T08 | Crear idea (selector de tipo con «Otros», habilidades desde la lista, fotos) e Idea publicada | `src/features/project/` | T03 | En revisión | Juan Diego Rojas | `feat/kora-crear-idea` |
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
@@ -139,6 +141,11 @@ Formato:
 - Falta, en orden: (1) pantalla **Publicar prototipo**, que necesita `expo-image-picker` y el botón de `TeamTools.tsx` de T09 (se espera el merge de T09, decidido el 2026-11-28); (2) «Ver todos los comentarios» debe abrir `ProjectComments` de T09 cuando se fusione (hoy baja a los comentarios); (3) probar publicar un prototipo contra Roble cuando exista la pantalla; (4) pull request con capturas. Crear encuesta ya se revisó en el navegador contra Roble (sin publicar).
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
+#### T08 · Crear idea e Idea publicada (Juan Diego Rojas, `feat/kora-crear-idea`, 2026-11-28)
+- Hecho: `CreateIdeaScreen` e `IdeaPublishedScreen` con el diseño KORA; hooks `useIdeaDraft` (borrador en el dispositivo) y `useSaveIdeaPhotos` (fotos a la Galería de T09) en `project/presentation/viewmodels`. `TextField` acepta `editable`. Pruebas nuevas en `__tests__/component/project/CrearIdeaKora.test.tsx`. `typecheck`, `lint` y `test:ci` en verde.
+- Falta: revisión y merge, con capturas junto a Figma en el PR.
+- Para retomar: las fotos de la idea viven en el dispositivo (`LocalRows` de la Galería), como las de T09; cuando Roble tenga bucket, se suben desde `useSaveIdeaPhotos`.
+
 ### 6.2 Pendientes entre tareas
 
 Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
@@ -162,6 +169,10 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Las fotos de Crear idea se guardan en la **Galería** del proyecto recién creado, con el título de la idea | El proyecto no tiene campo de imágenes y Roble no guarda archivos; la Galería de T09 ya guarda fotos en el dispositivo | Juan Diego Rojas (T08) |
+| 2026-11-28 | «Guardar borrador» guarda el formulario en el dispositivo y lo recupera al abrir Crear idea; se borra al publicar | En Flutter el botón no hacía nada; un botón que no hace nada confunde | Juan Diego Rojas (T08) |
+| 2026-11-28 | «Fecha de creación» se muestra sin poder editarse: es el día en que se publica | La fecha de creación la pone el sistema; dejarla editable permitiría fechas falsas | Juan Diego Rojas (T08) |
+| 2026-11-28 | `TextField` (core) acepta `editable` | Para mostrar la fecha de creación con la forma de un campo | Juan Diego Rojas (T08) |
 | 2026-11-28 | El semestre de quien se postula solo se muestra si es mayor que 0; sin él, «¡Se ha unido!» no dice «Estudiante de…» | Con los roles de T05, solo el estudiante tiene semestre | Claudia Elias (T09) |
 | 2026-11-28 | Tu propio proyecto no sale en el inicio (ni en Para tus habilidades ni en Explorar), pero sí cuenta en las cifras de la comunidad | Así lo pide `decisiones-de-producto.md`; las cifras son de toda la comunidad | Juan Diego Rojas (T06) |
 | 2026-11-28 | En Filtros, «Más recientes» y «Más apoyadas» se excluyen entre sí y no cuentan como filtro; «Buscan equipo» sí es filtro (el mismo de la cifra de Explorar). «Más apoyadas» usa el contador ♡ de hoy (seguidores) hasta que exista Apoyar | Figma los pone juntos en «Ordenar por» y cuenta «Aplicar 3 filtros» sin el orden. La categoría (tags) sale de los filtros porque Figma ya no la tiene | Juan Diego Rojas (T06) |

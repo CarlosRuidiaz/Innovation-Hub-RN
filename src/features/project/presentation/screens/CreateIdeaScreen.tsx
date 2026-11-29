@@ -1,13 +1,15 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
-import { PaperCard } from "@/src/core/components/PaperCard";
-import { Pill } from "@/src/core/components/Pill";
-import { stageColorOf, stageLabelOf } from "@/src/core/components/StageChip";
+import { SelectableChip } from "@/src/core/components/Pill";
+import { ScreenHeader } from "@/src/core/components/ScreenHeader";
+import { stageLabelOf } from "@/src/core/components/StageChip";
 import { TextField } from "@/src/core/components/TextField";
 import { InnovationTypeKey, innovationTypes, skills as skillsCatalog, tags as tagsCatalog } from "@/src/core/catalogs";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
@@ -17,6 +19,10 @@ import { newProject } from "@/src/features/project/domain/entities/Project";
 import { PROJECT_STAGES, ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
 import { InnovationTypeChip } from "@/src/features/project/presentation/components/InnovationTypeChip";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
+import { IdeaDraft, useIdeaDraft } from "@/src/features/project/presentation/viewmodels/useIdeaDraft";
+import { useSaveIdeaPhotos } from "@/src/features/project/presentation/viewmodels/useSaveIdeaPhotos";
+import { Thumbnail } from "@/src/features/workspace/presentation/components/Thumbnail";
+import { pickImages } from "@/src/features/workspace/presentation/pickImages";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
@@ -25,14 +31,24 @@ const REQUIRED_FIELDS = 7;
 // El lider ya es uno: el equipo minimo es de dos.
 const MIN_MEMBERS = 2;
 
-// Pantalla 10: crear una idea de proyecto. Reemplaza a `create_idea_page.dart`.
+const longDate = (d: Date) => d.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
+
+// Crear una idea de proyecto (Figma, «Tarea 4 · Crear idea» y «fotos
+// añadidas»). Reemplaza a `create_idea_page.dart`.
 //
-// El programa y el lider salen del perfil de la sesion, como en Flutter.
+// El programa y el lider salen del perfil de la sesion, como en Flutter. Las
+// habilidades se eligen de la lista unica en una hoja («+ Agregar habilidad»),
+// y las fotos quedan en la Galeria del proyecto: Roble no guarda archivos, asi
+// que viven en el dispositivo de quien las eligio. «Guardar borrador» deja lo
+// escrito en el dispositivo y el formulario lo recupera al volver.
 export default function CreateIdeaScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
   const { profile } = useProfile();
   const { createProject } = useProjects();
   const snackbar = useSnackbar();
+  const draft = useIdeaDraft();
+  const savePhotos = useSaveIdeaPhotos();
 
   const [title, setTitle] = useState("");
   const [innovationType, setInnovationType] = useState<InnovationTypeKey | null>(null);
@@ -42,9 +58,32 @@ export default function CreateIdeaScreen() {
   const [maxMembers, setMaxMembers] = useState(MIN_MEMBERS);
   const [skillsWanted, setSkillsWanted] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [showSkills, setShowSkills] = useState(false);
   // Mientras la peticion esta en vuelo el boton se apaga: un segundo toque con
   // la red lenta crearia la misma idea dos veces.
   const [publishing, setPublishing] = useState(false);
+  const [createdAt] = useState(() => new Date());
+
+  // Un borrador guardado vuelve a llenar el formulario.
+  useEffect(() => {
+    let alive = true;
+    draft.load().then((saved) => {
+      if (!alive || saved == null) return;
+      setTitle(saved.title);
+      setInnovationType(saved.innovationType);
+      setProblem(saved.problem);
+      setDescription(saved.description);
+      setSelectedStage(saved.stage);
+      setMaxMembers(Math.max(saved.maxMembers, MIN_MEMBERS));
+      setSkillsWanted(saved.skillsWanted);
+      setSelectedTags(saved.tags);
+      setPhotos(saved.photos);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [draft]);
 
   const completed =
     (title.trim() ? 1 : 0) +
@@ -62,6 +101,33 @@ export default function CreateIdeaScreen() {
     setList((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
 
   const notify = (message: string) => snackbar(message, { title: "Publicar idea" });
+
+  async function addPhotos() {
+    const uris = await pickImages();
+    if (uris.length === 0) return;
+    setPhotos((prev) => [...prev, ...uris.filter((u) => !prev.includes(u))]);
+    snackbar(uris.length === 1 ? "1 imagen añadida" : `${uris.length} imágenes añadidas`);
+  }
+
+  async function saveDraft() {
+    const current: IdeaDraft = {
+      title,
+      innovationType,
+      problem,
+      description,
+      stage: selectedStage,
+      maxMembers,
+      skillsWanted,
+      tags: selectedTags,
+      photos,
+    };
+    try {
+      await draft.save(current);
+      snackbar("Guardamos tu borrador en este dispositivo.", { title: "Borrador" });
+    } catch {
+      snackbar("No pudimos guardar el borrador.", { title: "Borrador" });
+    }
+  }
 
   async function publish() {
     if (!canPublish || publishing || selectedStage == null || innovationType == null) return;
@@ -86,9 +152,17 @@ export default function CreateIdeaScreen() {
           innovationType,
         }),
       );
-      // La idea quedo publicada aunque su tipo no se haya guardado: se avisa y
-      // se sigue.
+      // La idea quedo publicada aunque su tipo o sus fotos no se hayan
+      // guardado: se avisa y se sigue.
       if (created.innovationType == null) notify("La idea se publicó, pero no se guardó su tipo.");
+      if (photos.length > 0 && created.id) {
+        try {
+          await savePhotos(created.id, created.title, photos);
+        } catch {
+          notify("La idea se publicó, pero no se guardaron sus fotos.");
+        }
+      }
+      await draft.clear().catch(() => undefined);
       // `Get.offAndToNamed` de Flutter: la idea publicada reemplaza al formulario.
       navigation.replace("IdeaPublished", { project: created });
     } catch (e) {
@@ -100,27 +174,21 @@ export default function CreateIdeaScreen() {
   }
 
   return (
-    <View testID={CreateIdeaScreen.key} style={styles.root}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <PaperCard margin={styles.noMargin} padding={AppTokens.gapM}>
-          <View style={styles.progressRow}>
-            <Text style={styles.progressText}>
-              {completed} de {REQUIRED_FIELDS} campos obligatorios
-            </Text>
-            <View style={styles.progressRing}>
-              <Text style={styles.progressFraction}>
-                {completed}/{REQUIRED_FIELDS}
-              </Text>
-            </View>
-          </View>
-        </PaperCard>
+    <View testID={CreateIdeaScreen.key} style={[styles.root, { paddingTop: insets.top }]}>
+      <ScreenHeader title="Nueva idea de proyecto">
+        <Text style={styles.progressText}>
+          {completed} de {REQUIRED_FIELDS} campos obligatorios
+        </Text>
+        <IdeaProgress completed={completed} />
+      </ScreenHeader>
 
-        <Text style={[styles.sectionHeader, styles.sectionGap]}>01 · Lo esencial</Text>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <NumberedSection number="01" title="Lo esencial" />
         <View style={styles.fields}>
           <TextField
             testID={CreateIdeaScreen.titleFieldKey}
             label="Título del proyecto"
-            placeholder="Ej: App de movilidad sostenible para el campus"
+            placeholder="Ej: App de movilidad sostenible"
             value={title}
             onChangeText={setTitle}
           />
@@ -155,27 +223,46 @@ export default function CreateIdeaScreen() {
             value={description}
             onChangeText={setDescription}
             multiline
-            numberOfLines={4}
+            numberOfLines={3}
+          />
+          {/* La pone el sistema al publicar: solo se muestra. */}
+          <TextField
+            testID={CreateIdeaScreen.dateFieldKey}
+            label="Fecha de creación"
+            value={longDate(createdAt)}
+            onChangeText={() => undefined}
+            editable={false}
           />
         </View>
 
-        <Text style={[styles.sectionHeader, styles.sectionGap]}>02 · El equipo que buscas</Text>
-        <ChipGroup label="Habilidades requeridas">
-          {skillsCatalog.map((skill) => (
-            <SelectableChip
-              key={skill}
-              testID={`ChipIdeaSkill-${skill}`}
-              label={skill}
-              selected={skillsWanted.includes(skill)}
-              selectedColor={AppColors.persimmon}
-              onPress={() => toggle(setSkillsWanted, skill)}
-            />
-          ))}
-        </ChipGroup>
+        <NumberedSection number="02" title="El equipo que buscas" />
+        <View style={styles.group}>
+          <Text style={styles.label}>Habilidades requeridas</Text>
+          <View style={styles.chips}>
+            {skillsWanted.map((skill) => (
+              <SelectableChip
+                key={skill}
+                testID={`ChipIdeaSelectedSkill-${skill}`}
+                label={skill}
+                selected
+                onPress={() => toggle(setSkillsWanted, skill)}
+              />
+            ))}
+            <Pressable
+              testID={CreateIdeaScreen.addSkillKey}
+              accessibilityRole="button"
+              onPress={() => setShowSkills(true)}
+              style={styles.addSkill}
+            >
+              <Text style={styles.addSkillLabel}>+ Agregar habilidad</Text>
+            </Pressable>
+          </View>
+        </View>
 
-        <View style={styles.stepperRow}>
-          <Text style={styles.label}>Personas en el equipo</Text>
+        <View style={styles.group}>
+          <Text style={styles.label}>Máximo de miembros</Text>
           <View testID={CreateIdeaScreen.maxMembersFieldKey} style={styles.stepper}>
+            <Text style={styles.stepperHint}>Personas en el equipo</Text>
             <Pressable
               testID={`${CreateIdeaScreen.maxMembersFieldKey}-remove`}
               accessibilityRole="button"
@@ -184,7 +271,11 @@ export default function CreateIdeaScreen() {
               onPress={() => setMaxMembers((m) => m - 1)}
               style={styles.stepButton}
             >
-              <MaterialIcons name="remove" size={AppTokens.iconSize} color={maxMembers <= MIN_MEMBERS ? AppColors.disabledText : AppColors.ink} />
+              <MaterialIcons
+                name="remove"
+                size={AppTokens.iconSizeSmall}
+                color={maxMembers <= MIN_MEMBERS ? AppColors.disabledText : AppColors.ink}
+              />
             </Pressable>
             <Text style={styles.stepperValue}>{maxMembers}</Text>
             <Pressable
@@ -194,147 +285,258 @@ export default function CreateIdeaScreen() {
               onPress={() => setMaxMembers((m) => m + 1)}
               style={styles.stepButton}
             >
-              <MaterialIcons name="add" size={AppTokens.iconSize} color={AppColors.ink} />
+              <MaterialIcons name="add" size={AppTokens.iconSizeSmall} color={AppColors.ink} />
             </Pressable>
           </View>
         </View>
 
         {/* Seleccion unica: tocar otra reemplaza la marcada. */}
-        <ChipGroup label="Etapa actual">
-          {PROJECT_STAGES.map((stage) => (
-            <SelectableChip
-              key={stage}
-              testID={`ChipIdeaStage-${stage}`}
-              label={stageLabelOf(stage)}
-              selected={selectedStage === stage}
-              selectedColor={stageColorOf(stage)}
-              onPress={() => setSelectedStage(stage)}
-            />
-          ))}
-        </ChipGroup>
-
-        <Text style={[styles.sectionHeader, styles.sectionGap]}>03 · Dale contexto · opcional</Text>
-        <ChipGroup label="Tags del proyecto">
-          {tagsCatalog.map((tag) => (
-            <SelectableChip
-              key={tag}
-              testID={`ChipIdeaTag-${tag}`}
-              label={tag}
-              selected={selectedTags.includes(tag)}
-              selectedColor={AppColors.petrol}
-              onPress={() => toggle(setSelectedTags, tag)}
-            />
-          ))}
-        </ChipGroup>
-
-        {/* Las imagenes todavia no se suben, como en Flutter. */}
-        <View style={styles.dropzone}>
-          <MaterialIcons name="cloud-upload" size={AppTokens.emptyIconSize} color={AppColors.secondary} />
-          <Text style={styles.dropzoneText}>Arrastra imágenes o toca para subir</Text>
+        <View style={styles.group}>
+          <Text style={styles.label}>Etapa actual</Text>
+          <View style={styles.chips}>
+            {PROJECT_STAGES.map((stage) => (
+              <SelectableChip
+                key={stage}
+                testID={`ChipIdeaStage-${stage}`}
+                label={stageLabelOf(stage)}
+                selected={selectedStage === stage}
+                onPress={() => setSelectedStage(stage)}
+              />
+            ))}
+          </View>
         </View>
 
-        <View style={styles.buttonRow}>
-          <View style={styles.flex}>
-            {/* Como en Flutter, todavia no guarda nada. */}
-            <SecondaryButton label="Guardar borrador" onPress={() => {}} />
+        <NumberedSection number="03" title="Dale contexto" optional />
+        <View style={styles.group}>
+          <Text style={styles.label}>Tags del proyecto</Text>
+          <View style={styles.chips}>
+            {tagsCatalog.map((tag) => (
+              <SelectableChip
+                key={tag}
+                testID={`ChipIdeaTag-${tag}`}
+                label={tag}
+                selected={selectedTags.includes(tag)}
+                onPress={() => toggle(setSelectedTags, tag)}
+              />
+            ))}
           </View>
-          <View style={styles.flex}>
-            <PrimaryButton
-              testID={CreateIdeaScreen.publishButtonKey}
-              label={publishing ? "Publicando..." : "Publicar"}
-              onPress={canPublish && !publishing ? publish : undefined}
-            />
-          </View>
+        </View>
+
+        <View style={styles.group}>
+          <Text style={styles.label}>Imágenes o adjuntos</Text>
+          {photos.length > 0 ? (
+            <View style={styles.photos}>
+              {photos.map((uri, i) => (
+                <View key={uri}>
+                  <Thumbnail testID={`IdeaPhoto-${i}`} uri={uri} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Quitar imagen"
+                    onPress={() => setPhotos((prev) => prev.filter((p) => p !== uri))}
+                    style={styles.removePhoto}
+                  >
+                    <MaterialIcons name="close" size={AppTokens.iconSizeSmall} color={AppColors.ink} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <Pressable testID={CreateIdeaScreen.photosKey} accessibilityRole="button" onPress={addPhotos} style={styles.dropzone}>
+            <MaterialIcons name="image" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
+            <Text style={styles.dropzoneText}>Arrastra imágenes o toca para subir</Text>
+          </Pressable>
         </View>
       </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: AppTokens.gapL + insets.bottom }]}>
+        <View style={styles.flex}>
+          <SecondaryButton testID={CreateIdeaScreen.draftButtonKey} label="Guardar borrador" onPress={saveDraft} />
+        </View>
+        <View style={styles.flex}>
+          <PrimaryButton
+            testID={CreateIdeaScreen.publishButtonKey}
+            label={publishing ? "Publicando..." : "Publicar"}
+            onPress={canPublish && !publishing ? publish : undefined}
+          />
+        </View>
+      </View>
+
+      <BottomSheet visible={showSkills} onDismiss={() => setShowSkills(false)} title="Habilidades requeridas">
+        <Text style={styles.sheetHelp}>Elige las que necesita tu equipo. Así te encuentran quienes las tienen.</Text>
+        <View style={[styles.chips, styles.sheetChips]}>
+          {skillsCatalog.map((skill) => (
+            <SelectableChip
+              key={skill}
+              testID={`ChipIdeaSkill-${skill}`}
+              label={skill}
+              selected={skillsWanted.includes(skill)}
+              onPress={() => toggle(setSkillsWanted, skill)}
+            />
+          ))}
+        </View>
+        <PrimaryButton testID={CreateIdeaScreen.skillsDoneKey} label="Listo" onPress={() => setShowSkills(false)} />
+      </BottomSheet>
     </View>
   );
 }
 
-// Pildora que se marca al tocarla: el `_selectableChip` de Flutter.
-function SelectableChip({
-  label,
-  selected,
-  selectedColor,
-  onPress,
-  testID,
-}: {
-  label: string;
-  selected: boolean;
-  selectedColor: string;
-  onPress: () => void;
-  testID?: string;
-}) {
+// La barra de avance de la cabecera: naranja sobre blanco con una marca por
+// cada campo obligatorio.
+function IdeaProgress({ completed }: { completed: number }) {
+  const percent = (completed / REQUIRED_FIELDS) * 100;
   return (
-    <Pressable testID={testID} onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}>
-      <Pill label={label} background={selected ? selectedColor : AppColors.card} />
-    </Pressable>
-  );
-}
-
-function ChipGroup({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.chipGroup}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.chips}>{children}</View>
+    <View testID={CreateIdeaScreen.progressKey}>
+      <View
+        style={styles.track}
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: REQUIRED_FIELDS, now: completed }}
+      >
+        <View style={[styles.fill, { width: `${percent}%` }]} />
+      </View>
+      <View style={styles.ticks}>
+        {Array.from({ length: REQUIRED_FIELDS + 1 }, (_, i) => (
+          <View key={i} style={styles.tick} />
+        ))}
+      </View>
     </View>
   );
 }
 
-// Las `Key` de Flutter.
+// «01 Lo esencial»: el numero en Fraunces naranja, el titulo y, si aplica, la
+// pildora «opcional».
+function NumberedSection({ number, title, optional = false }: { number: string; title: string; optional?: boolean }) {
+  return (
+    <View style={styles.section} accessibilityRole="header">
+      <Text style={styles.sectionNumber}>{number}</Text>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {optional ? (
+        <View style={styles.optional}>
+          <Text style={styles.optionalLabel}>opcional</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// Las `Key` de Flutter y las nuevas de KORA.
 CreateIdeaScreen.key = "CreateIdeaPage";
 CreateIdeaScreen.titleFieldKey = "TextFormFieldIdeaTitle";
 CreateIdeaScreen.problemFieldKey = "TextFormFieldIdeaProblem";
 CreateIdeaScreen.descriptionFieldKey = "TextFormFieldIdeaDescription";
+CreateIdeaScreen.dateFieldKey = "TextFormFieldIdeaDate";
 CreateIdeaScreen.maxMembersFieldKey = "FieldIdeaMaxMembers";
 CreateIdeaScreen.publishButtonKey = "ButtonIdeaPublish";
+CreateIdeaScreen.draftButtonKey = "ButtonIdeaDraft";
 CreateIdeaScreen.typeFieldKey = "FieldIdeaInnovationType";
+CreateIdeaScreen.addSkillKey = "ButtonIdeaAddSkill";
+CreateIdeaScreen.skillsDoneKey = "ButtonIdeaSkillsDone";
+CreateIdeaScreen.photosKey = "ButtonIdeaPhotos";
+CreateIdeaScreen.progressKey = "IdeaProgress";
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: AppColors.paper },
+  root: { flex: 1, backgroundColor: AppColors.background },
   flex: { flex: 1 },
-  scroll: { padding: AppTokens.gapXl },
-  noMargin: { margin: 0, marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.shadowOffset },
-  progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: AppTokens.gapM },
-  progressText: { ...AppTypography.titleMedium, flex: 1 },
-  progressRing: {
-    width: AppTokens.typeTileSize,
-    height: AppTokens.typeTileSize,
-    borderRadius: AppTokens.pillRadius,
-    borderWidth: AppTokens.navIndicatorHeight,
-    borderColor: AppColors.persimmon,
-    alignItems: "center",
-    justifyContent: "center",
+  scroll: { paddingHorizontal: AppTokens.screenPadding, paddingBottom: AppTokens.gapXl },
+  progressText: AppTypography.small,
+  track: {
+    height: AppTokens.progressBarHeight,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.divider,
+    borderWidth: AppTokens.hairline,
+    overflow: "hidden",
   },
-  progressFraction: { ...AppTypography.bodySmall, color: AppColors.persimmon },
-  sectionHeader: { ...AppTypography.titleMedium, marginBottom: AppTokens.gapM },
-  sectionGap: { marginTop: AppTokens.gapXl },
-  fields: { gap: AppTokens.gapM },
-  chipGroup: { marginBottom: AppTokens.gapL },
-  label: { ...AppTypography.bodyLarge, marginBottom: AppTokens.gapS },
-  help: { ...AppTypography.bodySmall, marginTop: -AppTokens.gapXs, marginBottom: AppTokens.gapS },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
-  stepperRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: AppTokens.gapL },
-  stepper: {
+  fill: { height: "100%", backgroundColor: AppColors.orange },
+  ticks: { flexDirection: "row", justifyContent: "space-between", marginTop: AppTokens.gapXs },
+  tick: { width: AppTokens.progressTickWidth, height: AppTokens.progressTickHeight, backgroundColor: AppColors.primary },
+  section: {
     flexDirection: "row",
     alignItems: "center",
-    borderColor: AppColors.ink,
-    borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
-    backgroundColor: AppColors.card,
-  },
-  stepButton: { padding: AppTokens.gapS },
-  stepperValue: { ...AppTypography.titleMedium },
-  dropzone: {
-    alignItems: "center",
     gap: AppTokens.gapS,
-    padding: AppTokens.gapXl,
-    backgroundColor: AppColors.card,
+    marginTop: AppTokens.gapXl,
+    marginBottom: AppTokens.gapM,
+    paddingBottom: AppTokens.gapS,
+    borderBottomWidth: AppTokens.hairline,
+    borderBottomColor: AppColors.divider,
+  },
+  sectionNumber: AppTypography.sectionNumber,
+  sectionTitle: AppTypography.labelLarge,
+  optional: {
+    paddingHorizontal: AppTokens.gapS,
+    paddingVertical: AppTokens.hairline * 2,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.hairline,
+    borderColor: AppColors.ink,
+  },
+  optionalLabel: AppTypography.pill,
+  fields: { gap: AppTokens.gapM },
+  group: { marginBottom: AppTokens.gapL },
+  label: { ...AppTypography.labelLarge, marginBottom: AppTokens.gapS },
+  help: { ...AppTypography.bodySmall, marginTop: -AppTokens.gapXs, marginBottom: AppTokens.gapS },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.chipGap },
+  addSkill: {
+    paddingHorizontal: AppTokens.gapM,
+    paddingVertical: AppTokens.gapXs,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.hairline,
+    borderColor: AppColors.primary,
+    borderStyle: "dashed",
+    backgroundColor: AppColors.lavender,
+  },
+  addSkillLabel: { ...AppTypography.pill, color: AppColors.primary },
+  stepper: {
+    height: AppTokens.fieldHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
-    borderRadius: AppTokens.radius,
-    marginBottom: AppTokens.gapXl * 2,
+    borderRadius: AppTokens.fieldRadius,
   },
-  dropzoneText: { ...AppTypography.bodyMedium, color: AppColors.secondary, textAlign: "center" },
-  buttonRow: { flexDirection: "row", gap: AppTokens.gapM },
+  stepperHint: { ...AppTypography.field, color: AppColors.ink, flex: 1 },
+  stepButton: {
+    width: AppTokens.fieldHeight,
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    borderLeftWidth: AppTokens.hairline,
+    borderLeftColor: AppColors.divider,
+  },
+  stepperValue: { ...AppTypography.titleMedium, width: AppTokens.fieldHeight, textAlign: "center" },
+  photos: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapM, marginBottom: AppTokens.gapM },
+  removePhoto: {
+    position: "absolute",
+    top: AppTokens.gapXs,
+    right: AppTokens.gapXs,
+    backgroundColor: AppColors.surface,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.hairline,
+    borderColor: AppColors.ink,
+  },
+  dropzone: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: AppTokens.gapS,
+    minHeight: AppTokens.textAreaHeight,
+    padding: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.muted,
+    borderWidth: AppTokens.borderWidth,
+    borderStyle: "dashed",
+    borderRadius: AppTokens.dashedRadius,
+  },
+  dropzoneText: { ...AppTypography.bodySmall, textAlign: "center" },
+  footer: {
+    flexDirection: "row",
+    gap: AppTokens.gapM,
+    paddingTop: AppTokens.gapM,
+    paddingLeft: AppTokens.screenPadding,
+    paddingRight: AppTokens.screenPadding + AppTokens.shadowOffset,
+    backgroundColor: AppColors.surface,
+    borderTopWidth: AppTokens.hairline,
+    borderTopColor: AppColors.divider,
+  },
+  sheetHelp: { ...AppTypography.bodyMedium, marginBottom: AppTokens.gapM },
+  sheetChips: { marginBottom: AppTokens.gapXl },
 });

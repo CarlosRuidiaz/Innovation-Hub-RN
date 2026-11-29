@@ -60,7 +60,9 @@ async function fillIdea() {
   fireEvent.changeText(await screen.findByTestId(CreateIdeaScreen.titleFieldKey), "Huerta en la terraza");
   fireEvent.changeText(screen.getByTestId(CreateIdeaScreen.problemFieldKey), "No hay zonas verdes");
   fireEvent.changeText(screen.getByTestId(CreateIdeaScreen.descriptionFieldKey), "Una huerta comunitaria");
+  fireEvent.press(screen.getByTestId(CreateIdeaScreen.addSkillKey));
   fireEvent.press(screen.getByTestId(`ChipIdeaSkill-${AppCatalogs.skillPython}`));
+  fireEvent.press(screen.getByTestId(CreateIdeaScreen.skillsDoneKey));
   fireEvent.press(screen.getByTestId("ChipIdeaStage-idea"));
   // El programa sale del perfil: espera a que cargue.
   await screen.findByText("6 de 7 campos obligatorios");
