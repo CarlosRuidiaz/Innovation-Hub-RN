@@ -284,14 +284,45 @@ export class DummyData {
       },
     );
 
-    // El lider del proyecto 3, donde la cuenta de la demo es miembro.
-    this.projectLeaders.push({
-      _id: "pl1",
-      project_id: "3",
-      leader_id: "u5",
-      leader_name: "Laura Torres",
-      leader_program: AppCatalogs.programSystems,
-    });
+    // Los lideres, inventados como el resto de los datos: solo existen en memoria.
+    // El proyecto 2 no lleva fila: lo lidera la cuenta de la demo y la app la guarda.
+    this.projectLeaders.push(
+      {
+        _id: "pl1",
+        project_id: "1",
+        leader_id: "u3",
+        leader_name: "Andrés Molina",
+        leader_program: AppCatalogs.programArchitecture,
+      },
+      {
+        _id: "pl2",
+        project_id: "3",
+        leader_id: "u5",
+        leader_name: "Laura Torres",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl3",
+        project_id: "4",
+        leader_id: "u2",
+        leader_name: "Camila Ríos",
+        leader_program: AppCatalogs.programIndustrialDesign,
+      },
+      {
+        _id: "pl4",
+        project_id: "5",
+        leader_id: "u4",
+        leader_name: "Diego Vargas",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl5",
+        project_id: "6",
+        leader_id: "u6",
+        leader_name: "Sofía Herrera",
+        leader_program: AppCatalogs.programPsychology,
+      },
+    );
 
     // `local_follow_source.dart`.
     this.follows.push({ _id: "f1", project_id: "2", user_id: "u8", active: true });
