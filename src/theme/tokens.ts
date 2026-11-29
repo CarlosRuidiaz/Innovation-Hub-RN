@@ -253,6 +253,17 @@ export const AppTokens = {
   photoRadius: 10,
   photoGap: 10,
   photoRemoveSize: 22,
+  // T13 · Estados del sistema (Figma «Explorar · sin resultados», «Error de
+  // carga» y «Sin conexión»): el icono de 26 en un cuadro de 56 con radio 15,
+  // y la franja de «Sin conexión» de 33 de alto. Notificaciones: radio 15 y
+  // separacion 11 entre tarjetas, icono de 18.
+  stateIconBoxSize: 56,
+  stateIconSize: 26,
+  stateIconBoxRadius: 15,
+  offlineBannerHeight: 33,
+  notificationRadius: 15,
+  notificationGap: 11,
+  notificationIconSize: 18,
   // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
   // pildora, los botones de «Herramientas del equipo», las miniaturas de las
   // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha

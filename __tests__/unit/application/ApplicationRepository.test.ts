@@ -98,7 +98,8 @@ describe("ApplicationRepository con una fuente falsa", () => {
     expect(app.message).toBeNull();
   });
 
-  it("withdraw, leave y decide actualizan unicamente status", async () => {
+  // T13: decide tambien escribe cuando se decidio (`decided_at`), para el aviso.
+  it("withdraw y leave actualizan unicamente status; decide, status y decided_at", async () => {
     const { repo, updates } = sourceWith([]);
     await repo.withdraw("a1");
     await repo.leave("a2");
@@ -107,8 +108,8 @@ describe("ApplicationRepository con una fuente falsa", () => {
     expect(updates).toEqual([
       ["a1", { status: "withdrawn" }],
       ["a2", { status: "left" }],
-      ["a3", { status: "accepted" }],
-      ["a4", { status: "removed" }],
+      ["a3", { status: "accepted", decided_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}$/) }],
+      ["a4", { status: "removed", decided_at: expect.any(String) }],
     ]);
   });
 });

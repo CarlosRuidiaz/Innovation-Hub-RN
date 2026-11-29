@@ -1,33 +1,51 @@
-import { guardRoble } from "@/src/core/roble/guard";
+import { guardRoble, Row } from "@/src/core/roble/guard";
 import { idOf } from "@/src/core/roble/rowFormat";
 import { isFull, Project } from "../../domain/entities/Project";
 import { ProjectStage } from "../../domain/entities/ProjectStage";
 import { ProjectFailure } from "../../domain/ProjectFailure";
 import { ProjectRepository } from "../../domain/repositories/ProjectRepository";
+import { ProjectCacheDataSource } from "../datasources/ProjectCacheDataSource";
 import { ProjectDataSource } from "../datasources/ProjectDataSource";
 import { ProjectMapper } from "../mappers/ProjectMapper";
 import { ProjectTypeMapper } from "../mappers/ProjectTypeMapper";
 
 const failure = (m: string) => new ProjectFailure(m);
 
+function toProjects(rows: Row[], typeRows: Row[]): Project[] {
+  const typeOf = new Map(
+    typeRows.map(ProjectTypeMapper.fromRow).map((t) => [t.projectId, t.innovationType] as const),
+  );
+  return rows.map((row) => ProjectMapper.fromRow(row, typeOf.get(idOf(row) ?? "") ?? null));
+}
+
 // Los proyectos: decide y traduce, no habla. Las reglas que en Flutter viven
 // en la fuente (un equipo lleno no crece, nunca baja de 1) estan aqui, asi
 // valen igual con Roble y en memoria.
 export class ProjectRepositoryImpl implements ProjectRepository {
-  constructor(private readonly source: ProjectDataSource) {}
+  constructor(
+    private readonly source: ProjectDataSource,
+    // T13: donde se guarda la ultima lista para verla sin conexion. Sin ella
+    // (en memoria), no se guarda nada.
+    private readonly cache: ProjectCacheDataSource | null = null,
+  ) {}
 
   // En el orden en que los devuelve la fuente, como Flutter. El tipo de
   // innovacion se junta desde `project_types`; si hay dos filas para el mismo
-  // proyecto, vale la ultima.
+  // proyecto, vale la ultima. Si llegan bien, se guardan en el dispositivo.
   async getProjects(): Promise<Project[]> {
     const [rows, typeRows] = await guardRoble(
       () => Promise.all([this.source.readProjects(), this.source.readProjectTypes()]),
       failure,
     );
-    const typeOf = new Map(
-      typeRows.map(ProjectTypeMapper.fromRow).map((t) => [t.projectId, t.innovationType] as const),
-    );
-    return rows.map((row) => ProjectMapper.fromRow(row, typeOf.get(idOf(row) ?? "") ?? null));
+    // Guardar es un extra: si falla, la lista igual se muestra.
+    this.cache?.save({ projects: rows, types: typeRows }).catch(() => undefined);
+    return toProjects(rows, typeRows);
+  }
+
+  // T13: la ultima lista guardada en el dispositivo (vacia si no hay).
+  async getSavedProjects(): Promise<Project[]> {
+    const saved = this.cache ? await this.cache.load().catch(() => null) : null;
+    return saved ? toProjects(saved.projects, saved.types) : [];
   }
 
   // Se escribe la fila de `projects` exactamente como Flutter. El tipo, si lo

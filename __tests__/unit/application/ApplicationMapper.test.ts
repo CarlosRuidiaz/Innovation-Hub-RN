@@ -16,9 +16,12 @@ describe("ApplicationMapper", () => {
     skillsOffered: ["Diseño UX", "Investigación"],
     status: "removed",
     message: "Hola",
+    // T13: cuando se postulo. La fecha de la decision no la escribe toNewRow.
+    createdAt: new Date(2026, 10, 28, 9, 30),
   });
 
-  it("toNewRow escribe exactamente lo que toJsonNoId de Flutter, sin el mensaje", () => {
+  // T13 agrega `created_at` (hora local sin zona, como las demas fechas).
+  it("toNewRow escribe lo que toJsonNoId de Flutter, sin el mensaje y con la fecha", () => {
     expect(ApplicationMapper.toNewRow(application)).toStrictEqual({
       project_id: "p1",
       applicant_id: "u7",
@@ -27,6 +30,7 @@ describe("ApplicationMapper", () => {
       applicant_semester: 7,
       skills_offered: '["Diseño UX","Investigación"]',
       status: "removed",
+      created_at: "2026-11-28T09:30:00.000",
     });
   });
 
@@ -52,6 +56,9 @@ describe("ApplicationMapper", () => {
       skillsOffered: ["Desarrollo web"],
       status: "accepted",
       message: null,
+      // Las filas de antes de T13 no traen fechas.
+      createdAt: null,
+      decidedAt: null,
     });
   });
 
