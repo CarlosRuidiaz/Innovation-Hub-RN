@@ -28,14 +28,14 @@ export function TasksTab() {
   // La hoja del hito se vuelve a montar en cada apertura: arranca vacia y con
   // la fecha de hoy.
   const [milestoneSheet, setMilestoneSheet] = useState(0);
-  const total = vm.totalMilestones;
 
   return (
     <>
       <ScrollView testID={TasksTab.key} style={styles.flex} contentContainerStyle={styles.list} refreshControl={refreshControl}>
         <View style={styles.titleRow}>
           <Text style={[AppTypography.blockLabel, styles.flex]}>
-            {total === 0 ? "Hitos · Sin hitos todavía" : `Hitos · ${vm.completedMilestones} de ${total} cumplidos`}
+            {/* El conteo ya va en la cabecera del espacio de trabajo. */}
+            Hitos
           </Text>
           {vm.isLeader ? (
             <Pressable

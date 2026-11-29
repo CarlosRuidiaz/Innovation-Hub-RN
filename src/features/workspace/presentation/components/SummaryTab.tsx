@@ -65,7 +65,8 @@ export function SummaryTab() {
               <View style={styles.memberText}>
                 <Text style={AppTypography.itemTitle}>{member.isLeader ? withLeaderMark(member.name) : member.name}</Text>
                 <Text style={AppTypography.bodySmall}>
-                  {member.academicProgram.length === 0 ? roleOf(member) : `${member.academicProgram} · ${roleOf(member)}`}
+                  {/* El rol ya va junto al nombre del lider: «Líder» salia dos veces. */}
+                  {member.academicProgram.length === 0 ? roleOf(member) : member.academicProgram}
                 </Text>
               </View>
               {vm.isLeader && !member.isLeader ? (

@@ -109,9 +109,6 @@ export default function ProfileScreen() {
             <Text testID={ProfileScreen.programKey} style={styles.program}>
               {isStudent(profile) ? `${profile.academicProgram} · ${profile.semester}.º semestre` : profile.academicProgram}
             </Text>
-            <Text style={styles.activeCount}>
-              {activeProjectsCount === 1 ? "1 proyecto activo" : `${activeProjectsCount} proyectos activos`}
-            </Text>
           </View>
         </View>
 
@@ -240,7 +237,6 @@ const styles = StyleSheet.create({
   },
   name: AppTypography.titleLarge,
   program: AppTypography.bodySmall,
-  activeCount: { ...AppTypography.small, color: AppColors.orange },
   bio: AppTypography.bodyMedium,
   section: {
     gap: AppTokens.gapS,

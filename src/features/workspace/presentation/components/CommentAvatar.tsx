@@ -1,13 +1,15 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { initialsOf } from "@/src/core/components/MemberAvatar";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// La inicial de quien comenta, en un circulo lavanda.
+// Las iniciales de quien comenta, en un circulo lavanda. Dos letras, como el
+// resto de avatares de la app (antes solo una).
 export function CommentAvatar({ name }: { name: string }) {
   return (
     <View style={styles.circle}>
-      <Text style={styles.text}>{name.trim().charAt(0).toUpperCase() || "?"}</Text>
+      <Text style={styles.text}>{initialsOf(name)}</Text>
     </View>
   );
 }

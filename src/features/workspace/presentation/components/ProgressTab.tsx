@@ -60,7 +60,10 @@ function TimelineItem({ update, images, last }: { update: ProgressUpdate; images
         {!last ? <View style={styles.line} /> : null}
       </View>
       <View style={styles.body}>
-        <Text style={AppTypography.small}>{dateOf(update.createdAt)}</Text>
+        {/* Quien lo publico: sin eso no se sabia de quien era. */}
+        <Text style={AppTypography.small}>
+          {update.authorName.length > 0 ? `${dateOf(update.createdAt)} · ${update.authorName}` : dateOf(update.createdAt)}
+        </Text>
         <Text style={AppTypography.updateTitle}>{update.title}</Text>
         <Text style={styles.description}>{update.description}</Text>
         {images.length > 0 ? (

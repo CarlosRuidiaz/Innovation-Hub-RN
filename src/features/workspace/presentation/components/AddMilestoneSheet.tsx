@@ -6,6 +6,7 @@ import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { DatePickerDialog } from "@/src/core/components/DatePickerDialog";
 import { TextField } from "@/src/core/components/TextField";
 import { AppTokens } from "@/src/theme/tokens";
+import { dateOf } from "../format";
 import { useWorkspace } from "../viewmodels/WorkspaceViewModelContext";
 
 const DAY = 24 * 3600_000;
@@ -42,7 +43,8 @@ export function AddMilestoneSheet({ visible, onDismiss }: { visible: boolean; on
         <TextField testID={AddMilestoneSheet.titleFieldKey} label="Título" value={title} onChangeText={setTitle} />
         <SecondaryButton
           testID={AddMilestoneSheet.dateButtonKey}
-          label={`Fecha: ${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`}
+          // El mismo formato de fecha del resto del espacio: «29 nov 2026».
+          label={`Fecha: ${dateOf(date)}`}
           onPress={() => setPicking(true)}
         />
         <PrimaryButton testID={AddMilestoneSheet.submitKey} label="Añadir hito" onPress={add} style={styles.submit} />

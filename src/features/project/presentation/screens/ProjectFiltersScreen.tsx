@@ -128,6 +128,10 @@ export default function ProjectFiltersScreen() {
             selected={localSort === "supported"}
             onPress={() => setLocalSort("supported")}
           />
+        </FilterGroup>
+
+        {/* «Buscan equipo» filtra, no ordena: va en su propio grupo. */}
+        <FilterGroup testID="grupo-reclutamiento" title="Reclutamiento">
           <SelectableChip
             testID={ProjectFiltersScreen.recruitingKey}
             label="Buscan equipo"
