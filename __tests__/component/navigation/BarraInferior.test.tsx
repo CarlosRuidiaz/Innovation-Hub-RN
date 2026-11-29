@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 
@@ -67,7 +67,7 @@ describe("barra inferior", () => {
     await startSignedIn();
     fireEvent.press(screen.getByTestId(HomeTabKeys.create));
     expect(await screen.findByTestId(CreateIdeaScreen.key)).toBeTruthy();
-    fireEvent.press(screen.getByTestId("BackButton"));
+    fireEvent.press(within(screen.getByTestId(CreateIdeaScreen.key)).getByTestId("BackButton"));
     expect(await screen.findByTestId(CarteleraScreen.key)).toBeTruthy();
     expect(isSelected(HomeTabKeys.home)).toBe(true);
   });

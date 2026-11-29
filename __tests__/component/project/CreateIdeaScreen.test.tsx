@@ -1,4 +1,4 @@
-import { waitFor } from "@testing-library/react-native";
+import { fireEvent, waitFor } from "@testing-library/react-native";
 
 import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
@@ -32,9 +32,10 @@ describe("CreateIdeaScreen", () => {
   it("muestra las tres secciones del formulario", async () => {
     const { getByText } = setup();
     await waitFor(() => {
-      getByText("01 · Lo esencial");
-      getByText("02 · El equipo que buscas");
-      getByText("03 · Dale contexto · opcional");
+      getByText("Lo esencial");
+      getByText("El equipo que buscas");
+      getByText("Dale contexto");
+      getByText("opcional");
     });
   });
 
@@ -58,8 +59,9 @@ describe("CreateIdeaScreen", () => {
     await waitFor(() => getByTestId("FieldIdeaMaxMembers"));
   });
 
-  it("muestra todas las habilidades del catalogo como chips", async () => {
+  it("muestra todas las habilidades del catalogo al tocar + Agregar habilidad", async () => {
     const { getByTestId } = setup();
+    fireEvent.press(await waitFor(() => getByTestId(CreateIdeaScreen.addSkillKey)));
     await waitFor(() => {
       getByTestId(`ChipIdeaSkill-${AppCatalogs.skillUx}`);
       getByTestId(`ChipIdeaSkill-${AppCatalogs.skillWeb}`);
