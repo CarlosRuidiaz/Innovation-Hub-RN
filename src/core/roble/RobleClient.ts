@@ -47,6 +47,10 @@ export class RobleClient {
   // T10: los prototipos publicados en la vitrina. La tabla `comments` recibe
   // ademas la columna `kind` (sugerencia o duda).
   static readonly prototypes = "prototypes";
+
+  // T13: hasta cuando leyo cada usuario sus notificaciones (una fila por
+  // usuario). `applications` recibe ademas `created_at` y `decided_at`.
+  static readonly notificationReads = "notification_reads";
   // El chat del equipo (docs/tablas-roble.md).
   static readonly teamMessages = "team_messages";
 

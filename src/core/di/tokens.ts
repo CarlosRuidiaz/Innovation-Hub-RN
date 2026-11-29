@@ -18,4 +18,6 @@ export const TOKENS = {
   KoraRepo: Symbol("KoraRepo"),
   PollRepo: Symbol("PollRepo"),
   ShowcaseRepo: Symbol("ShowcaseRepo"),
+  // T13: hasta cuando leyo cada usuario sus notificaciones.
+  NotificationReadRepo: Symbol("NotificationReadRepo"),
 } as const;

@@ -1,11 +1,13 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EmptyState } from "@/src/core/components/EmptyState";
+import { EmptyState, ErrorState } from "@/src/core/components/EmptyState";
 import { KoraMark } from "@/src/core/components/KoraLogo";
+import { OfflineBanner } from "@/src/core/components/OfflineBanner";
+import { useIsOffline } from "@/src/core/network/useIsOffline";
 import { useMyApplicationStatuses } from "@/src/features/application/presentation/hooks/useMyApplicationStatuses";
 import { ProfileSkillsLine } from "@/src/features/profile/presentation/components/ProfileSkillsLine";
 import { Project } from "@/src/features/project/domain/entities/Project";
@@ -32,10 +34,25 @@ type Tab = 0 | 1;
 // deslizar, toda la pantalla queda para los proyectos.
 //
 // Cada tarjeta dice si ya te postulaste a ese proyecto y en qué va.
+//
+// T13: sin conexión, la franja lila y la última lista guardada; si no llega
+// nada y no hay nada guardado, «No pudimos cargar los proyectos» con
+// «Reintentar». Al volver la conexión, se recarga sola.
 export default function CarteleraScreen() {
   const [activeTab, setActiveTab] = useState<Tab>(0);
-  const { projects, isLoading, mySkills, projectsForMySkills, allVisibleProjects, sortOrder, refresh, clearFilters } =
-    useProjects();
+  const {
+    projects,
+    isLoading,
+    loadError,
+    showingSaved,
+    mySkills,
+    projectsForMySkills,
+    allVisibleProjects,
+    sortOrder,
+    refresh,
+    clearFilters,
+  } = useProjects();
+  const offline = useIsOffline();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const { reload: reloadFollows } = useFollows();
@@ -65,10 +82,28 @@ export default function CarteleraScreen() {
       .map(({ p }) => p);
   }, [allVisibleProjects, sortOrder, supportersOf]);
 
+  // Al volver la conexión, si lo que se ve es lo guardado o un error, se
+  // recarga sin que haya que deslizar.
+  const wasOffline = useRef(offline);
+  useEffect(() => {
+    if (wasOffline.current && !offline && (showingSaved || loadError)) refresh();
+    wasOffline.current = offline;
+  }, [offline, showingSaved, loadError, refresh]);
+
   // El indicador a pantalla completa solo cuando todavia no hay nada que
   // mostrar; si no, la lista parpadea al refrescar.
   const firstLoad = isLoading && projects.length === 0;
   const sinHabilidades = mySkills.length === 0;
+  const failed = !isLoading && loadError && projects.length === 0;
+  const showBanner = projects.length > 0 && (showingSaved || offline);
+  const errorState = (
+    <ErrorState
+      testID={CarteleraScreen.errorKey}
+      title={offline ? "Sin conexión" : "No pudimos cargar los proyectos"}
+      message={offline ? "Conéctate a internet para ver los proyectos." : undefined}
+      onRetry={onRefresh}
+    />
+  );
 
   const list = (data: Project[], testID: string, empty: React.ReactElement, header?: React.ReactElement) => (
     <FlatList
@@ -99,11 +134,14 @@ export default function CarteleraScreen() {
           <TabButton testID={CarteleraScreen.exploreTabKey} label="Explorar proyectos" active={activeTab === 1} onPress={() => setActiveTab(1)} />
         </View>
       </View>
+      {showBanner ? <OfflineBanner /> : null}
 
       {activeTab === 0 ? (
         <View style={styles.flex}>
           {firstLoad ? (
             <Loading />
+          ) : failed ? (
+            errorState
           ) : (
             list(
               projectsForMySkills,
@@ -134,6 +172,8 @@ export default function CarteleraScreen() {
           <ShowcaseBanner />
           {firstLoad ? (
             <Loading />
+          ) : failed ? (
+            errorState
           ) : (
             list(
               explore,
@@ -188,6 +228,7 @@ CarteleraScreen.skillsListKey = "ListaParaTusHabilidades";
 CarteleraScreen.exploreListKey = "ListaExplorar";
 CarteleraScreen.skillsEmptyKey = "EmptyParaTusHabilidades";
 CarteleraScreen.exploreEmptyKey = "EmptyExplorar";
+CarteleraScreen.errorKey = "CarteleraView.error";
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: AppColors.background },

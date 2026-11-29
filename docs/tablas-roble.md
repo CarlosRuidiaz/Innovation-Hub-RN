@@ -57,6 +57,32 @@ Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador �
 
 Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.
 
+## `notification_reads` · «Marcar todo como leído» (T13, creada el 2026-11-29)
+
+Una fila por usuario con la última vez que marcó todo como leído. Un aviso es nuevo si pasó después de esa fecha; así el estado se ve igual en cualquier dispositivo. Los avisos no tienen tabla: se calculan de postulaciones, comentarios y avances.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `user_id` | texto (`varchar`) | no | `userId` de quien leyó |
+| `last_read_at` | texto (`varchar`) | no | fecha en hora local sin zona: `2026-11-29T10:30:00.000` |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | sí | no |
+
+- Propiedad de las filas: **Leer**, **Actualizar** y **Eliminar sólo lo propio** encendidos. Nadie necesita leer la fecha de otro.
+- `user_id` tiene índice. Al crear la tabla, Roble le dio al rol `user` `create` y `read`; `update` se asignó a mano en Configuración → Roles.
+
+## Columnas nuevas de `applications` (T13, creadas el 2026-11-29)
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `created_at` | texto (`text`, como las demás de la tabla) | sí | cuándo se postuló, en hora local sin zona. Nula en las filas de antes |
+| `decided_at` | texto (`text`) | sí | cuándo el líder aceptó, rechazó o removió. Nula mientras está pendiente y en las filas de antes |
+
+Sirven para los avisos «Aceptaron tu postulación», «No aceptaron tu postulación» y «… se postuló a …» con «hace 2 horas». Sin fecha, el aviso sale al final y cuenta como leído.
+
 ## `project_leaders` · nombre del líder (creada el 2026-11-29)
 
 `projects` solo guarda el id de quien lidera, y la cuenta de otra persona no se puede leer. Cada líder guarda su nombre al abrir la app, una fila por proyecto. Mientras no exista su fila, la app busca el nombre en lo que el líder ya escribió (postulaciones, avances, chat y comentarios); si no encuentra nada, muestra «Líder del proyecto».

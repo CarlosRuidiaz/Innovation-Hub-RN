@@ -86,7 +86,8 @@ function Tabs() {
         <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Inicio", headerShown: false }} />
         <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos", headerShown: false }} />
         <Tab.Screen name="Create" component={NoScreen} />
-        <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
+        {/* Notificaciones pinta su propia cabecera: el titulo y «Marcar todo como leído» (T13). */}
+        <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones", headerShown: false }} />
         {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}
         <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Mi Perfil", headerShown: false }} />
       </Tab.Navigator>

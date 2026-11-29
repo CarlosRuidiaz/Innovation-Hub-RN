@@ -49,6 +49,9 @@ export class DummyData {
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
 
+  // T13: hasta cuando leyo cada usuario sus notificaciones.
+  notificationReads: Row[] = [];
+
   // El chat del equipo y las fotos, que no van a Roble.
   teamMessages: Row[] = [];
   projectImages: Row[] = [];
@@ -251,6 +254,7 @@ export class DummyData {
         applicant_semester: 7,
         skills_offered: list([AppCatalogs.skillUx, AppCatalogs.skillResearch]),
         status: "pending",
+        created_at: this.at(-5 * hour),
       },
       {
         _id: "2",
@@ -261,6 +265,7 @@ export class DummyData {
         applicant_semester: 5,
         skills_offered: list([AppCatalogs.skillWeb, AppCatalogs.skillManagement]),
         status: "pending",
+        created_at: this.at(-1 * day),
       },
       {
         _id: "3",
@@ -281,6 +286,8 @@ export class DummyData {
         applicant_semester: 8,
         skills_offered: list([AppCatalogs.skillResearch]),
         status: "accepted",
+        created_at: this.at(-12 * day),
+        decided_at: this.at(-2 * hour),
       },
     );
 

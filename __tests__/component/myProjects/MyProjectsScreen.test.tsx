@@ -44,6 +44,8 @@ describe("MyProjectsScreen (my_projects_view_test.dart y Kora 12KB)", () => {
         if (failing) throw new Error("Error de red simulado");
         return projects;
       },
+      // T13: si la lista no llega, la cartelera busca la guardada.
+      getSavedProjects: async () => [],
     });
 
     const appRepo = fake<ApplicationRepository>({

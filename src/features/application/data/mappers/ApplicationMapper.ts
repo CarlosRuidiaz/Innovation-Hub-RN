@@ -1,5 +1,5 @@
 import { Row } from "@/src/core/roble/guard";
-import { idOf, intOf, listOf, textOf } from "@/src/core/roble/rowFormat";
+import { dateOrNull, idOf, intOf, listOf, textOf, toFlutterIso } from "@/src/core/roble/rowFormat";
 import { Application, applicationStatusFromName } from "../../domain/entities/Application";
 
 // La tabla `applications`, como la leen y la escriben `Application.fromJson` y
@@ -18,6 +18,8 @@ export const ApplicationMapper = {
       skillsOffered: listOf(row.skills_offered),
       status: applicationStatusFromName(row.status),
       message,
+      createdAt: dateOrNull(row.created_at),
+      decidedAt: dateOrNull(row.decided_at),
     };
   },
 
@@ -32,6 +34,8 @@ export const ApplicationMapper = {
       applicant_semester: a.applicantSemester,
       skills_offered: JSON.stringify(a.skillsOffered),
       status: a.status,
+      // T13: la fecha de la postulacion, para «hace 2 horas» en notificaciones.
+      created_at: toFlutterIso(a.createdAt ?? new Date()),
     };
   },
 };
