@@ -139,7 +139,7 @@ Los permisos de la tabla no cambian. Las tareas de antes las tienen nulas y no d
 
 ## `profile_edits` · lo editado del perfil (creada el 2026-11-29)
 
-El perfil viaja en la cuenta de Roble, que no se puede modificar. Lo que la persona cambia en «Editar perfil» va aquí, una fila por persona, y se pone encima de la cuenta **solo en Mi Perfil**. Ninguna otra pantalla la lee y no cambia ninguna otra tabla.
+El perfil viaja en la cuenta de Roble, que no se puede modificar. Lo que la persona cambia en «Editar perfil» va aquí, una fila por persona, y se pone encima de la cuenta al cargar el perfil (`ProfileContext`): la usan Mi Perfil, «Para tus habilidades» y las postulaciones nuevas. Lo ya guardado en otras tablas no cambia.
 
 | Columna | Tipo | Nulo | Contenido |
 | --- | --- | --- | --- |

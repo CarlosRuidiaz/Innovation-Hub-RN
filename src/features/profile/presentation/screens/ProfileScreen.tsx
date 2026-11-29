@@ -9,7 +9,7 @@ import { Pill } from "@/src/core/components/Pill";
 import { CompactProjectCard } from "@/src/features/myProjects/presentation/components/CompactProjectCard";
 import { useMyProjectsViewModel } from "@/src/features/myProjects/presentation/viewmodels/useMyProjectsViewModel";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { useMyProfile } from "../viewmodels/useMyProfile";
+import { useProfile } from "../context/ProfileContext";
 import { isStudent } from "../../domain/entities/Profile";
 
 function getInitials(name: string): string {
@@ -28,7 +28,7 @@ function getInitials(name: string): string {
 // (decisiones de producto, seccion 4). «Cerrar sesión» se mudo alla.
 export default function ProfileScreen() {
   const navigation = useNavigation();
-  const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useMyProfile();
+  const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useProfile();
   const {
     createdProjects,
     participatingProjects,

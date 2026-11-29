@@ -3,6 +3,12 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { DummyData } from "@/src/core/data/dummyData";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
+import { ApplicationAction } from "@/src/features/application/presentation/components/ApplicationAction";
+import { ApplySheet } from "@/src/features/application/presentation/components/ApplySheet";
+import ApplicationStatusScreen from "@/src/features/application/presentation/screens/ApplicationStatusScreen";
+import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import CarteleraScreen from "@/src/features/project/presentation/screens/CarteleraScreen";
+import ProjectDetailScreen from "@/src/features/project/presentation/screens/ProjectDetailScreen";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import EditProfileScreen from "@/src/features/profile/presentation/screens/EditProfileScreen";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
@@ -22,6 +28,39 @@ async function open(prepare?: (data: DummyData) => void) {
 
 const saveDisabled = () => screen.getByTestId(EditProfileScreen.saveKey).props.accessibilityState?.disabled;
 
+describe("lo editado en el resto de la app", () => {
+  function signedIn(edits: object) {
+    const data = new DummyData({ latencyMs: 0 });
+    data.session = data.users.find((u) => u.email === "ana.perez@uninorte.edu.co")!;
+    data.profileEdits.push({ _id: "pe1", user_id: "u_ana", updated_at: "2026-11-29T10:00:00.000", ...edits });
+    return { data, container: createLocalContainer(data) };
+  }
+
+  it("«Para tus habilidades» recomienda con las habilidades editadas", async () => {
+    // Ana se registró con Desarrollo web; el proyecto 6 pide Diseño UX.
+    const { container } = signedIn({ skills: '["Diseño UX"]' });
+    renderScreen(CarteleraScreen, container);
+    expect(await screen.findByTestId("ProjectCard-6")).toBeTruthy();
+  });
+
+  it("una postulación nueva lleva las habilidades y el semestre editados", async () => {
+    const { data, container } = signedIn({ skills: '["Desarrollo web","Gestión de proyectos"]', semester: 9 });
+    const project = (await container.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects()).find((p) => p.id === "2")!;
+    const before = JSON.stringify(data.applications);
+    renderScreen(ProjectDetailScreen, container, { params: { project }, routes: { ApplicationStatus: ApplicationStatusScreen } });
+    await waitFor(() =>
+      expect(screen.getByTestId(ApplicationAction.applyButtonKey).props.accessibilityState?.disabled).toBeFalsy(),
+    );
+    fireEvent.press(screen.getByTestId(ApplicationAction.applyButtonKey));
+    expect(await screen.findByText("✓ Gestión de proyectos")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(ApplySheet.submitButtonKey));
+    await screen.findByTestId(ApplicationStatusScreen.key);
+    expect(data.applications.at(-1)).toMatchObject({ applicant_id: "u_ana", applicant_semester: 9 });
+    // Las de antes quedan igual.
+    expect(JSON.stringify(data.applications.slice(0, -1))).toBe(before);
+  });
+});
+
 describe("editar perfil", () => {
   it("guarda descripción, habilidades y semestre, y Mi Perfil los muestra", async () => {
     const { data } = await open();
@@ -38,7 +77,7 @@ describe("editar perfil", () => {
     expect(data.profileEdits[0]).toMatchObject({ user_id: "1", bio: "Me gusta programar", semester: 9 });
   });
 
-  it("no cambia la cuenta, las postulaciones ni el perfil del resto de la app", async () => {
+  it("no cambia la cuenta ni lo ya guardado en otras tablas", async () => {
     const { data, container } = await open();
     const before = JSON.stringify([data.users, data.applications, data.projects, data.projectLeaders]);
     fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));

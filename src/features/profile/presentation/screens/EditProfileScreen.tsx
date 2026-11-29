@@ -15,16 +15,17 @@ import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { isStudent, Profile } from "../../domain/entities/Profile";
 import { ProfileEdits } from "../../domain/entities/ProfileEdits";
-import { useMyProfile } from "../viewmodels/useMyProfile";
+import { useProfile } from "../context/ProfileContext";
 
 // Los mismos topes del registro.
 const BIO_MAX_LENGTH = 200;
 const SEMESTERS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 // Editar perfil: descripcion, habilidades y, si es estudiante, semestre. Se
-// abre con el lapiz de Mi Perfil y cambia solo lo que muestra esa pantalla.
+// abre con el lapiz de Mi Perfil. Lo editado vale en toda la app; lo ya
+// guardado en otras tablas (postulaciones enviadas) no cambia.
 export default function EditProfileScreen() {
-  const { profile, isLoading, isFresh, refresh, save } = useMyProfile();
+  const { profile, isLoading, isFresh, refresh, saveEdits } = useProfile();
   // El formulario arranca con lo que dice Roble al abrir.
   const [initial, setInitial] = useState<Profile | null>(null);
   if (initial == null && profile != null && isFresh) setInitial(profile);
@@ -33,7 +34,7 @@ export default function EditProfileScreen() {
     <SafeAreaView edges={["top"]} testID={EditProfileScreen.key} style={styles.screen}>
       <ScreenHeader title="Editar perfil" />
       {initial ? (
-        <Form initial={initial} onSave={save} />
+        <Form initial={initial} onSave={saveEdits} />
       ) : isLoading || profile != null ? (
         <View style={styles.center}>
           <ActivityIndicator color={AppColors.primary} size="large" />

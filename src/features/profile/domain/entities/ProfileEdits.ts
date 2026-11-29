@@ -2,7 +2,7 @@ import { isStudent, Profile } from "./Profile";
 
 // Lo que la persona cambio de su perfil despues de registrarse. La cuenta de
 // Roble no se puede modificar, asi que va aparte (`profile_edits`) y se pone
-// encima al mostrar **Mi Perfil**. El resto de la app usa la cuenta.
+// encima de la cuenta al cargar el perfil (`ProfileContext`).
 export type ProfileEdits = {
   // Vacia es «sin descripcion»; `null`, sin cambios.
   bio: string | null;
