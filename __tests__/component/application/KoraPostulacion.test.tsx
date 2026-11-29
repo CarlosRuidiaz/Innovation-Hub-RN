@@ -47,7 +47,7 @@ describe("la hoja para postularse", () => {
     const { container } = as("ana.perez@uninorte.edu.co");
     await openSheet(container);
     expect(screen.getByText("✓ Desarrollo web")).toBeTruthy();
-    expect(screen.getByTestId("SkillChip_Gestión").props.accessibilityState?.checked).toBe(false);
+    expect(screen.getByTestId("SkillChip_Gestión de proyectos").props.accessibilityState?.checked).toBe(false);
     expect(sendDisabled()).toBe(false);
     fireEvent.press(screen.getByTestId("SkillChip_Desarrollo web"));
     expect(sendDisabled()).toBe(true);
