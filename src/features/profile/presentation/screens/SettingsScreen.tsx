@@ -8,14 +8,13 @@ import { BackButton } from "@/src/core/components/BackButton";
 import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { PaperCard } from "@/src/core/components/PaperCard";
-import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
 
 // Las filas con `route` abren su pantalla; las demas avisan que llegan pronto.
-type Row = { key: string; label: string; icon: IconName; route?: "KoraTouch" | "KoraPen" | "KoraDocuments" };
+type Row = { key: string; label: string; icon: IconName; route: "KoraTouch" | "KoraPen" | "KoraDocuments" };
 
 // Las dos tarjetas de Figma («Ajustes y dispositivos»): los dispositivos Kora y
 // sus documentos, y lo demas.
@@ -25,24 +24,19 @@ const GROUPS: readonly (readonly Row[])[] = [
     { key: "SettingsKoraPen", label: "Kora Pen", icon: "edit", route: "KoraPen" },
     { key: "SettingsDocuments", label: "Documentos", icon: "description", route: "KoraDocuments" },
   ],
-  [
-    { key: "SettingsFavorites", label: "Favoritos", icon: "favorite-border" },
-    { key: "SettingsCamera", label: "Cámara", icon: "photo-camera" },
-    { key: "SettingsFolders", label: "Carpetas", icon: "folder-open" },
-    { key: "SettingsGeneral", label: "Ajustes", icon: "settings" },
-  ],
 ];
 
 // «Ajustes y dispositivos», detras del engranaje de Mi Perfil (decisiones de
 // producto, seccion 4). Pinta su propia cabecera, como en Figma: el boton
 // redondo de volver y el titulo en Fraunces.
 //
-// Favoritos, Camara, Carpetas y Ajustes todavia no tienen diseño: por ahora
-// cada una avisa que llega pronto. Al final va «Cerrar sesión», que salio del
-// perfil porque en Figma el perfil ya no lo tiene.
+// Favoritos, Cámara, Carpetas y Ajustes (la segunda tarjeta de Figma) salieron
+// el 2026-11-29: no tenían pantalla y solo avisaban «disponible pronto», y
+// «Ajustes» dentro de «Ajustes y dispositivos» se repetía. Vuelven cuando
+// existan. Al final va «Cerrar sesión», que salio del perfil porque en Figma el
+// perfil ya no lo tiene.
 export default function SettingsScreen() {
   const session = useSession();
-  const snackbar = useSnackbar();
   const navigation = useNavigation();
   const [confirming, setConfirming] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -75,9 +69,7 @@ export default function SettingsScreen() {
                 testID={row.key}
                 accessibilityRole="button"
                 accessibilityLabel={row.label}
-                onPress={() =>
-                  row.route ? navigation.navigate(row.route) : snackbar(`${row.label} estará disponible pronto.`)
-                }
+                onPress={() => navigation.navigate(row.route)}
                 style={styles.row}
               >
                 <MaterialIcons name={row.icon} size={AppTokens.iconSize} color={AppColors.accent} />
