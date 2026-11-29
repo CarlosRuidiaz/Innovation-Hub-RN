@@ -10,7 +10,7 @@ import { TextField } from "@/src/core/components/TextField";
 import { AppTokens, AppTypography } from "@/src/theme/tokens";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthScaffold, TextLink } from "../components/AuthScaffold";
-import { EMAIL_HINT, emailError, passwordError } from "../validators";
+import { EMAIL_PROMPT, emailError, passwordError } from "../validators";
 
 type Errors = { email: string | null; password: string | null; confirmation: string | null };
 
@@ -50,7 +50,7 @@ export default function SignupScreen() {
         <TextField
           testID={SignupScreen.emailFieldKey}
           label="Correo electrónico"
-          placeholder={EMAIL_HINT}
+          placeholder={EMAIL_PROMPT}
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"

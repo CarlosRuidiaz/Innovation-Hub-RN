@@ -9,7 +9,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthScaffold, TextLink } from "../components/AuthScaffold";
 import { useSession } from "../context/SessionContext";
-import { EMAIL_HINT, emailError } from "../validators";
+import { EMAIL_PROMPT, emailError } from "../validators";
 
 // Recuperar contraseña (Figma, «Tarea 1 · Recuperar contraseña»): Roble manda
 // al correo el enlace para restablecerla. Después se vuelve al inicio de
@@ -44,7 +44,7 @@ export default function RecoverPasswordScreen() {
       <TextField
         testID={RecoverPasswordScreen.emailFieldKey}
         label="Correo electrónico"
-        placeholder={EMAIL_HINT}
+        placeholder={EMAIL_PROMPT}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"

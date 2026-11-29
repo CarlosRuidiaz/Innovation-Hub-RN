@@ -269,6 +269,8 @@ export default function ApplicationStatusScreen() {
             label="Salir del proyecto"
             onPress={() => setSheet("leave")}
           />
+          {/* Como en Figma («Postulación aceptada»), debajo del botón. */}
+          <Text style={styles.note}>Perderás el acceso al espacio de trabajo del equipo.</Text>
         </FooterBar>
       ) : null}
 
