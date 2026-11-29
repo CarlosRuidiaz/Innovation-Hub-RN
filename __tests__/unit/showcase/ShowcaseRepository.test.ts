@@ -3,7 +3,10 @@ import { RobleApiHttpException } from "roble-client";
 import { DummyData } from "@/src/core/data/dummyData";
 import { Row } from "@/src/core/roble/guard";
 import { ShowcaseDataSource } from "@/src/features/showcase/data/datasources/ShowcaseDataSource";
+import { PrototypeDataSource } from "@/src/features/showcase/data/datasources/PrototypeDataSource";
+import { PrototypeInMemoryDataSource } from "@/src/features/showcase/data/datasources/PrototypeInMemoryDataSource";
 import { ShowcaseInMemoryDataSource } from "@/src/features/showcase/data/datasources/ShowcaseInMemoryDataSource";
+import { newPrototype } from "@/src/features/showcase/domain/entities/Prototype";
 import { ShowcaseRepositoryImpl } from "@/src/features/showcase/data/repositories/ShowcaseRepositoryImpl";
 import { newProjectComment } from "@/src/features/showcase/domain/entities/ProjectComment";
 import { newProjectFeedback } from "@/src/features/showcase/domain/entities/ProjectFeedback";
@@ -74,13 +77,55 @@ describe("ShowcaseRepository con una fuente falsa", () => {
 });
 
 describe("ShowcaseRepository en memoria", () => {
-  it("los comentarios sembrados del prototipo traen la respuesta del equipo", async () => {
+  it("los comentarios sembrados del prototipo traen la respuesta del equipo y su categoría", async () => {
     const repo = new ShowcaseRepositoryImpl(new ShowcaseInMemoryDataSource(new DummyData({ latencyMs: 0 })));
     const comments = await repo.getComments("3");
-    expect(comments.map((c) => [c.id, c.parentId, c.isTeam])).toEqual([
-      ["c1", null, false],
-      ["c2", "c1", true],
+    // T10 sembro la sugerencia c3 y la columna `kind`; la respuesta no lleva.
+    expect(comments.map((c) => [c.id, c.parentId, c.isTeam, c.kind])).toEqual([
+      ["c1", null, false, "question"],
+      ["c2", "c1", true, null],
+      ["c3", null, false, "suggestion"],
     ]);
+  });
+
+  it("los prototipos sembrados se leen y uno publicado se guarda con la fila de la tabla", async () => {
+    const data = new DummyData({ latencyMs: 0 });
+    const repo = new ShowcaseRepositoryImpl(new ShowcaseInMemoryDataSource(data), new PrototypeInMemoryDataSource(data));
+    const [seeded] = await repo.getPrototypes();
+    expect(seeded).toMatchObject({ id: "proto1", projectId: "3", name: "Sensor de agua v1" });
+    expect(seeded.details.colors).toHaveLength(6);
+
+    const saved = await repo.publishPrototype(
+      newPrototype({
+        projectId: "2",
+        authorId: "1",
+        name: "Reservas navegables",
+        description: "Flujo para reservar una tutoría.",
+        feedbackWanted: ["usability", "innovation"],
+        link: "https://ejemplo.test/proto",
+        createdAt: new Date(2026, 10, 28, 10, 0),
+      }),
+    );
+    expect(saved.id).toBeTruthy();
+    expect(data.prototypes.at(-1)).toMatchObject({
+      project_id: "2",
+      feedback_wanted: '["usability","innovation"]',
+      image_uris: "[]",
+      link: "https://ejemplo.test/proto",
+      created_at: "2026-11-28T10:00:00.000",
+    });
+  });
+
+  it("getPrototypes traduce el error de la fuente", async () => {
+    const repo = new ShowcaseRepositoryImpl(
+      fake<ShowcaseDataSource>({}),
+      fake<PrototypeDataSource>({
+        readPrototypes: async () => {
+          throw new RobleApiHttpException(500, "caido");
+        },
+      }),
+    );
+    await expect(repo.getPrototypes()).rejects.toBeInstanceOf(ShowcaseFailure);
   });
 
   it("guardar dos veces la retroalimentacion del mismo autor no duplica fila", async () => {

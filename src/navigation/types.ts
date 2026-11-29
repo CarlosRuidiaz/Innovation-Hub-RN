@@ -57,8 +57,11 @@ export type RootStackParamList = {
   Showcase: undefined;
   // Pantalla 29.
   PrototypeDetail: { project: Project };
+  // T10: «Publicar prototipo», desde las herramientas del equipo.
+  PublishPrototype: { project: Project };
   CreatePoll: { project: Project };
-  RespondPoll: { poll: Poll };
+  // `projectTitle` va encima del titulo de la encuesta (T10).
+  RespondPoll: { poll: Poll; projectTitle?: string };
   PollResults: { poll: Poll };
   // «Ajustes y dispositivos», detras del engranaje de Mi Perfil.
   Settings: undefined;

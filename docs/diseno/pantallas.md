@@ -111,12 +111,12 @@ Para recorrer los flujos completos, abre el archivo en modo **Present** y elige 
 | Pantalla en Figma | Archivo del repositorio | Tarea |
 | --- | --- | --- |
 | [Vitrina de prototipos](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8001-9878) | `showcase/presentation/screens/ShowcaseScreen.tsx` | T10 |
-| [Publicar prototipo](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12167) | nueva: `showcase/presentation/screens/PublishPrototypeScreen.tsx` | T10 |
+| [Publicar prototipo](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12167) | `showcase/presentation/screens/PublishPrototypeScreen.tsx` | T10 |
 | [Prototipo con retroalimentación (página única de prototipo)](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8001-9933) | `showcase/presentation/screens/PrototypeFeedbackScreen.tsx` | T10 |
-| [Prototipo · Objetos compostables](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12342) | `PrototypeFeedbackScreen.tsx` (otro equipo, con detalles del prototipo) | T10 |
-| [Prototipo · Expresar opinión](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12513) | `showcase/presentation/components/FeedbackSheet.tsx` | T10 |
-| [Prototipo · Opinión escrita](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12646) | `FeedbackSheet.tsx` (con texto) | T10 |
-| [Prototipo · Ver colores](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12779) | `PrototypeFeedbackScreen.tsx` (paleta desplegada) | T10 |
+| [Prototipo · Objetos compostables](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12342) | `PrototypeFeedbackScreen.tsx` con `PrototypeDetails.tsx` (otro equipo, con detalles del prototipo) | T10 |
+| [Prototipo · Expresar opinión](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12513) | `showcase/presentation/components/OpinionSheet.tsx` (calificar va aparte, en `FeedbackSheet.tsx`) | T10 |
+| [Prototipo · Opinión escrita](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12646) | `OpinionSheet.tsx` (con texto) | T10 |
+| [Prototipo · Ver colores](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12779) | `PrototypeDetails.tsx` (paleta desplegada) | T10 |
 | [Prototipo · Compartir](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8004-12948) | `Share` nativo de React Native | T10 |
 | [Crear encuesta](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8001-10420) | `poll/presentation/screens/CreatePollScreen.tsx` | T10 |
 | [Responder encuesta](https://www.figma.com/design/KJNDV2Sqfm1M1cyiFN6pUv/Prototipo-movil-KORA-copia?node-id=8001-10469) | `poll/presentation/screens/RespondPollScreen.tsx` | T10 |

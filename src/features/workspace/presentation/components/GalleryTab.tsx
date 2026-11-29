@@ -9,7 +9,7 @@ import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { shortDateOf } from "../format";
-import { pickImages } from "../pickImages";
+import { pickImages } from "@/src/core/media/pickImages";
 import { useGalleryViewModel } from "../viewmodels/useGalleryViewModel";
 import { useWorkspace } from "../viewmodels/WorkspaceViewModelContext";
 import { useRefreshControl } from "./refreshControl";
