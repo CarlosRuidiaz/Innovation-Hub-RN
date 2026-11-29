@@ -13,6 +13,7 @@ export const TOKENS = {
   WorkspaceRepo: Symbol("WorkspaceRepo"),
   TeamChatRepo: Symbol("TeamChatRepo"),
   GalleryRepo: Symbol("GalleryRepo"),
+  KoraRepo: Symbol("KoraRepo"),
   PollRepo: Symbol("PollRepo"),
   ShowcaseRepo: Symbol("ShowcaseRepo"),
 } as const;

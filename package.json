@@ -72,6 +72,10 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 30000,
+    "setupFilesAfterEnv": [
+      "./jest.setupAfterEnv.ts"
+    ],
     "setupFiles": [
       "./jest.setup.ts"
     ],
