@@ -2,107 +2,140 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { BackButton } from "@/src/core/components/BackButton";
+import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
+import { FooterBar } from "@/src/core/components/FooterBar";
 import { PaperCard } from "@/src/core/components/PaperCard";
 import { Pill } from "@/src/core/components/Pill";
 import { StageChip } from "@/src/core/components/StageChip";
 import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
+import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { Application, canWithdraw } from "../../domain/entities/Application";
+import { Application, ApplicationStatus, canWithdraw } from "../../domain/entities/Application";
 import { ApplicationRepository } from "../../domain/repositories/ApplicationRepository";
 import { WithdrawSheet } from "../components/WithdrawSheet";
 
-type StatusRouteProp = RouteProp<RootStackParamList, "ApplicationStatus">;
+type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
 
+// Lo que se ve para cada estado: el icono en su cuadro, el titulo, el texto
+// y la pildora de «Estado». Los de revision y aceptada son los de Figma.
+type Look = { icon: IconName; tile: string; iconColor: string; title: string; subtitle: string; label: string; pill: string; pillText: string };
+
+const LOOKS: Record<ApplicationStatus, Look> = {
+  pending: {
+    icon: "schedule",
+    tile: AppColors.lilac,
+    iconColor: AppColors.primary,
+    title: "Tu postulación está en revisión",
+    subtitle: "La persona que lidera el proyecto la revisará. Te llegará una notificación cuando haya respuesta.",
+    label: "Pendiente",
+    pill: AppColors.lilac,
+    pillText: AppColors.ink,
+  },
+  accepted: {
+    icon: "check",
+    tile: AppColors.primary,
+    iconColor: AppColors.white,
+    title: "Ya eres parte del equipo",
+    subtitle: "Ya puedes ver el espacio de trabajo del proyecto y publicar avances junto al resto del equipo.",
+    label: "Aceptada",
+    pill: AppColors.primary,
+    pillText: AppColors.white,
+  },
+  rejected: {
+    icon: "highlight-off",
+    tile: AppColors.lavender,
+    iconColor: AppColors.muted,
+    title: "Postulación no seleccionada",
+    subtitle: "La persona que lidera el proyecto completó el equipo con otros perfiles.",
+    label: "No aceptada",
+    pill: AppColors.surface,
+    pillText: AppColors.ink,
+  },
+  withdrawn: {
+    icon: "cancel",
+    tile: AppColors.lavender,
+    iconColor: AppColors.muted,
+    title: "Postulación cancelada",
+    subtitle: "Cancelaste tu postulación a este proyecto.",
+    label: "Cancelada",
+    pill: AppColors.surface,
+    pillText: AppColors.ink,
+  },
+  left: {
+    icon: "logout",
+    tile: AppColors.lavender,
+    iconColor: AppColors.muted,
+    title: "Saliste del proyecto",
+    subtitle: "Dejaste el equipo de este proyecto.",
+    label: "Salida",
+    pill: AppColors.surface,
+    pillText: AppColors.ink,
+  },
+  removed: {
+    icon: "person-remove",
+    tile: AppColors.lavender,
+    iconColor: AppColors.orange,
+    title: "Te removieron del proyecto",
+    subtitle: "La persona que lidera el proyecto te sacó del equipo. No puedes volver a postularte a este proyecto.",
+    label: "Removido",
+    pill: AppColors.surface,
+    pillText: AppColors.ink,
+  },
+};
+
+// El estado de una postulacion (Figma: «Postulación enviada» y «Postulación
+// aceptada»). Desde aqui se cancela una pendiente y, si ya es del equipo, se
+// entra al espacio de trabajo o se sale del proyecto.
 export default function ApplicationStatusScreen() {
-  const route = useRoute<StatusRouteProp>();
+  const route = useRoute<RouteProp<RootStackParamList, "ApplicationStatus">>();
   const navigation = useNavigation();
+  const snackbar = useSnackbar();
   const initialApp = route.params?.application;
 
   const projectRepo = useInject<ProjectRepository>(TOKENS.ProjectRepo);
   const applicationRepo = useInject<ApplicationRepository>(TOKENS.ApplicationRepo);
+  const { refresh: refreshProjects } = useProjects();
 
   const [application, setApplication] = useState<Application | null>(initialApp ?? null);
   const [project, setProject] = useState<Project | null>(null);
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [sheet, setSheet] = useState<"withdraw" | "leave" | null>(null);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (initialApp?.projectId) {
-      projectRepo.getProjects().then((list) => {
+    if (!initialApp?.projectId) return;
+    let active = true;
+    projectRepo.getProjects().then(
+      (list) => {
         const found = list.find((p) => p.id === initialApp.projectId);
-        if (found) setProject(found);
-      });
-    }
+        if (active && found) setProject(found);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
   }, [initialApp?.projectId, projectRepo]);
 
   if (!application) {
     return (
       <View testID={ApplicationStatusScreen.key} style={styles.center}>
-        <Text style={styles.errorText}>
-          route.params llegó vacío: se esperaba una Application.
-        </Text>
+        <Text style={AppTypography.bodyMedium}>No encontramos la postulación.</Text>
       </View>
     );
   }
 
-  const isAccepted = application.status === "accepted";
-  const isWithdrawn = application.status === "withdrawn";
-  const isLeft = application.status === "left";
-  const isRemoved = application.status === "removed";
+  const look = LOOKS[application.status];
   const isPending = application.status === "pending";
-
-  let iconName: React.ComponentProps<typeof MaterialIcons>["name"];
-  let iconColor: string;
-  let title: string;
-  let subtitle: string;
-  let statusPill: React.ReactNode;
-
-  if (isAccepted) {
-    iconName = "check-circle-outline";
-    iconColor = AppColors.petrol;
-    title = "Ya eres parte del equipo";
-    subtitle =
-      "¡Felicitaciones! Has sido aceptado en el proyecto. Puedes comunicarte con el equipo y comenzar a colaborar.";
-    statusPill = <Pill label="Aceptada" background={AppColors.petrol} foreground={AppColors.white} />;
-  } else if (isWithdrawn) {
-    iconName = "cancel";
-    iconColor = AppColors.secondary;
-    title = "Postulación cancelada";
-    subtitle = "Has cancelado tu postulación a este proyecto.";
-    statusPill = <Pill label="Cancelada" background={AppColors.card} />;
-  } else if (isLeft) {
-    iconName = "logout";
-    iconColor = AppColors.secondary;
-    title = "Saliste del proyecto";
-    subtitle =
-      "Dejaste el equipo de este proyecto. Puedes volver a postularte mientras el reclutamiento siga abierto.";
-    statusPill = <Pill label="Salida" background={AppColors.card} />;
-  } else if (isRemoved) {
-    iconName = "person-remove";
-    iconColor = AppColors.persimmon;
-    title = "Te removieron del proyecto";
-    subtitle =
-      "El líder del proyecto te sacó del equipo. No puedes volver a postularte a este proyecto.";
-    statusPill = <Pill label="Removido" background={AppColors.card} />;
-  } else if (isPending) {
-    iconName = "schedule";
-    iconColor = AppColors.persimmon;
-    title = "Tu postulación está en revisión";
-    subtitle =
-      "El líder del proyecto está evaluando tu perfil y tus habilidades. Te avisaremos cuando haya una respuesta.";
-    statusPill = <Pill label="Pendiente" background={AppColors.gold} foreground={AppColors.ink} />;
-  } else {
-    iconName = "highlight-off";
-    iconColor = AppColors.secondary;
-    title = "Postulación no seleccionada";
-    subtitle = "El líder del proyecto ha completado el equipo con otros perfiles.";
-    statusPill = <Pill label="Rechazada" background={AppColors.card} />;
-  }
+  const isAccepted = application.status === "accepted";
 
   const handleWithdraw = async () => {
     if (!application.id) return;
@@ -110,157 +143,173 @@ export default function ApplicationStatusScreen() {
     setApplication({ ...application, status: "withdrawn" });
   };
 
+  // Como «Salir del proyecto» del workspace: la postulacion pasa a `left` y el
+  // equipo baja en 1.
+  const handleLeave = async () => {
+    if (!application.id || leaving) return;
+    setLeaving(true);
+    try {
+      await applicationRepo.leave(application.id);
+      await projectRepo.removeMember(application.projectId);
+      setApplication({ ...application, status: "left" });
+      setProject((p) => (p ? { ...p, currentMembers: Math.max(p.currentMembers - 1, 0) } : p));
+      setSheet(null);
+      refreshProjects();
+    } catch {
+      snackbar("No pudimos sacarte del proyecto. Inténtalo de nuevo.");
+    } finally {
+      setLeaving(false);
+    }
+  };
+
   return (
-    <ScrollView
-      testID={ApplicationStatusScreen.key}
-      contentContainerStyle={styles.scroll}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.iconContainer}>
-        <MaterialIcons name={iconName} size={AppTokens.emptyIconSize} color={iconColor} />
-      </View>
+    <SafeAreaView edges={["top"]} testID={ApplicationStatusScreen.key} style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.back}>
+          <BackButton round />
+        </View>
 
-      <View style={styles.pillContainer}>{statusPill}</View>
+        <View testID={ApplicationStatusScreen.iconKey} style={[styles.tile, { backgroundColor: look.tile }]}>
+          <MaterialIcons name={look.icon} size={AppTokens.iconSize} color={look.iconColor} />
+        </View>
 
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {look.title}
+        </Text>
+        <Text style={styles.subtitle}>{look.subtitle}</Text>
 
-      <View style={styles.projectCardWrapper}>
-        <PaperCard>
-          {project ? (
-            <View style={styles.projectCardContent}>
-              <View style={styles.projectTopRow}>
-                <StageChip stage={project.stage} />
-                <Text style={styles.programText} numberOfLines={1}>
-                  {project.academicProgram}
-                </Text>
-              </View>
-              <Text style={styles.projectTitle}>{project.title}</Text>
-              <Text style={styles.projectMembers}>
-                {`${project.currentMembers} de ${project.maxMembers} miembros`}
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.projectCardContent}>
-              <Text style={styles.projectSubtitle}>Proyecto</Text>
-              <Text style={styles.projectTitle}>
-                {`Identificador: ${application.projectId}`}
-              </Text>
-            </View>
-          )}
+        <PaperCard margin={styles.card}>
+          <View style={styles.cardBody}>
+            <Text style={AppTypography.sectionTitle}>{project?.title ?? "Proyecto"}</Text>
+            {project ? (
+              <>
+                <View style={styles.pills}>
+                  <StageChip stage={project.stage} />
+                  {project.academicProgram ? <Pill label={project.academicProgram} /> : null}
+                </View>
+                <Text style={AppTypography.bodySmall}>{`${project.currentMembers} de ${project.maxMembers} miembros`}</Text>
+              </>
+            ) : null}
+            {application.skillsOffered.length > 0 ? (
+              <>
+                <Text style={styles.label}>Habilidades que aportas</Text>
+                <View style={styles.pills}>
+                  {application.skillsOffered.map((s) => (
+                    <Pill key={s} label={s} />
+                  ))}
+                </View>
+              </>
+            ) : null}
+          </View>
         </PaperCard>
-      </View>
+
+        <View style={styles.statusRow}>
+          <Text style={AppTypography.itemTitle}>Estado</Text>
+          <View testID={ApplicationStatusScreen.statusKey}>
+            <Pill label={look.label} background={look.pill} foreground={look.pillText} />
+          </View>
+        </View>
+
+        {isPending ? (
+          <View style={styles.next}>
+            <Text style={styles.label}>¿Qué sigue?</Text>
+            <Text style={AppTypography.bodyLarge}>
+              La persona que lidera el proyecto revisa tu mensaje. Te avisamos en Notificaciones cuando responda; mientras
+              tanto puedes retirar la postulación.
+            </Text>
+          </View>
+        ) : null}
+
+        {application.status === "withdrawn" || application.status === "left" ? (
+          <Text style={styles.note}>Puedes volver a postularte mientras el reclutamiento siga abierto.</Text>
+        ) : null}
+      </ScrollView>
 
       {isPending && canWithdraw(application) ? (
-        <View style={styles.footerButtons}>
+        <FooterBar>
           <SecondaryButton
             testID={ApplicationStatusScreen.withdrawButtonKey}
             label="Cancelar postulación"
-            onPress={() => setConfirmWithdraw(true)}
+            onPress={() => setSheet("withdraw")}
           />
-          <Text style={styles.footerNote}>
-            Puedes volver a postularte mientras el reclutamiento siga abierto.
-          </Text>
-        </View>
+          <Text style={styles.note}>Puedes volver a postularte mientras el reclutamiento siga abierto.</Text>
+        </FooterBar>
       ) : null}
 
       {isAccepted ? (
-        <View style={styles.footerButtons}>
+        <FooterBar>
           <PrimaryButton
+            testID={ApplicationStatusScreen.workspaceButtonKey}
             label="Ir al espacio del proyecto"
+            disabled={project == null}
             onPress={() => {
-              if (project) {
-                navigation.navigate("Workspace", { project });
-              }
+              if (project) navigation.navigate("Workspace", { project });
             }}
           />
           <SecondaryButton
+            testID={ApplicationStatusScreen.leaveButtonKey}
             label="Salir del proyecto"
-            onPress={() => { }}
+            onPress={() => setSheet("leave")}
           />
-        </View>
+        </FooterBar>
       ) : null}
 
-      {isWithdrawn || isLeft ? (
-        <Text style={styles.footerNote}>
-          Puedes volver a postularte mientras el reclutamiento siga abierto.
-        </Text>
-      ) : null}
+      <WithdrawSheet visible={sheet === "withdraw"} onDismiss={() => setSheet(null)} onConfirm={handleWithdraw} />
 
-      <WithdrawSheet
-        visible={confirmWithdraw}
-        onDismiss={() => setConfirmWithdraw(false)}
-        onConfirm={handleWithdraw}
-      />
-    </ScrollView>
+      <BottomSheet
+        testID={ApplicationStatusScreen.leaveSheetKey}
+        visible={sheet === "leave"}
+        onDismiss={() => setSheet(null)}
+        title="¿Salir del proyecto?"
+        message={`Dejarás de ver el espacio de trabajo${
+          project ? ` y el equipo quedará en ${Math.max(project.currentMembers - 1, 0)} de ${project.maxMembers} miembros` : ""
+        }. Puedes volver a postularte si el reclutamiento sigue abierto.`}
+        confirmation
+      >
+        <PrimaryButton
+          testID={ApplicationStatusScreen.leaveConfirmKey}
+          label="Sí, salir del proyecto"
+          loading={leaving}
+          onPress={handleLeave}
+        />
+        <SecondaryButton label="Volver" onPress={() => setSheet(null)} />
+      </BottomSheet>
+    </SafeAreaView>
   );
 }
 
 ApplicationStatusScreen.key = "ApplicationStatusPage";
+ApplicationStatusScreen.iconKey = "ApplicationStatusIcon";
+ApplicationStatusScreen.statusKey = "ApplicationStatusPill";
 ApplicationStatusScreen.withdrawButtonKey = "ButtonWithdraw";
+ApplicationStatusScreen.workspaceButtonKey = "ButtonGoToWorkspace";
+ApplicationStatusScreen.leaveButtonKey = "ButtonLeaveProject";
+ApplicationStatusScreen.leaveSheetKey = "LeaveProjectSheet";
+ApplicationStatusScreen.leaveConfirmKey = "ButtonLeaveProjectConfirm";
 
 const styles = StyleSheet.create({
-  scroll: {
-    padding: AppTokens.gapL,
-    gap: AppTokens.gapM,
-    alignItems: "stretch",
-  },
-  center: {
-    flex: 1,
+  screen: { flex: 1, backgroundColor: AppColors.background },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.screenPadding },
+  scroll: { padding: AppTokens.screenPadding, gap: AppTokens.gapL },
+  back: { alignSelf: "flex-start" },
+  tile: {
+    width: AppTokens.statusTileSize,
+    height: AppTokens.statusTileSize,
+    alignItems: "center",
     justifyContent: "center",
-    alignItems: "center",
-    padding: AppTokens.gapL,
-  },
-  errorText: {
-    ...AppTypography.bodyMedium,
-    textAlign: "center",
-  },
-  iconContainer: {
-    alignItems: "center",
-    marginTop: AppTokens.gapL,
-  },
-  pillContainer: {
-    alignItems: "center",
-  },
-  title: {
-    ...AppTypography.headlineMedium,
-    textAlign: "center",
-  },
-  subtitle: {
-    ...AppTypography.bodyLarge,
-    textAlign: "center",
-    marginBottom: AppTokens.gapL,
-  },
-  projectCardWrapper: {
-    marginBottom: AppTokens.gapL,
-  },
-  projectCardContent: {
-    gap: AppTokens.gapS,
-  },
-  projectTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: AppTokens.gapS,
-  },
-  programText: {
-    ...AppTypography.bodySmall,
-    flex: 1,
-  },
-  projectTitle: {
-    ...AppTypography.titleMedium,
-  },
-  projectSubtitle: {
-    ...AppTypography.bodySmall,
-  },
-  projectMembers: {
-    ...AppTypography.bodySmall,
-  },
-  footerButtons: {
-    gap: AppTokens.gapM,
-  },
-  footerNote: {
-    ...AppTypography.bodySmall,
-    textAlign: "center",
+    borderWidth: AppTokens.chipBorderWidth,
+    borderColor: AppColors.ink,
+    borderRadius: AppTokens.statusTileRadius,
     marginTop: AppTokens.gapS,
   },
+  title: AppTypography.screenTitle,
+  subtitle: { ...AppTypography.bodyLarge, color: AppColors.muted, marginTop: -AppTokens.gapS },
+  // La sombra dura sale 3 a la derecha y abajo.
+  card: { marginLeft: 0, marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.shadowOffset },
+  cardBody: { gap: AppTokens.gapS },
+  pills: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
+  label: { ...AppTypography.labelLarge, color: AppColors.muted },
+  statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  next: { gap: AppTokens.gapS },
+  note: { ...AppTypography.bodySmall, textAlign: "center" },
 });

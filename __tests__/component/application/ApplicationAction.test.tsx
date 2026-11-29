@@ -161,7 +161,7 @@ describe("ApplicationAction", () => {
     expect(await screen.findByTestId(ApplySheet.key)).toBeTruthy();
     expect(screen.getAllByText("Postularme").length).toBeGreaterThan(0);
     expect(screen.getByText("Proyecto 1")).toBeTruthy();
-    expect(screen.getByText("¿CÓMO PUEDES APORTAR?")).toBeTruthy();
+    expect(screen.getByText("¿Cómo puedes aportar?")).toBeTruthy();
 
     // "Diseño UX" coincide con perfil y debe tener marca
     expect(screen.getByText("✓ Diseño UX")).toBeTruthy();
