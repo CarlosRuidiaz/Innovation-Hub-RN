@@ -28,17 +28,6 @@ export class LocalRows {
     return write;
   }
 
-  // Cambia las columnas de una fila. Si no existe, no hace nada.
-  update(id: string, changes: Row): Promise<void> {
-    const write = this.pending.catch(() => undefined).then(async () => {
-      const rows = await this.all();
-      const next = rows.map((r) => (r._id === id ? { ...r, ...changes } : r));
-      await AsyncStorage.setItem(this.key, JSON.stringify(next));
-    });
-    this.pending = write;
-    return write;
-  }
-
   private async all(): Promise<Row[]> {
     const text = await AsyncStorage.getItem(this.key);
     if (text == null) return [];
