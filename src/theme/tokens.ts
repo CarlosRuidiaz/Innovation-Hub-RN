@@ -223,6 +223,15 @@ export const AppTokens = {
   sheetHandleWidth: 36,
   sheetHandleHeight: 4,
 
+  // T12 · Kora (Figma, «Mi Perfil, ajustes y dispositivos Kora»): el icono de
+  // la tarjeta de cabecera, la portada del documento y el dispositivo dibujado.
+  koraHeaderIconSize: 30,
+  koraCoverHeight: 226,
+  koraArtHeight: 140,
+  koraDomeWidth: 90,
+  koraLightHeight: 4,
+  koraBaseHeight: 18,
+
   // T05 · Entrar y registro (Figma, «Tarea 1» y «Tarea 2»). La K de KORA: alto
   // de 44 con trazos de 11. El logotipo de la bienvenida (44) y el de la carga
   // (52), con el punto naranja de la A. La raya naranja de 72 bajo el logo, los

@@ -1,6 +1,7 @@
 import { NavigatorScreenParams } from "@react-navigation/native";
 
 import { Application } from "../features/application/domain/entities/Application";
+import { KoraDocument } from "../features/kora/domain/entities/KoraDocument";
 import { Poll } from "../features/poll/domain/entities/Poll";
 import { Project } from "../features/project/domain/entities/Project";
 import { ProjectComment } from "../features/showcase/domain/entities/ProjectComment";
@@ -62,6 +63,11 @@ export type RootStackParamList = {
   PollResults: { poll: Poll };
   // «Ajustes y dispositivos», detras del engranaje de Mi Perfil.
   Settings: undefined;
+  // Ecosistema Kora: desde Ajustes, y el documento tambien desde el workspace.
+  KoraTouch: undefined;
+  KoraPen: undefined;
+  KoraDocuments: undefined;
+  KoraDocument: { document: KoraDocument };
 };
 
 // Hace que useNavigation() y navigation.navigate() se revisen en toda la app.
