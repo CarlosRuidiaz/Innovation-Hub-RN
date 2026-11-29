@@ -56,3 +56,22 @@ Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador �
 - `update` hace falta para dejar de apoyar y volver a apoyar.
 
 Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.
+
+## `project_leaders` · nombre del líder (falta crearla)
+
+`projects` solo guarda el id de quien lidera, y la cuenta de otra persona no se puede leer. Cada líder guarda su nombre al abrir la app, una fila por proyecto. Mientras no exista su fila, la app busca el nombre en lo que el líder ya escribió (postulaciones, avances, chat y comentarios); si no encuentra nada, muestra «Líder del proyecto».
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `project_id` | texto (`varchar`) | no | `_id` del proyecto |
+| `leader_id` | texto (`varchar`) | no | `userId` de quien lidera |
+| `leader_name` | texto (`varchar`) | no | su nombre completo |
+| `leader_program` | texto (`varchar`) | sí | su programa |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | no | no |
+| `editor_own` | sí | sí | no | no |
+
+La tabla no es pública: solo con sesión. La lectura no se limita a las filas propias: el equipo no vería el nombre.

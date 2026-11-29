@@ -43,6 +43,9 @@ export class DummyData {
   // Los apoyos del detalle (`project_supports`).
   projectSupports: Row[] = [];
 
+  // Quien lidera cada proyecto (`project_leaders`).
+  projectLeaders: Row[] = [];
+
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
 
@@ -280,6 +283,15 @@ export class DummyData {
         status: "accepted",
       },
     );
+
+    // El lider del proyecto 3, donde la cuenta de la demo es miembro.
+    this.projectLeaders.push({
+      _id: "pl1",
+      project_id: "3",
+      leader_id: "u5",
+      leader_name: "Laura Torres",
+      leader_program: AppCatalogs.programSystems,
+    });
 
     // `local_follow_source.dart`.
     this.follows.push({ _id: "f1", project_id: "2", user_id: "u8", active: true });

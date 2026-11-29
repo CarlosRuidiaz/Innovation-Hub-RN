@@ -7,7 +7,9 @@ import { ApplicationRepository } from "@/src/features/application/domain/reposit
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import { Project } from "@/src/features/project/domain/entities/Project";
+import { ProjectLeader, UNKNOWN_LEADER } from "@/src/features/project/domain/entities/ProjectLeader";
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
+import { LeaderRepository } from "@/src/features/project/domain/repositories/LeaderRepository";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
 import { Milestone, newMilestone } from "../../domain/entities/Milestone";
 import { newProgressUpdate, ProgressUpdate } from "../../domain/entities/ProgressUpdate";
@@ -64,13 +66,18 @@ function canEnterOf(s: WorkspaceState): boolean {
   return isLeaderOf(s) || s.members.some((m) => !m.isLeader && m.id === me);
 }
 
-function buildMembers(project: Project, applications: Application[], me: Profile | null): TeamMember[] {
+function buildMembers(
+  project: Project,
+  applications: Application[],
+  me: Profile | null,
+  known: ProjectLeader | null,
+): TeamMember[] {
   const leaderIsViewing = me != null && me.id === project.leaderId;
 
   const leader: TeamMember = {
     id: project.leaderId,
-    name: leaderIsViewing ? me.fullName : "Líder del proyecto",
-    academicProgram: leaderIsViewing ? me.academicProgram : "",
+    name: leaderIsViewing ? me.fullName : (known?.name ?? UNKNOWN_LEADER),
+    academicProgram: leaderIsViewing ? me.academicProgram : (known?.academicProgram ?? ""),
     isLeader: true,
     applicationId: null,
   };
@@ -105,6 +112,7 @@ export function useWorkspaceViewModel() {
   const repository = useInject<WorkspaceRepository>(TOKENS.WorkspaceRepo);
   const applicationRepository = useInject<ApplicationRepository>(TOKENS.ApplicationRepo);
   const profileRepository = useInject<ProfileRepository>(TOKENS.ProfileRepo);
+  const leaderRepository = useInject<LeaderRepository>(TOKENS.LeaderRepo);
   const projectRepository = useInject<ProjectRepository>(TOKENS.ProjectRepo);
 
   const [state, setState] = useState<WorkspaceState>(EMPTY);
@@ -126,9 +134,14 @@ export function useWorkspaceViewModel() {
   );
 
   const fetchMembers = useCallback(
-    async (project: Project, me: Profile | null) =>
-      buildMembers(project, await applicationRepository.getApplicationsFor(project.id ?? ""), me),
-    [applicationRepository],
+    async (project: Project, me: Profile | null) => {
+      const [applications, leader] = await Promise.all([
+        applicationRepository.getApplicationsFor(project.id ?? ""),
+        me?.id === project.leaderId ? null : leaderRepository.getLeader(project),
+      ]);
+      return buildMembers(project, applications, me, leader);
+    },
+    [applicationRepository, leaderRepository],
   );
 
   const load = useCallback(
