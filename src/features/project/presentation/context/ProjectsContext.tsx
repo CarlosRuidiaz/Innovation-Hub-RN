@@ -8,6 +8,7 @@ import { InnovationTypeKey, innovationTypeOf } from "@/src/core/catalogs";
 import { acceptsApplications, Project, matchesAnySkill } from "@/src/features/project/domain/entities/Project";
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import { useSaveMyLeadership } from "../viewmodels/useSaveMyLeadership";
 
 // Reemplaza a `ProjectController` de Flutter: la lista de proyectos y los
 // filtros (busqueda, habilidades, programas, etapas, tags y, con Kora, tipo y
@@ -20,6 +21,12 @@ export type ProjectsValue = {
   // La lista completa que devolvio el repositorio.
   projects: Project[];
   isLoading: boolean;
+  // T13: la ultima carga fallo. Si no hay nada que mostrar, la cartelera
+  // ofrece «Reintentar».
+  loadError: boolean;
+  // T13: la lista es la guardada en el dispositivo, porque la de Roble no
+  // llego (sin conexion).
+  showingSaved: boolean;
   // Habilidades del perfil en sesion, para "Para tus habilidades".
   mySkills: string[];
   // Filtros: busqueda y cuatro grupos de seleccion multiple.
@@ -57,6 +64,10 @@ export type ProjectsValue = {
   createProject: (project: Project) => Promise<Project>;
 };
 
+// Lo que dejo una carga: la lista nueva (`null`: se deja la que habia), si
+// fallo y si lo que llega es lo guardado en el dispositivo.
+type LoadOutcome = { projects: Project[] | null; failed: boolean; saved: boolean };
+
 // «Más recientes» deja el orden del repositorio; «Más apoyadas» ordena por el
 // contador ♡ de la tarjeta, que la cartelera conoce.
 export type SortOrder = "recent" | "supported";
@@ -82,9 +93,12 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
   const { profile } = useProfile();
 
   const [projects, setProjects] = useState<Project[]>([]);
+  useSaveMyLeadership(projects, profile);
   // Para que cuenta se cargo la lista por ultima vez (`undefined`: todavia no).
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [showingSaved, setShowingSaved] = useState(false);
   const isLoading = refreshing || loadedFor !== userId;
   // Las habilidades del perfil en sesion, como `mySkills` de `ProjectController`.
   // Salen de `ProfileContext`: el usuario de la sesion no trae el `extra`.
@@ -101,48 +115,54 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
 
   // Solo vale la ultima peticion: una respuesta vieja no pisa la nueva.
   const requestRef = useRef(0);
-  const fetchProjects = useCallback(
-    async (forUser: string | null) => {
-      const request = ++requestRef.current;
-      let loaded: Project[] | null;
+  // `keepCurrent`: un fallo deja la lista que ya habia, como en Flutter (al
+  // refrescar). Al cambiar de cuenta no se deja la de la cuenta anterior.
+  const readProjects = useCallback(
+    async (keepCurrent: boolean): Promise<LoadOutcome> => {
       try {
-        loaded = await repo.getProjects();
+        return { projects: await repo.getProjects(), failed: false, saved: false };
       } catch {
-        // Como en Flutter, un fallo deja la lista que ya habia.
-        loaded = null;
-      }
-      if (request === requestRef.current) {
-        if (loaded) setProjects(loaded);
-        setLoadedFor(forUser);
+        // T13: si no hay nada en pantalla, la ultima lista guardada.
+        if (keepCurrent) return { projects: null, failed: true, saved: false };
+        const saved = await repo.getSavedProjects().catch(() => []);
+        return { projects: saved, failed: true, saved: saved.length > 0 };
       }
     },
     [repo],
+  );
+  const applyOutcome = useCallback((request: number, outcome: LoadOutcome, forUser: string | null) => {
+    if (request !== requestRef.current) return;
+    if (outcome.projects) {
+      setProjects(outcome.projects);
+      setShowingSaved(outcome.saved);
+    }
+    setLoadError(outcome.failed);
+    setLoadedFor(forUser);
+  }, []);
+  const fetchProjects = useCallback(
+    async (forUser: string | null, keepCurrent: boolean) => {
+      const request = ++requestRef.current;
+      applyOutcome(request, await readProjects(keepCurrent), forUser);
+    },
+    [readProjects, applyOutcome],
   );
 
   // Al cambiar de cuenta se recarga la lista, igual que `_sesion` en Flutter.
   useEffect(() => {
     const request = ++requestRef.current;
-    repo.getProjects().then(
-      (loaded) => {
-        if (request !== requestRef.current) return;
-        setProjects(loaded);
-        setLoadedFor(userId);
-      },
-      () => {
-        if (request === requestRef.current) setLoadedFor(userId);
-      },
-    );
-  }, [userId, repo]);
+    readProjects(false).then((outcome) => applyOutcome(request, outcome, userId));
+  }, [userId, readProjects, applyOutcome]);
 
   // `getProjects` de Flutter: deslizar para refrescar, y despues de crear.
   const loadProjects = useCallback(async () => {
     setRefreshing(true);
     try {
-      await fetchProjects(userId);
+      // Sin nada en pantalla (o con la guardada), se vuelve a intentar desde cero.
+      await fetchProjects(userId, projects.length > 0 && !showingSaved);
     } finally {
       setRefreshing(false);
     }
-  }, [fetchProjects, userId]);
+  }, [fetchProjects, userId, projects.length, showingSaved]);
 
   // Al cerrar sesion se limpian los filtros. Se hace durante el render al ver
   // que cambio la cuenta, el patron de React para derivar estado de una prop.
@@ -262,6 +282,8 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
     () => ({
       projects,
       isLoading,
+      loadError,
+      showingSaved,
       mySkills,
       searchQuery,
       skillFilters,
@@ -287,6 +309,8 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
     [
       projects,
       isLoading,
+      loadError,
+      showingSaved,
       mySkills,
       searchQuery,
       skillFilters,

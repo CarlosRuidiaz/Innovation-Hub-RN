@@ -120,6 +120,9 @@ export const AppTokens = {
   checkboxIconSize: 16,
   coverButtonSize: 36,
   coverIconSize: 48,
+  // El del tipo en la portada del detalle de proyecto y su botón de volver.
+  detailCoverIconSize: 72,
+  detailBackSize: 34,
 
   // Espaciados usados en las pantallas.
   gapXs: 4,
@@ -253,6 +256,17 @@ export const AppTokens = {
   photoRadius: 10,
   photoGap: 10,
   photoRemoveSize: 22,
+  // T13 · Estados del sistema (Figma «Explorar · sin resultados», «Error de
+  // carga» y «Sin conexión»): el icono de 26 en un cuadro de 56 con radio 15,
+  // y la franja de «Sin conexión» de 33 de alto. Notificaciones: radio 15 y
+  // separacion 11 entre tarjetas, icono de 18.
+  stateIconBoxSize: 56,
+  stateIconSize: 26,
+  stateIconBoxRadius: 15,
+  offlineBannerHeight: 33,
+  notificationRadius: 15,
+  notificationGap: 11,
+  notificationIconSize: 18,
   // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
   // pildora, los botones de «Herramientas del equipo», las miniaturas de las
   // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha
@@ -392,6 +406,8 @@ export const AppTypography = {
   link: { fontFamily: AppFonts.bodySemiBold, fontSize: 13, color: AppColors.accent },
   wordmark: { fontFamily: AppFonts.bodyExtraBold, fontSize: 44, color: AppColors.primary, letterSpacing: 1 },
   tagline: { fontFamily: AppFonts.bodyBold, fontSize: 12, color: AppColors.orange, letterSpacing: 0.5 },
+  // El número de sección de Crear idea («01 Lo esencial»).
+  sectionNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.orange },
   onboardingTitle: { fontFamily: AppFonts.displayBold, fontSize: 28, color: AppColors.ink },
   statNumber: { fontFamily: AppFonts.displayBold, fontSize: 20, color: AppColors.primary },
   statLabel: { fontFamily: AppFonts.bodyMedium, fontSize: 11, color: AppColors.ink, lineHeight: 14 },

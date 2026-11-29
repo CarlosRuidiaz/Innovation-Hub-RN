@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 
@@ -47,7 +47,8 @@ describe("barra inferior", () => {
 
     fireEvent.press(screen.getByTestId(HomeTabKeys.notifications));
     expect(await screen.findByTestId(NotificationsScreen.key)).toBeTruthy();
-    expect(screen.getByText("Todavía no tienes notificaciones")).toBeTruthy();
+    // T13: la cuenta de la demo ya tiene avisos (la aceptaron en el 3).
+    expect(await screen.findByText(/Aceptaron tu postulación a/)).toBeTruthy();
 
     fireEvent.press(screen.getByTestId(HomeTabKeys.profile));
     expect(await screen.findByTestId(ProfileScreen.key)).toBeTruthy();
@@ -66,7 +67,7 @@ describe("barra inferior", () => {
     await startSignedIn();
     fireEvent.press(screen.getByTestId(HomeTabKeys.create));
     expect(await screen.findByTestId(CreateIdeaScreen.key)).toBeTruthy();
-    fireEvent.press(screen.getByTestId("BackButton"));
+    fireEvent.press(within(screen.getByTestId(CreateIdeaScreen.key)).getByTestId("BackButton"));
     expect(await screen.findByTestId(CarteleraScreen.key)).toBeTruthy();
     expect(isSelected(HomeTabKeys.home)).toBe(true);
   });

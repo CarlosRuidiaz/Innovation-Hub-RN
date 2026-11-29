@@ -64,6 +64,9 @@ describe("ApplicationViewModel (application_controller_test.dart)", () => {
           skillsOffered: JSON.parse(String(row.skills_offered)),
           status: "pending",
           message: null,
+          // T13: la postulacion guarda sus fechas.
+          createdAt: null,
+          decidedAt: null,
         };
         appsList.push(created);
         return { ...row, _id: id };

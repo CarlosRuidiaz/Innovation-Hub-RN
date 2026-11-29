@@ -8,6 +8,7 @@ export const TOKENS = {
   AuthRepo: Symbol("AuthRepo"),
   ProfileRepo: Symbol("ProfileRepo"),
   ProjectRepo: Symbol("ProjectRepo"),
+  LeaderRepo: Symbol("LeaderRepo"),
   ApplicationRepo: Symbol("ApplicationRepo"),
   FollowRepo: Symbol("FollowRepo"),
   SupportRepo: Symbol("SupportRepo"),
@@ -18,4 +19,6 @@ export const TOKENS = {
   PollRepo: Symbol("PollRepo"),
   ShowcaseRepo: Symbol("ShowcaseRepo"),
   BoardRepo: Symbol("BoardRepo"),
+  // T13: hasta cuando leyo cada usuario sus notificaciones.
+  NotificationReadRepo: Symbol("NotificationReadRepo"),
 } as const;

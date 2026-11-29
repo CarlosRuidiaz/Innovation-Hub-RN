@@ -6,6 +6,8 @@ import { Application } from "@/src/features/application/domain/entities/Applicat
 import { ApplicationRepository } from "@/src/features/application/domain/repositories/ApplicationRepository";
 import { useProfile } from "@/src/features/profile/presentation/context/ProfileContext";
 import { Project } from "@/src/features/project/domain/entities/Project";
+import { ProjectLeader, UNKNOWN_LEADER, withLeaderMark } from "@/src/features/project/domain/entities/ProjectLeader";
+import { LeaderRepository } from "@/src/features/project/domain/repositories/LeaderRepository";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 
 // Lo que el detalle de un proyecto necesita saber de quien mira y de su
@@ -13,6 +15,7 @@ import { useProjects } from "@/src/features/project/presentation/context/Project
 // postulaciones aceptadas, y el `_cargar` que relee los proyectos al abrir.
 export function useProjectDetailViewModel(argument: Project) {
   const applications = useInject<ApplicationRepository>(TOKENS.ApplicationRepo);
+  const leaders = useInject<LeaderRepository>(TOKENS.LeaderRepo);
   const { projects, refresh } = useProjects();
   const { profile } = useProfile();
 
@@ -46,26 +49,38 @@ export function useProjectDetailViewModel(argument: Project) {
     };
   }, [applications, projectId, project.currentMembers]);
 
+  // Del lider, el proyecto solo trae el id: su nombre se pide aparte.
+  const [leader, setLeader] = useState<ProjectLeader | null>(null);
+  useEffect(() => {
+    let active = true;
+    leaders.getLeader(project).then((found) => {
+      if (active) setLeader(found);
+    });
+    return () => {
+      active = false;
+    };
+  }, [leaders, project]);
+
   const myId = profile?.id ?? null;
   const isLeader = myId != null && project.leaderId === myId;
   const isMember = myId != null && accepted.some((a) => a.applicantId === myId);
 
   // El lider y los aceptados: el nombre completo para el avatar y el corto
-  // para la linea de nombres. Del lider solo se sabe el nombre si es quien mira.
+  // para la linea de nombres, con el lider marcado.
   const team = useMemo(() => {
-    const leaderName = isLeader ? (profile?.fullName ?? "Líder del proyecto") : "Líder del proyecto";
+    const leaderName = (isLeader ? profile?.fullName : leader?.name) ?? UNKNOWN_LEADER;
     return {
       members: [leaderName, ...accepted.map((a) => a.applicantName)],
-      names: [isLeader ? shortName(leaderName) : leaderName, ...accepted.map((a) => shortName(a.applicantName))].join(" · "),
+      names: [withLeaderMark(shortName(leaderName)), ...accepted.map((a) => shortName(a.applicantName))].join(" · "),
     };
-  }, [accepted, isLeader, profile]);
+  }, [accepted, isLeader, leader, profile]);
 
   const reload = useCallback(() => refresh(), [refresh]);
 
   return { project, myId, isLeader, isMember, team, reload };
 }
 
-// "Carlos R.": un nombre sin apellido (el marcador del lider) se deja tal cual.
+// "Carlos R.": con otra cantidad de palabras («Líder del proyecto») se deja tal cual.
 function shortName(name: string) {
   const parts = name.trim().split(/\s+/);
   if (parts.length !== 2) return name;

@@ -87,7 +87,8 @@ function Tabs() {
         <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Inicio", headerShown: false }} />
         <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos", headerShown: false }} />
         <Tab.Screen name="Create" component={NoScreen} />
-        <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
+        {/* Notificaciones pinta su propia cabecera: el titulo y «Marcar todo como leído» (T13). */}
+        <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones", headerShown: false }} />
         {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}
         <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Mi Perfil", headerShown: false }} />
       </Tab.Navigator>
@@ -119,8 +120,8 @@ export default function RootNavigator() {
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
           <Stack.Screen name="IdeaComments" component={IdeaCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
-          <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ title: "Nueva idea de proyecto" }} />
-          <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ title: "Idea publicada" }} />
+          <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ headerShown: false }} />
           <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación", headerShown: false }} />
           <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes", headerShown: false }} />
           <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros", headerShown: false }} />

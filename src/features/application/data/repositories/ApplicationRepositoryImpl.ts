@@ -1,4 +1,5 @@
 import { guardRoble, Row } from "@/src/core/roble/guard";
+import { toFlutterIso } from "@/src/core/roble/rowFormat";
 import { Application, ApplicationStatus } from "../../domain/entities/Application";
 import { ApplicationFailure } from "../../domain/ApplicationFailure";
 import { ApplicationRepository } from "../../domain/repositories/ApplicationRepository";
@@ -62,12 +63,14 @@ export class ApplicationRepositoryImpl implements ApplicationRepository {
     return this.setStatus(applicationId, "left");
   }
 
+  // Con la fecha de la decision (T13): la notificacion «Aceptaron tu
+  // postulación» la usa para ordenarse.
   decide(applicationId: string, decision: ApplicationStatus) {
-    return this.setStatus(applicationId, decision);
+    return this.setStatus(applicationId, decision, { decided_at: toFlutterIso(new Date()) });
   }
 
-  private setStatus(applicationId: string, status: ApplicationStatus) {
-    return guardRoble(() => this.source.updateApplication(applicationId, { status }), failure);
+  private setStatus(applicationId: string, status: ApplicationStatus, extra: Row = {}) {
+    return guardRoble(() => this.source.updateApplication(applicationId, { status, ...extra }), failure);
   }
 
   // Las filas con su mensaje de la segunda fase, si tienen. Si hay dos para la

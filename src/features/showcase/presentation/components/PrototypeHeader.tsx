@@ -23,8 +23,7 @@ type Props = {
 
 // La cabecera de la pagina de un prototipo (Figma, «Prototipo con
 // retroalimentación»): una tarjeta blanca recta arriba y con radio 24 abajo,
-// sin borde de tinta ni sombra dura (asi esta en Figma, a diferencia de la
-// cabecera del detalle de proyecto). Arriba la portada (la primera captura o
+// sin borde de tinta ni sombra dura, como la del detalle de proyecto. Arriba la portada (la primera captura o
 // el degradado morado con el icono del tipo), con el boton de volver y la
 // etiqueta «Publicado»; debajo el titulo en Fraunces y la linea con etiqueta.
 export function PrototypeHeader({ title, subtitle, innovationType, imageUri, published, topInset }: Props) {

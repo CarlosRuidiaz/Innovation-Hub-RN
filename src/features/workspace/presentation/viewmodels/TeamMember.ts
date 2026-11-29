@@ -7,8 +7,7 @@
 export type TeamMember = {
   id: string;
   name: string;
-  // Puede venir vacio: del lider no se conoce el programa si no es quien tiene
-  // la sesion.
+  // Puede venir vacio: del lider no siempre se conoce el programa.
   academicProgram: string;
   isLeader: boolean;
   // La postulacion aceptada de la que sale este miembro. El lider no tiene: es

@@ -22,6 +22,7 @@ import { useSupports } from "@/src/features/support/presentation/context/Support
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { PublishedPrototypes } from "../components/PublishedPrototypes";
+import { useProjectCover } from "../viewmodels/useProjectCover";
 import { useProjectDetailViewModel } from "../viewmodels/useProjectDetailViewModel";
 import { usePublishedPrototypes } from "../viewmodels/usePublishedPrototypes";
 
@@ -36,6 +37,7 @@ export default function ProjectDetailScreen() {
   const insets = useSafeAreaInsets();
   const { project, myId, isLeader, team } = useProjectDetailViewModel(route.params.project);
   const { application, refresh } = useMyApplication(project.id ?? "");
+  const cover = useProjectCover(project);
   const prototypes = usePublishedPrototypes(project.id);
 
   useFocusEffect(
@@ -52,6 +54,7 @@ export default function ProjectDetailScreen() {
           stage={project.stage}
           innovationType={project.innovationType}
           area={project.academicProgram}
+          imageUrl={cover}
           topInset={insets.top}
           onBack={() => navigation.goBack()}
           style={styles.header}

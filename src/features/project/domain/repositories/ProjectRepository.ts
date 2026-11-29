@@ -5,6 +5,10 @@ import { ProjectStage } from "../entities/ProjectStage";
 export interface ProjectRepository {
   getProjects(): Promise<Project[]>;
 
+  // T13: la ultima lista que llego bien, guardada en el dispositivo, para
+  // mostrarla sin conexion. Vacia si nunca se guardo nada.
+  getSavedProjects(): Promise<Project[]>;
+
   createProject(project: Project): Promise<Project>;
 
   closeRecruitment(projectId: string): Promise<void>;

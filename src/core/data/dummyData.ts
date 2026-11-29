@@ -43,8 +43,14 @@ export class DummyData {
   // Los apoyos del detalle (`project_supports`).
   projectSupports: Row[] = [];
 
+  // Quien lidera cada proyecto (`project_leaders`).
+  projectLeaders: Row[] = [];
+
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
+
+  // T13: hasta cuando leyo cada usuario sus notificaciones.
+  notificationReads: Row[] = [];
 
   // El chat del equipo y las fotos, que no van a Roble.
   teamMessages: Row[] = [];
@@ -248,6 +254,7 @@ export class DummyData {
         applicant_semester: 7,
         skills_offered: list([AppCatalogs.skillUx, AppCatalogs.skillResearch]),
         status: "pending",
+        created_at: this.at(-5 * hour),
       },
       {
         _id: "2",
@@ -258,6 +265,7 @@ export class DummyData {
         applicant_semester: 5,
         skills_offered: list([AppCatalogs.skillWeb, AppCatalogs.skillManagement]),
         status: "pending",
+        created_at: this.at(-1 * day),
       },
       {
         _id: "3",
@@ -278,6 +286,48 @@ export class DummyData {
         applicant_semester: 8,
         skills_offered: list([AppCatalogs.skillResearch]),
         status: "accepted",
+        created_at: this.at(-12 * day),
+        decided_at: this.at(-2 * hour),
+      },
+    );
+
+    // Los lideres, inventados como el resto de los datos: solo existen en memoria.
+    // El proyecto 2 no lleva fila: lo lidera la cuenta de la demo y la app la guarda.
+    this.projectLeaders.push(
+      {
+        _id: "pl1",
+        project_id: "1",
+        leader_id: "u3",
+        leader_name: "Andrés Molina",
+        leader_program: AppCatalogs.programArchitecture,
+      },
+      {
+        _id: "pl2",
+        project_id: "3",
+        leader_id: "u5",
+        leader_name: "Laura Torres",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl3",
+        project_id: "4",
+        leader_id: "u2",
+        leader_name: "Camila Ríos",
+        leader_program: AppCatalogs.programIndustrialDesign,
+      },
+      {
+        _id: "pl4",
+        project_id: "5",
+        leader_id: "u4",
+        leader_name: "Diego Vargas",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl5",
+        project_id: "6",
+        leader_id: "u6",
+        leader_name: "Sofía Herrera",
+        leader_program: AppCatalogs.programPsychology,
       },
     );
 

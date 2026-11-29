@@ -18,3 +18,12 @@ jest.mock("expo-audio", () => ({
   setAudioModeAsync: jest.fn(async () => undefined),
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), pause: jest.fn(), remove: jest.fn() })),
 }));
+// T13: en las pruebas hay conexion, salvo que una prueba diga otra cosa con
+// `mockNetwork.connected = false`.
+jest.mock("expo-network", () => {
+  const state = { connected: true };
+  return {
+    __mockNetwork: state,
+    useNetworkState: () => ({ isConnected: state.connected, isInternetReachable: state.connected }),
+  };
+});
