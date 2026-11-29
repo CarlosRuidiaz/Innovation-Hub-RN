@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-28 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
+> **Última actualización:** 2026-11-29 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -10,7 +10,7 @@
 
 La app ya funciona con la identidad visual «Cartelera» (la de la versión Flutter). **Lo que sigue es aplicar el diseño nuevo**, hecho junto con los compañeros de Diseño y consolidado en Figma: la estética **KORA** (morados, Sora y Fraunces) con **bordes y sombras duras negras** y **fondo lavanda #FAF8FD**, más los cambios de producto que se decidieron en el camino (detalle de proyecto único, sin financiación, botón Apoyar, herramientas del equipo en el workspace, tablero separado de la vitrina, Mi Perfil con Ajustes y dispositivos…).
 
-**Integrantes:** Carlos Ruidiaz (CarlosRuidiaz), Claudia Elias (ClaudiaElias), Juan Diego Rojas (Bokter) y Teffx410 *(completar nombre)*.
+**Integrantes:** Carlos Ruidiaz (CarlosRuidiaz), Claudia Elias (ClaudiaElias), Juan Diego Rojas (Bokter) y Juan José Bolívar (Teffx410).
 
 **Fuentes de verdad, en orden:**
 
@@ -98,7 +98,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 
 | ID | Tarea | Carpeta principal | Depende de | Estado | Responsable | Rama |
 | --- | --- | --- | --- | --- | --- | --- |
-| T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | En revisión | Carlos Ruidiaz | `docs/contexto-equipo` |
+| T01 | Documento de contexto y guías del diseño | raíz, `docs/` | — | Hecha | Carlos Ruidiaz | `docs/contexto-equipo` |
 | T02 | Tokens y tema KORA: colores, fondo D, Sora + Fraunces (carga de fuentes con expo-font), bordes 1.5 negros, sombra dura 3·3, radios | `src/theme/` | T01 | En revisión | Juan Diego Rojas | `feat/kora-tokens` |
 | T03 | Componentes base al estilo nuevo: botones, tarjeta, píldora y etapa, campo de texto, hoja inferior con velo, casilla, título de sección con ícono, cabecera de detalle, botón **Apoyar** (nuevo) y **Seguir** | `src/core/components/` | T02 | Hecha | Teffx410 | `feat/kora-componentes` |
 | T04 | Navegación: barra inferior nueva; la pestaña Mi Perfil abre el perfil; pantalla **Ajustes y dispositivos** detrás del ícono de engranaje | `src/navigation/`, `src/features/profile/` | T03 | Hecha | Teffx410 | `feat/kora-navegacion` |
@@ -110,7 +110,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | En curso | Juan Diego Rojas | `feat/kora-tablero` |
 | T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Hecha | Claudia Elias | `feat/kora-ecosistema` |
-| T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Pendiente | | |
+| T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-notificaciones` |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
 
 Después de T02 y T03, el trabajo se reparte en cuatro frentes paralelos con poco cruce: **descubrir y postularse** (T05, T06, T07), **mis proyectos y workspace** (T08, T09, T11), **vitrina y perfil** (T04, T10, T12) y **notificaciones y calidad** (T13, T14).
@@ -127,11 +127,6 @@ Formato:
 - Falta: qué queda pendiente, en orden.
 - Para retomar: archivos clave, comandos, decisiones a medias o problemas encontrados.
 ```
-
-#### T01 · Documento de contexto y guías del diseño (Carlos Ruidiaz, `docs/contexto-equipo`, 2026-11-27)
-- Hecho: `CONTEXTO.md`, `AGENTS.md`, `CLAUDE.md`, `docs/arquitectura.md` y `docs/diseno/` (guía de estilo, mapa de pantallas y decisiones de producto).
-- Falta: revisión del equipo, completar el nombre de Teffx410 y hacer merge.
-- Para retomar: los valores de la guía se midieron en Figma, zona NEGRO de «Prototipo integrado 2». Si Figma cambia, actualiza la guía en la misma rama del cambio.
 
 #### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
 - Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
@@ -160,7 +155,7 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
 | T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
-| T01 y T02 | Ya están en `main` y sus filas siguen «En revisión» | T12 |
+| T02 | Ya está en `main` y su fila sigue «En revisión» | T12 |
 
 ## 7. Decisiones tomadas durante la implementación
 
