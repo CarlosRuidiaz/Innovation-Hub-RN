@@ -196,3 +196,27 @@ describe("ProjectRepository en memoria", () => {
     expect((await byId("2")).innovationType).toBeNull();
   });
 });
+
+// T13: la ultima lista que llega bien queda guardada para verla sin conexion.
+describe("ProjectRepository con lo guardado en el dispositivo", () => {
+  it("guarda lo que llega y lo devuelve en getSavedProjects", async () => {
+    const data = new DummyData({ latencyMs: 0 });
+    let stored: { projects: Row[]; types: Row[] } | null = null;
+    const cache = {
+      save: async (s: { projects: Row[]; types: Row[] }) => {
+        stored = s;
+      },
+      load: async () => stored,
+    };
+    const repo = new ProjectRepositoryImpl(new ProjectInMemoryDataSource(data), cache);
+    expect(await repo.getSavedProjects()).toEqual([]);
+    const loaded = await repo.getProjects();
+    expect(await repo.getSavedProjects()).toEqual(loaded);
+  });
+
+  it("sin donde guardar, no hay nada guardado", async () => {
+    const repo = new ProjectRepositoryImpl(new ProjectInMemoryDataSource(new DummyData({ latencyMs: 0 })));
+    await repo.getProjects();
+    expect(await repo.getSavedProjects()).toEqual([]);
+  });
+});
