@@ -81,15 +81,19 @@ function AudioRow({ item }: { item: BoardItem }) {
 
   useEffect(() => () => stopRef.current?.(), []);
 
+  const stop = () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setPlaying(false);
+  };
+
   const toggle = () => {
     if (playing) {
-      stopRef.current?.();
-      stopRef.current = null;
-      setPlaying(false);
+      stop();
       return;
     }
     try {
-      stopRef.current = playAudio(item.uri);
+      stopRef.current = playAudio(item.uri, stop);
       setPlaying(true);
     } catch {
       setPlaying(false);

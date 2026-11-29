@@ -5,7 +5,7 @@ import { Container } from "@/src/core/di/container";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
 import { BoardRepository } from "@/src/features/board/domain/repositories/BoardRepository";
-import { pickFiles, recordVideo } from "@/src/features/board/presentation/boardPickers";
+import { pickFiles, playAudio, recordVideo } from "@/src/features/board/presentation/boardPickers";
 import { openFile } from "@/src/features/board/presentation/openFile";
 import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepository";
 import { KoraPenSheet } from "@/src/features/board/presentation/components/KoraPenSheet";
@@ -224,5 +224,21 @@ describe("tablero del equipo", () => {
     await waitFor(() => expect(openFile).toHaveBeenCalledWith("file:///1.pdf"));
     fireEvent.press(item);
     expect(await screen.findByText(/No pudimos abrirlo/)).toBeTruthy();
+  });
+
+  it("al terminar el audio, el botón vuelve a «Reproducir»", async () => {
+    mockRecorder.start.mockResolvedValue(true);
+    mockRecorder.stop.mockResolvedValue("file:///audio.m4a");
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+    for (const key of [AudioRecorderSheet.startKey, AudioRecorderSheet.stopKey, AudioRecorderSheet.addKey]) {
+      await act(async () => fireEvent.press(await screen.findByTestId(key)));
+    }
+    fireEvent.press(await screen.findByLabelText("Reproducir audio"));
+    expect(await screen.findByLabelText("Detener audio")).toBeTruthy();
+    const onEnd = (playAudio as jest.Mock).mock.calls.at(-1)[1];
+    act(() => onEnd());
+    expect(await screen.findByLabelText("Reproducir audio")).toBeTruthy();
   });
 });
