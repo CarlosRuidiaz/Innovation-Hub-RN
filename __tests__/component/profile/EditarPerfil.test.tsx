@@ -1,0 +1,92 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+
+import { DummyData } from "@/src/core/data/dummyData";
+import { createLocalContainer } from "@/src/core/di/localContainer";
+import { TOKENS } from "@/src/core/di/tokens";
+import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
+import EditProfileScreen from "@/src/features/profile/presentation/screens/EditProfileScreen";
+import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
+import { renderScreen } from "@/__tests__/support/renderScreen";
+
+// La cuenta de la demo («1»): 8.º semestre, Investigación y Diseño UX.
+async function open(prepare?: (data: DummyData) => void) {
+  const data = new DummyData({ latencyMs: 0 });
+  data.session = data.users.find((u) => u.email === DummyData.demoEmail)!;
+  prepare?.(data);
+  const container = createLocalContainer(data);
+  renderScreen(ProfileScreen, container, { routes: { EditProfile: EditProfileScreen } });
+  fireEvent.press(await screen.findByTestId(ProfileScreen.editKey));
+  await screen.findByTestId(EditProfileScreen.bioKey);
+  return { data, container };
+}
+
+const saveDisabled = () => screen.getByTestId(EditProfileScreen.saveKey).props.accessibilityState?.disabled;
+
+describe("editar perfil", () => {
+  it("guarda descripción, habilidades y semestre, y Mi Perfil los muestra", async () => {
+    const { data } = await open();
+    expect(saveDisabled()).toBe(true);
+    fireEvent.changeText(screen.getByTestId(EditProfileScreen.bioKey), "  Me gusta programar  ");
+    fireEvent.press(screen.getByTestId(EditProfileScreen.skillKey("Python")));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+
+    expect(await screen.findByTestId(ProfileScreen.bioKey)).toHaveTextContent("Me gusta programar");
+    expect(screen.getByTestId(ProfileScreen.programKey)).toHaveTextContent(/9\.º semestre/);
+    expect(screen.getByText("Python")).toBeTruthy();
+    expect(data.profileEdits).toHaveLength(1);
+    expect(data.profileEdits[0]).toMatchObject({ user_id: "1", bio: "Me gusta programar", semester: 9 });
+  });
+
+  it("no cambia la cuenta, las postulaciones ni el perfil del resto de la app", async () => {
+    const { data, container } = await open();
+    const before = JSON.stringify([data.users, data.applications, data.projects, data.projectLeaders]);
+    fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+    await waitFor(() => expect(data.profileEdits).toHaveLength(1));
+    expect(JSON.stringify([data.users, data.applications, data.projects, data.projectLeaders])).toBe(before);
+    expect((await container.resolve<ProfileRepository>(TOKENS.ProfileRepo).getCurrentProfile()).semester).toBe(8);
+  });
+
+  it("editar otra vez actualiza la misma fila, y la descripción se puede borrar", async () => {
+    const row = { _id: "pe1", user_id: "1", bio: "Antes", skills: '["Python"]', semester: 7, updated_at: "2026-11-29T10:00:00.000" };
+    const { data } = await open((d) => d.profileEdits.push(row));
+    expect(screen.getByTestId(EditProfileScreen.bioKey).props.value).toBe("Antes");
+    fireEvent.changeText(screen.getByTestId(EditProfileScreen.bioKey), "");
+    fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+    await waitFor(() => expect(data.profileEdits).toEqual([expect.objectContaining({ _id: "pe1", bio: "", semester: 7 })]));
+    await waitFor(() => expect(screen.queryByTestId(ProfileScreen.bioKey)).toBeNull());
+  });
+
+  it("sin habilidades no deja guardar, y si falla avisa y conserva lo escrito", async () => {
+    const { data, container } = await open();
+    for (const s of ["Investigación", "Diseño UX"]) fireEvent.press(screen.getByTestId(EditProfileScreen.skillKey(s)));
+    expect(screen.getByText("Elige al menos una habilidad.")).toBeTruthy();
+    expect(saveDisabled()).toBe(true);
+
+    fireEvent.press(screen.getByTestId(EditProfileScreen.skillKey("Python")));
+    const repo = container.resolve<{ save: () => Promise<void> }>(TOKENS.ProfileEditsRepo);
+    repo.save = () => Promise.reject(new Error("sin red"));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+    expect(await screen.findByText("No pudimos guardar los cambios. Inténtalo de nuevo.")).toBeTruthy();
+    expect(screen.getByTestId(EditProfileScreen.saveKey)).toBeTruthy();
+    expect(data.profileEdits).toEqual([]);
+  });
+
+  it("salir con cambios pide confirmación", async () => {
+    await open();
+    fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));
+    fireEvent.press(screen.getByLabelText("Volver"));
+    expect(await screen.findByText("¿Salir sin guardar?")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(EditProfileScreen.discardKey));
+    await waitFor(() => expect(screen.queryByTestId(EditProfileScreen.key)).toBeNull());
+    expect(screen.getByTestId(ProfileScreen.programKey)).toHaveTextContent(/8\.º semestre/);
+  });
+
+  it("quien no es estudiante no tiene semestre", async () => {
+    await open((d) => {
+      d.session = { ...d.session!, extra: { ...d.session!.extra, role: "teacher", semester: 0 } };
+    });
+    expect(screen.queryByText("Semestre")).toBeNull();
+  });
+});

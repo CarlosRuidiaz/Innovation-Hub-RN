@@ -26,6 +26,7 @@ import NotificationsScreen from "../features/notifications/presentation/screens/
 import CreatePollScreen from "../features/poll/presentation/screens/CreatePollScreen";
 import PollResultsScreen from "../features/poll/presentation/screens/PollResultsScreen";
 import RespondPollScreen from "../features/poll/presentation/screens/RespondPollScreen";
+import EditProfileScreen from "../features/profile/presentation/screens/EditProfileScreen";
 import ProfileScreen from "../features/profile/presentation/screens/ProfileScreen";
 import SettingsScreen from "../features/profile/presentation/screens/SettingsScreen";
 import CarteleraScreen from "../features/project/presentation/screens/CarteleraScreen";
@@ -147,6 +148,7 @@ export default function RootNavigator() {
           <Stack.Screen name="KoraPen" component={KoraPenScreen} options={{ title: "Kora Pen", headerShown: false }} />
           <Stack.Screen name="KoraDocuments" component={DocumentsScreen} options={{ title: "Documentos", headerShown: false }} />
           <Stack.Screen name="KoraDocument" component={KoraDocumentScreen} options={{ title: "Proyectar documento", headerShown: false }} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: "Editar perfil", headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (

@@ -71,6 +71,7 @@ export type RootStackParamList = {
   PollResults: { poll: Poll };
   // «Ajustes y dispositivos», detras del engranaje de Mi Perfil.
   Settings: undefined;
+  EditProfile: undefined;
   // Ecosistema Kora: desde Ajustes, y el documento tambien desde el workspace.
   KoraTouch: undefined;
   KoraPen: undefined;

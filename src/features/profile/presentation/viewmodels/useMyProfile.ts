@@ -15,8 +15,9 @@ export function useMyProfile() {
   const { profile: account, isLoading, refresh: refreshAccount } = useProfile();
   const userId = account?.id ?? null;
 
-  // De quien es lo leido: lo de otra cuenta no se muestra nunca.
-  const [loaded, setLoaded] = useState<{ userId: string; edits: ProfileEdits | null } | null>(null);
+  // De quien es lo leido: lo de otra cuenta no se muestra nunca. `fresh`: ya
+  // contesto Roble. Antes se muestra lo guardado en el dispositivo, sin esperar.
+  const [loaded, setLoaded] = useState<{ userId: string; edits: ProfileEdits | null; fresh: boolean } | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -24,9 +25,9 @@ export function useMyProfile() {
       let active = true;
       (async () => {
         const saved = await repository.getSaved(userId);
-        if (active && saved) setLoaded({ userId, edits: saved });
+        if (active) setLoaded({ userId, edits: saved, fresh: false });
         const edits = await repository.get(userId);
-        if (active) setLoaded({ userId, edits });
+        if (active) setLoaded({ userId, edits, fresh: true });
       })();
       return () => {
         active = false;
@@ -40,17 +41,17 @@ export function useMyProfile() {
   const refresh = useCallback(async () => {
     await refreshAccount();
     if (userId == null) return;
-    setLoaded({ userId, edits: await repository.get(userId) });
+    setLoaded({ userId, edits: await repository.get(userId), fresh: true });
   }, [refreshAccount, repository, userId]);
 
   const save = useCallback(
     async (edits: ProfileEdits) => {
       if (userId == null) return;
       await repository.save(userId, edits);
-      setLoaded({ userId, edits });
+      setLoaded({ userId, edits, fresh: true });
     },
     [repository, userId],
   );
 
-  return { profile, isLoading: isLoading || (account != null && current == null), refresh, save };
+  return { profile, isLoading: isLoading || (account != null && current == null), isFresh: current?.fresh === true, refresh, save };
 }

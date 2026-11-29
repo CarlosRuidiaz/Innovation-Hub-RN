@@ -9,7 +9,7 @@ import { Pill } from "@/src/core/components/Pill";
 import { CompactProjectCard } from "@/src/features/myProjects/presentation/components/CompactProjectCard";
 import { useMyProjectsViewModel } from "@/src/features/myProjects/presentation/viewmodels/useMyProjectsViewModel";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { useProfile } from "../context/ProfileContext";
+import { useMyProfile } from "../viewmodels/useMyProfile";
 import { isStudent } from "../../domain/entities/Profile";
 
 function getInitials(name: string): string {
@@ -28,7 +28,7 @@ function getInitials(name: string): string {
 // (decisiones de producto, seccion 4). «Cerrar sesión» se mudo alla.
 export default function ProfileScreen() {
   const navigation = useNavigation();
-  const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useProfile();
+  const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useMyProfile();
   const {
     createdProjects,
     participatingProjects,
@@ -110,6 +110,16 @@ export default function ProfileScreen() {
               {isStudent(profile) ? `${profile.academicProgram} · ${profile.semester}.º semestre` : profile.academicProgram}
             </Text>
           </View>
+          <Pressable
+            testID={ProfileScreen.editKey}
+            accessibilityRole="button"
+            accessibilityLabel="Editar perfil"
+            hitSlop={AppTokens.gapS}
+            onPress={() => navigation.navigate("EditProfile")}
+            style={styles.settingsButton}
+          >
+            <MaterialIcons name="edit" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
+          </Pressable>
         </View>
 
         {profile.bio ? (
@@ -167,6 +177,7 @@ ProfileScreen.nameKey = "ProfileName";
 ProfileScreen.programKey = "ProfileProgram";
 ProfileScreen.bioKey = "ProfileBio";
 ProfileScreen.settingsKey = "ButtonSettings";
+ProfileScreen.editKey = "ButtonEditProfile";
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: AppColors.background },
