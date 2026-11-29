@@ -63,10 +63,14 @@ export function useBoardViewModel(project: Project) {
     if (pending.length === 0 || saving) return 0;
     setSaving(true);
     try {
-      const stored = await repository.addItems(pending);
-      setSaved((prev) => [...prev, ...stored]);
-      setPending([]);
-      return stored.length;
+      // De a uno: lo guardado sale de los pendientes, y si algo falla a la mitad
+      // reintentar no lo repite.
+      for (const item of pending) {
+        const stored = await repository.addItems([item]);
+        setSaved((prev) => [...prev, ...stored]);
+        setPending((prev) => prev.filter((p) => p !== item));
+      }
+      return pending.length;
     } finally {
       setSaving(false);
     }

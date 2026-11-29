@@ -185,4 +185,29 @@ describe("tablero del equipo", () => {
     }
     expect(screen.queryByText("Audio del equipo")).toBeNull();
   });
+
+  it("si guardar falla a la mitad, reintentar no duplica", async () => {
+    (pickFiles as jest.Mock).mockResolvedValue([
+      { name: "uno.pdf", uri: "file:///1.pdf" },
+      { name: "dos.pdf", uri: "file:///2.pdf" },
+    ]);
+    await open("1", async (c) => {
+      const real = c.resolve<BoardRepository>(TOKENS.BoardRepo);
+      let calls = 0;
+      c.register<BoardRepository>(TOKENS.BoardRepo, {
+        getItems: (id) => real.getItems(id),
+        removeItem: (id) => real.removeItem(id),
+        addItems: (items) => (++calls === 2 ? Promise.reject(new Error("sin red")) : real.addItems(items)),
+      });
+    });
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    await screen.findByText("2 archivos añadidos");
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("No pudimos guardar los cambios. Inténtalo de nuevo.");
+    expect(screen.getAllByText("Sin guardar")).toHaveLength(1);
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("Guardamos los cambios del tablero.");
+    expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "uno.pdf", "dos.pdf"]);
+  });
 });
