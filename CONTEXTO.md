@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-29 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
+> **Última actualización:** 2026-11-29 · **Fase actual:** diseño KORA terminado (T01 a T14); faltan las pruebas a mano en un teléfono (sección 6.2)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -93,11 +93,13 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - **Fix del detalle (hecho, PR #15):** el detalle y «Miembros del equipo» muestran el nombre del líder con «(Líder)», desde la tabla `project_leaders` de Roble (probado contra Roble el 2026-11-29); la portada del detalle es la foto que se puso al crear la idea o el recuadro morado con el ícono del tipo.
 
+- **T14 (hecha):** toda la suite (77 archivos, 571 pruebas) pasa dos veces seguidas en local, sin las fallas que salían a veces. Se arreglaron las dos que fallaban en paralelo: «Postularme» queda apagado hasta que el perfil carga y la hoja recalcula las habilidades marcadas cada vez que se abre; las pruebas de entrada usan `__tests__/support/goToLogin.ts`, que repite el toque en «Iniciar sesión» hasta que aparece el login. El Inicio usa `PillTabs` (se borró `TabButton` y el token `homeTabHeight`) y `TypeTile` es redondeado (`typeTileRadius` 12). Revisado en web el Inicio. **No** se hizo la revisión pantalla por pantalla contra Figma ni las pruebas en teléfono: quedan en la sección 6.2.
+
 - **T11 (hecha, PR #13):** funcionalidad nueva `src/features/board`: el **Tablero del equipo** se abre desde «Herramientas del equipo» del workspace y solo lo ve el equipo. Tiene el lienzo «Tablero colaborativo» con las herramientas Texto, Nota, Imagen, Deshacer y zoom (Forma y Dibujo avisan «pronto»), y «Agregar contenido»: **Subir archivos** (`expo-document-picker`), **Grabar audio** (`expo-audio`, hoja con «Lista para grabar», «Grabando» y «Grabación lista», hasta 2 minutos) y **Grabar video** (cámara de `expo-image-picker`). La herramienta **Kora Pen** importa las notas del Pen conectado (T12) como notas del tablero; sin Pen conectado, lleva a conectarlo. Lo agregado queda «Sin guardar» hasta **Guardar cambios**; mantener presionado algo lo quita. Revisado en web con `npm run start:local` frente a Figma.
 
 ### Siguiente paso recomendado
 
-T01 a T13 ya están en `main`. Queda **T14** (pruebas y revisión final contra Figma). Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
+T01 a T14 ya están en `main`. Lo que queda son las **pruebas a mano** de la sección 6.2 (en un teléfono y contra Roble) y decidir qué se cambia de Kora frente a Figma. Si una falla, se arregla en una rama `fix/<tema>`.
 
 ## 6. Tablero de tareas
 
@@ -118,7 +120,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | Hecha | Juan Diego Rojas | `feat/kora-tablero` |
 | T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | Hecha | Claudia Elias | `feat/kora-ecosistema` |
 | T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Hecha | Carlos Ruidiaz | `feat/kora-notificaciones` |
-| T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
+| T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Hecha | Juan José Bolívar (Teffx410) | `feat/kora-pruebas` |
 
 Después de T02 y T03, el trabajo se reparte en cuatro frentes paralelos con poco cruce: **descubrir y postularse** (T05, T06, T07), **mis proyectos y workspace** (T08, T09, T11), **vitrina y perfil** (T04, T10, T12) y **notificaciones y calidad** (T13, T14).
 
@@ -143,13 +145,10 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
-| Alguna prueba de «la hoja para postularse» (`KoraPostulacion.test.tsx`) falla en local con toda la suite en paralelo, también en `main` (`7dd0854`); sola pasa | T07 (Teffx410) | Probable: se toca «Postularme» antes de que el perfil y la postulación terminen de cargar. Esperar a que estén listos antes de tocar |
 | T13: no se vio en Roble una postulación nueva ni una decisión con `created_at` y `decided_at` (sí en las pruebas) | T13 (Carlos Ruidiaz) o T14 | Postularse con una cuenta y aceptar con otra; mirar la fila en `applications` y el aviso «hace … » |
 | T13: «Sin conexión» con los proyectos guardados solo se probó en las pruebas automáticas | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
 | La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
-| Hay dos pestañas en píldora: `TabButton` de la cartelera (38 de alto) y `PillTabs` de `core/components` (35) | T06 | Usar `PillTabs` en el inicio |
-| `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
-| «al entrar se ve la cartelera con proyectos en Explorar» falla alguna vez en local, aun con más espera: no llega al login | T06 o T14 | Probable: el toque en «Iniciar sesión» de la Bienvenida cae antes de que la navegación termine de montarse. Esperar a que esté lista antes de tocar |
+| El tablero (T11) y los selectores de fotos (Publicar avance, Galería, Publicar prototipo, Crear idea) solo se probaron en el navegador | T11, T09, T10 y T08, o quien haga las pruebas a mano | En un teléfono: grabar audio y video y subir un archivo en el tablero; elegir fotos en cada pantalla y ver que se muestran |
 | Kora (T12) solo se probó en el navegador | T12 (Claudia Elias) | Probarlo en un teléfono: Mi Perfil → engranaje → Kora Touch → tocar el dispositivo |
 | Kora (T12) no es idéntico a Figma: dispositivos dibujados, portada sin foto, «Cancelar» en morado, sin manchas de fondo, y agregados «Proyectar», «Elegir otro documento» y la pista para conectar | T14 | Decidir en la revisión final si algo cambia; el motivo de cada una está en la sección 7 |
 
@@ -172,6 +171,8 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-29 | «Postularme» se apaga mientras el perfil no ha cargado, y la hoja vuelve a marcar las habilidades que coinciden cada vez que se abre | Sin el perfil la hoja no sabe qué marcar; y como queda montada, guardaba la selección de la primera vez | Juan José Bolívar (T14) |
+| 2026-11-29 | El Inicio usa `PillTabs` (35 de alto, el de toda la app) y el logotipo va con el margen de pantalla (24); `TypeTile` tiene radio 12 | Había dos pestañas en píldora distintas y el cuadro del tipo seguía con el radio 4 de «Cartelera» | Juan José Bolívar (T14) |
 | 2026-11-29 | El tablero tiene la herramienta **Kora Pen**: con el Pen conectado, la hoja «Kora Pen insertado» trae sus notas (las de Figma, monopatín y macetas) como notas sin guardar; sin Pen, ofrece «Conectar Kora Pen», que abre la pantalla de T12 | El documento Kora Pen de T12 dice que sus notas se importan desde el tablero. El Pen es simulado, así que sus notas también | Juan Diego Rojas (T11) |
 | 2026-11-28 | El tablero se guarda **solo en el dispositivo** (`LocalRows`, `innovation-hub.board_items`), también las notas | Casi todo son archivos y Roble no los guarda sin bucket; partir el tablero entre Roble y el dispositivo confundiría. Cuando haya bucket, se cambia `BoardDeviceDataSource` | Juan Diego Rojas (T11) |
 | 2026-11-28 | Lo agregado al tablero queda «Sin guardar» hasta «Guardar cambios», y «Deshacer» quita lo último sin guardar | Figma tiene el botón «Guardar cambios» y la flecha de deshacer | Juan Diego Rojas (T11) |
