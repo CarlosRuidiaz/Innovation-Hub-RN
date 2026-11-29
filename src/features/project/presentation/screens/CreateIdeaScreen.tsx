@@ -102,7 +102,13 @@ export default function CreateIdeaScreen() {
   const notify = (message: string) => snackbar(message, { title: "Publicar idea" });
 
   async function addPhotos() {
-    const uris = await pickImages();
+    let uris: string[];
+    try {
+      uris = await pickImages();
+    } catch {
+      snackbar("No pudimos abrir tus fotos.");
+      return;
+    }
     if (uris.length === 0) return;
     setPhotos((prev) => [...prev, ...uris.filter((u) => !prev.includes(u))]);
     snackbar(uris.length === 1 ? "1 imagen añadida" : `${uris.length} imágenes añadidas`);

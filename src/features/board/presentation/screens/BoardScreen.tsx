@@ -44,19 +44,30 @@ export default function BoardScreen() {
 
   const soon = (what: string) => () => snackbar(`${what} estará disponible pronto.`);
 
+  // Los selectores pueden fallar (sin app de camara, un selector ya abierto).
+  async function safely<T>(pick: () => Promise<T>, message: string): Promise<T | null> {
+    try {
+      return await pick();
+    } catch {
+      snackbar(message);
+      return null;
+    }
+  }
+
   async function addImages() {
-    const uris = await pickImages();
-    uris.forEach((uri, i) => vm.add({ kind: "image", title: `Imagen ${i + 1}`, uri }));
+    const uris = await safely(pickImages, "No pudimos abrir tus fotos.");
+    uris?.forEach((uri, i) => vm.add({ kind: "image", title: `Imagen ${i + 1}`, uri }));
   }
 
   async function addFiles() {
-    const files = await pickFiles();
+    const files = await safely(pickFiles, "No pudimos abrir tus archivos.");
+    if (!files) return;
     files.forEach((f) => vm.add({ kind: "file", title: f.name, uri: f.uri }));
     if (files.length > 0) snackbar(files.length === 1 ? "1 archivo añadido" : `${files.length} archivos añadidos`);
   }
 
   async function addVideo() {
-    const video = await recordVideo();
+    const video = await safely(recordVideo, "No pudimos abrir la cámara.");
     if (video === "denied") {
       snackbar("Para grabar video, permite el uso de la cámara.");
       return;

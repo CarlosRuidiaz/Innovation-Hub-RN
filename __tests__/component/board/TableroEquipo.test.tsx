@@ -255,4 +255,15 @@ describe("tablero del equipo", () => {
     expect(await screen.findByText("Solo Laura puede quitar esta nota.")).toBeTruthy();
     expect(await saved()).toHaveLength(1);
   });
+
+  it("si un selector falla, avisa", async () => {
+    (pickFiles as jest.Mock).mockRejectedValue(new Error("falló"));
+    (recordVideo as jest.Mock).mockRejectedValue(new Error("falló"));
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    expect(await screen.findByText("No pudimos abrir tus archivos.")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(BoardScreen.videoKey));
+    expect(await screen.findByText("No pudimos abrir la cámara.")).toBeTruthy();
+  });
 });
