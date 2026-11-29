@@ -9,6 +9,7 @@ import { FeedbackSheetKeys } from "@/src/features/showcase/presentation/componen
 import { OpinionSheet } from "@/src/features/showcase/presentation/components/OpinionSheet";
 import { PrototypeDetails } from "@/src/features/showcase/presentation/components/PrototypeDetails";
 import PrototypeFeedbackScreen, { PrototypeKeys } from "@/src/features/showcase/presentation/screens/PrototypeFeedbackScreen";
+import ProjectCommentsScreen from "@/src/features/workspace/presentation/screens/ProjectCommentsScreen";
 import { renderScreen } from "@/__tests__/support/renderScreen";
 
 // La pagina del prototipo del proyecto "3" de los datos en memoria, abierta por
@@ -20,7 +21,7 @@ async function openAs(email: string, { withoutPrototype = false } = {}) {
   const container = createLocalContainer(data);
   const projects = await container.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects();
   const project = projects.find((p) => p.id === "3")!;
-  renderScreen(PrototypeFeedbackScreen, container, { params: { project } });
+  renderScreen(PrototypeFeedbackScreen, container, { params: { project }, routes: { ProjectComments: ProjectCommentsScreen } });
   // El hilo sembrado: la duda de Mariana, con la respuesta del equipo, y la
   // sugerencia de Felipe.
   expect(await screen.findByText("Mariana Pérez")).toBeTruthy();
@@ -118,5 +119,21 @@ describe("PrototypeFeedbackScreen", () => {
     fireEvent.press(screen.getByTestId(PrototypeKeys.share));
     expect(share).toHaveBeenCalledWith({ message: expect.stringContaining("«Sensor de agua v1»") });
     share.mockRestore();
+  });
+
+  it("«Ver todos los comentarios» lleva al equipo a «Comentarios de mi proyecto»", async () => {
+    await openAs(DummyData.demoEmail);
+    // Espera a saber que es del equipo.
+    expect(await screen.findAllByText("Responder")).not.toHaveLength(0);
+    fireEvent.press(screen.getByTestId(PrototypeKeys.seeComments));
+    expect(await screen.findByTestId(ProjectCommentsScreen.key)).toBeTruthy();
+  });
+
+  it("a quien no es del equipo, «Ver todos los comentarios» lo deja en la página", async () => {
+    await openAs("ana.perez@uninorte.edu.co");
+    expect(await screen.findByText("Calificar")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(PrototypeKeys.seeComments));
+    expect(screen.queryByTestId(ProjectCommentsScreen.key)).toBeNull();
+    expect(screen.getByTestId(PrototypeFeedbackScreen.key)).toBeTruthy();
   });
 });

@@ -1,5 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { RouteProp, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,6 +34,7 @@ const FILTERS: { key: CommentFilter; label: string }[] = [
 // opinión». Recibe el proyecto por la ruta, como en Flutter.
 export default function PrototypeFeedbackScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "PrototypeDetail">>();
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const vm = usePrototypeDetailViewModel(route.params.project);
   const { project, prototype, isTeamMember, myFeedback, visibleComments, repliesFor, refresh, addComment, submitFeedback } = vm;
@@ -58,6 +59,14 @@ export default function PrototypeFeedbackScreen() {
   const title = prototype?.name ?? project.title;
   const subtitle = prototype ? `Prototipo de ${project.title}` : project.academicProgram;
   const description = prototype?.description ?? project.description;
+
+  // «Ver todos los comentarios»: el equipo va a «Comentarios de mi proyecto»
+  // (T09), donde responde; esa pantalla es solo del equipo, asi que a los
+  // demas se les baja a los comentarios de esta misma pagina.
+  const seeAllComments = () => {
+    if (isTeamMember) navigation.navigate("ProjectComments", { project });
+    else scrollRef.current?.scrollTo({ y: commentsY.current, animated: true });
+  };
 
   // El `Share` del sistema, como «Compartir» en Figma.
   const share = () => {
@@ -89,7 +98,7 @@ export default function PrototypeFeedbackScreen() {
               testID={PrototypeKeys.seeComments}
               accessibilityRole="link"
               hitSlop={AppTokens.gapXs}
-              onPress={() => scrollRef.current?.scrollTo({ y: commentsY.current, animated: true })}
+              onPress={seeAllComments}
             >
               <Text style={styles.link}>Ver todos los comentarios</Text>
             </Pressable>
