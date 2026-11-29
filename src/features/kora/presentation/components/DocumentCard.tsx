@@ -7,7 +7,16 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // La tarjeta de un documento: el icono en un circulo lavanda, el nombre y su
 // direccion.
-export function DocumentCard({ title, link, onPress, testID }: { title: string; link: string; onPress?: () => void; testID?: string }) {
+type Props = {
+  title: string;
+  link: string;
+  // Proyectandose: el texto va en tinta.
+  active?: boolean;
+  onPress?: () => void;
+  testID?: string;
+};
+
+export function DocumentCard({ title, link, active = false, onPress, testID }: Props) {
   return (
     <PaperCard testID={testID} margin={styles.card} padding={AppTokens.gapM} onPress={onPress} accessibilityLabel={onPress ? `Abrir ${title}` : undefined}>
       <View style={styles.row}>
@@ -15,8 +24,8 @@ export function DocumentCard({ title, link, onPress, testID }: { title: string; 
           <MaterialIcons name="description" size={AppTokens.koraHeaderIconSize} color={AppColors.primary} />
         </View>
         <View style={styles.text}>
-          <Text style={AppTypography.updateTitle}>{title}</Text>
-          <Text style={AppTypography.small} numberOfLines={1}>
+          <Text style={[AppTypography.updateTitle, active ? null : styles.muted]}>{title}</Text>
+          <Text style={[AppTypography.small, active ? styles.ink : null]} numberOfLines={1}>
             {link}
           </Text>
         </View>
@@ -37,5 +46,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.lavender,
     borderRadius: AppTokens.pillRadius,
   },
+  muted: { color: AppColors.muted },
+  ink: { color: AppColors.ink },
   text: { flex: 1, gap: AppTokens.gapXs },
 });

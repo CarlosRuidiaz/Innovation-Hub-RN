@@ -1,8 +1,9 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
+import { HardShadow } from "@/src/core/components/HardShadow";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { koraKindName } from "../../domain/entities/KoraDevice";
 import { KoraLink } from "../viewmodels/useKoraDevicesViewModel";
@@ -10,7 +11,14 @@ import { KoraIllustration } from "./KoraIllustration";
 
 // El dialogo centrado de conexion: «Conectando…» y «¡Conectado!». La equis y el
 // velo lo cierran; mientras conecta, cerrarlo cancela.
-export function KoraLinkDialog({ link, onClose }: { link: KoraLink | null; onClose: () => void }) {
+type Props = {
+  link: KoraLink | null;
+  onClose: () => void;
+  // «Continuar», si hace algo mas que cerrar.
+  onContinue?: () => void;
+};
+
+export function KoraLinkDialog({ link, onClose, onContinue }: Props) {
   return (
     <Modal visible={link != null} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.root}>
@@ -31,14 +39,24 @@ export function KoraLinkDialog({ link, onClose }: { link: KoraLink | null; onClo
               <MaterialIcons name="close" size={AppTokens.iconSize} color={AppColors.muted} />
             </Pressable>
             <KoraIllustration kind={link.device.kind} />
-            <Text style={styles.device}>{link.device.name}</Text>
-            <Text accessibilityLiveRegion="polite" style={styles.status}>
-              {link.phase === "connecting" ? "Conectando…" : "¡Conectado!"}
-            </Text>
             {link.phase === "connecting" ? (
-              <ActivityIndicator color={AppColors.primary} style={styles.spinner} />
+              <View accessibilityLiveRegion="polite">
+                <Text style={styles.waiting}>Conectando…</Text>
+                <Text style={styles.waitingText}>Por favor, espera un momento</Text>
+              </View>
             ) : (
-              <PrimaryButton testID={KoraLinkDialog.continueKey} label="Continuar" onPress={onClose} />
+              <Text accessibilityLiveRegion="polite" style={styles.status}>
+                ¡Conectado!
+              </Text>
+            )}
+            {link.phase === "connecting" ? (
+              <HardShadow radius={AppTokens.pillRadius}>
+                <Pressable testID={KoraLinkDialog.cancelKey} accessibilityRole="button" onPress={onClose} style={styles.cancel}>
+                  <Text style={styles.cancelText}>Cancelar</Text>
+                </Pressable>
+              </HardShadow>
+            ) : (
+              <PrimaryButton testID={KoraLinkDialog.continueKey} label="Continuar" onPress={onContinue ?? onClose} />
             )}
           </View>
         ) : null}
@@ -49,6 +67,7 @@ export function KoraLinkDialog({ link, onClose }: { link: KoraLink | null; onClo
 
 KoraLinkDialog.key = "KoraLinkDialog";
 KoraLinkDialog.closeKey = "KoraLinkDialog.close";
+KoraLinkDialog.cancelKey = "KoraLinkDialog.cancel";
 KoraLinkDialog.continueKey = "KoraLinkDialog.continue";
 
 const styles = StyleSheet.create({
@@ -64,8 +83,17 @@ const styles = StyleSheet.create({
   },
   title: { ...AppTypography.titleLarge, textAlign: "center" },
   close: { position: "absolute", top: AppTokens.gapL, right: AppTokens.gapL },
-  device: { ...AppTypography.bodySmall, textAlign: "center" },
   status: { ...AppTypography.updateTitle, textAlign: "center" },
-  // El mismo alto del boton, para que el dialogo no salte al conectar.
-  spinner: { height: AppTokens.buttonHeight },
+  waiting: { ...AppTypography.updateTitle, color: AppColors.muted, textAlign: "center" },
+  waitingText: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center" },
+  // El texto va en `primary`: el blanco de Figma sobre lavanda no se lee.
+  cancel: {
+    minHeight: AppTokens.buttonHeight,
+    justifyContent: "center",
+    backgroundColor: AppColors.lavender,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.pillRadius,
+  },
+  cancelText: { ...AppTypography.button, color: AppColors.primary, textAlign: "center" },
 });

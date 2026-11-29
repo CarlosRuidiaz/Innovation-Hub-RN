@@ -1,5 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { RouteProp, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,31 +10,38 @@ import { BackButton } from "@/src/core/components/BackButton";
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { canProject, documentName } from "../../domain/entities/KoraDocument";
 import { DocumentCard } from "../components/DocumentCard";
 import { KoraDeviceRow } from "../components/KoraDeviceRow";
 import { KoraLinkDialog } from "../components/KoraLinkDialog";
 import { useKoraDevicesViewModel } from "../viewmodels/useKoraDevicesViewModel";
 
-// Proyectar un documento con un Kora Touch. Se abre desde «Documentos» y desde
-// «Proyectar en Kora Touch» del espacio de trabajo.
+// Los documentos de un prototipo y como se proyectan en un Kora Touch. Se abre
+// desde «Documentos», con uno solo, y desde «Proyectar en Kora Touch» del
+// espacio de trabajo, con el del Kora Pen y el del Kora Touch para elegir.
 export default function KoraDocumentScreen() {
-  const { document } = useRoute<RouteProp<RootStackParamList, "KoraDocument">>().params;
+  const { documents } = useRoute<RouteProp<RootStackParamList, "KoraDocument">>().params;
+  const navigation = useNavigation();
   const vm = useKoraDevicesViewModel("touch");
+  const [chosenId, setChosenId] = useState<string | null>(documents.length === 1 ? documents[0].id : null);
   // En que dispositivo se proyecta. Si se desconecta, deja de proyectar.
   const [projectingOn, setProjectingOn] = useState<string | null>(null);
+
+  const first = documents[0];
+  const chosen = documents.find((d) => d.id === chosenId) ?? null;
   const connected = vm.connected;
   const projecting = connected != null && projectingOn === connected.id;
 
   return (
-    <SafeAreaView edges={["top", "bottom"]} testID={KoraDocumentScreen.key} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+    <SafeAreaView edges={["top"]} testID={KoraDocumentScreen.key} style={styles.screen}>
+      <ScrollView style={styles.flex} contentContainerStyle={styles.scroll}>
         <LinearGradient
           colors={[AppColors.primary, AppColors.accent]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.cover}
         >
-          <MaterialIcons name={innovationTypeOf(document.innovationType).icon} size={AppTokens.coverIconSize} color={AppColors.white} />
+          <MaterialIcons name={innovationTypeOf(first.innovationType).icon} size={AppTokens.coverIconSize} color={AppColors.white} />
         </LinearGradient>
         <View style={styles.back}>
           <BackButton round />
@@ -42,68 +49,91 @@ export default function KoraDocumentScreen() {
 
         <View style={styles.content}>
           <Text accessibilityRole="header" style={AppTypography.sectionTitle}>
-            {document.title}
+            {first.title}
           </Text>
-          {document.description.length > 0 ? <Text style={styles.description}>{document.description}</Text> : null}
-          <DocumentCard title="Documento Kora Touch" link={document.link} />
+          {first.description.length > 0 ? <Text style={styles.description}>{first.description}</Text> : null}
 
-          {projecting ? (
-            <View testID={KoraDocumentScreen.projectingKey} accessibilityLiveRegion="polite" style={styles.projecting}>
-              <MaterialIcons name="cast-connected" size={AppTokens.koraHeaderIconSize} color={AppColors.primary} />
-              <View style={styles.flex}>
-                <Text style={AppTypography.itemTitle}>Proyectando…</Text>
-                <Text style={AppTypography.bodySmall}>{connected.name}</Text>
-              </View>
-            </View>
-          ) : null}
-
-          {projecting ? (
-            <SecondaryButton
-              testID={KoraDocumentScreen.stopKey}
-              label="Detener proyección"
-              onPress={() => setProjectingOn(null)}
-            />
+          {chosen == null ? (
+            documents.map((d) => (
+              <DocumentCard
+                key={d.id}
+                testID={KoraDocumentScreen.documentKey(d.id)}
+                title={documentName(d)}
+                link={d.link}
+                onPress={() => setChosenId(d.id)}
+              />
+            ))
           ) : (
             <>
-              {connected == null ? (
-                <Text style={styles.notice}>*Debe haber un dispositivo Kora Touch conectado</Text>
-              ) : (
-                <PrimaryButton
-                  testID={KoraDocumentScreen.projectKey}
-                  label="Proyectar"
-                  icon="cast"
-                  onPress={() => setProjectingOn(connected.id)}
-                />
-              )}
-              {connected == null ? (
-                <PrimaryButton
-                  testID={KoraDocumentScreen.searchKey}
-                  label={vm.searching ? "Buscando…" : "Buscar dispositivos"}
-                  loading={vm.searching}
-                  onPress={vm.search}
-                  style={styles.search}
-                />
-              ) : null}
-              {vm.error ? (
-                <Text accessibilityRole="alert" style={styles.error}>
-                  {vm.error}
+              <DocumentCard title={documentName(chosen)} link={chosen.link} active={projecting} />
+              {!canProject(chosen) ? (
+                <Text style={styles.notice}>Las notas del Kora Pen se importan desde el tablero del equipo.</Text>
+              ) : projecting ? (
+                <Text testID={KoraDocumentScreen.projectingKey} accessibilityLiveRegion="polite" style={styles.notice}>
+                  ¡Tu documento ya se está proyectando en tu Kora Touch!
                 </Text>
-              ) : null}
-              {vm.devices.length > 0 ? (
-                <View>
-                  <Text style={styles.notice}>Mis dispositivos:</Text>
-                  {vm.devices.map((d) => (
-                    <KoraDeviceRow key={d.id} device={d} onConnect={() => vm.connect(d)} />
-                  ))}
-                </View>
-              ) : vm.nothingFound ? (
-                <Text style={styles.notice}>No encontramos dispositivos cerca. Enciéndelo y vuelve a buscar.</Text>
+              ) : (
+                <>
+                  {connected != null ? (
+                    <PrimaryButton
+                      testID={KoraDocumentScreen.projectKey}
+                      label="Proyectar"
+                      onPress={() => setProjectingOn(connected.id)}
+                    />
+                  ) : (
+                    <>
+                      <Text style={styles.notice}>*Debe haber un dispositivo Kora Touch conectado</Text>
+                      <PrimaryButton
+                        testID={KoraDocumentScreen.searchKey}
+                        label={vm.searching ? "Buscando…" : "Buscar dispositivos"}
+                        loading={vm.searching}
+                        onPress={vm.search}
+                        style={styles.search}
+                      />
+                    </>
+                  )}
+                  {vm.error ? (
+                    <Text accessibilityRole="alert" style={styles.error}>
+                      {vm.error}
+                    </Text>
+                  ) : null}
+                  {vm.devices.length > 0 ? (
+                    <View>
+                      <Text style={styles.notice}>Mis dispositivos:</Text>
+                      {vm.devices.map((d) => (
+                        <KoraDeviceRow key={d.id} device={d} onConnect={() => vm.connect(d)} />
+                      ))}
+                    </View>
+                  ) : vm.nothingFound ? (
+                    <Text style={styles.notice}>No encontramos dispositivos cerca. Enciéndelo y vuelve a buscar.</Text>
+                  ) : null}
+                </>
+              )}
+              {documents.length > 1 && !projecting ? (
+                <SecondaryButton
+                  testID={KoraDocumentScreen.otherKey}
+                  label="Elegir otro documento"
+                  onPress={() => setChosenId(null)}
+                />
               ) : null}
             </>
           )}
         </View>
       </ScrollView>
-      <KoraLinkDialog link={vm.link} onClose={vm.closeLink} />
+      {projecting ? (
+        <View style={styles.footer}>
+          <PrimaryButton testID={KoraDocumentScreen.confirmKey} label="Confirmar" onPress={() => navigation.goBack()} />
+        </View>
+      ) : null}
+      {/* Continuar empieza a proyectar; la equis solo cierra. */}
+      <KoraLinkDialog
+        link={vm.link}
+        onClose={vm.closeLink}
+        onContinue={() => {
+          if (vm.link != null) setProjectingOn(vm.link.device.id);
+          vm.closeLink();
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -111,7 +141,9 @@ export default function KoraDocumentScreen() {
 KoraDocumentScreen.key = "KoraDocumentPage";
 KoraDocumentScreen.searchKey = "ButtonKoraDocumentSearch";
 KoraDocumentScreen.projectKey = "ButtonKoraProject";
-KoraDocumentScreen.stopKey = "ButtonKoraStop";
+KoraDocumentScreen.confirmKey = "ButtonKoraConfirm";
+KoraDocumentScreen.otherKey = "ButtonKoraOther";
+KoraDocumentScreen.documentKey = (id: string) => `KoraDocumentChoice-${id}`;
 KoraDocumentScreen.projectingKey = "KoraProjecting";
 
 const styles = StyleSheet.create({
@@ -137,12 +169,9 @@ const styles = StyleSheet.create({
   notice: { ...AppTypography.bodyLarge, color: AppColors.muted },
   error: { ...AppTypography.bodyMedium, color: AppColors.orange },
   search: { alignSelf: "center" },
-  projecting: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: AppTokens.gapM,
-    padding: AppTokens.gapL,
-    backgroundColor: AppColors.lavender,
-    borderRadius: AppTokens.cardRadius,
+  footer: {
+    paddingLeft: AppTokens.screenPadding,
+    paddingRight: AppTokens.screenPadding + AppTokens.shadowOffset,
+    paddingVertical: AppTokens.gapXl,
   },
 });

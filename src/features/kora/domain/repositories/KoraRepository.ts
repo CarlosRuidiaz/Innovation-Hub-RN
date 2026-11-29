@@ -2,7 +2,7 @@ import { KoraDevice, KoraKind } from "../entities/KoraDevice";
 import { KoraDocument } from "../entities/KoraDocument";
 
 export interface KoraRepository {
-  // Los que ya se encontraron, sin volver a buscar.
+  // «Mis dispositivos»: los que ya se conocen, sin volver a buscar.
   getDevices(kind: KoraKind): Promise<KoraDevice[]>;
 
   // Busca los que estan cerca y devuelve todos los encontrados.

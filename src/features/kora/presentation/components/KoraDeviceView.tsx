@@ -1,4 +1,3 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,11 +10,12 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { KoraDevice, KoraKind, koraKindName } from "../../domain/entities/KoraDevice";
 import { useKoraDevicesViewModel } from "../viewmodels/useKoraDevicesViewModel";
 import { KoraDeviceRow } from "./KoraDeviceRow";
+import { KoraIntroCard } from "./KoraIntroCard";
 import { KoraLinkDialog } from "./KoraLinkDialog";
 
 const HELP: Record<KoraKind, string> = {
   touch: "Buscar dispositivos Kora Touch cerca para conectarse y comenzar con las proyecciones.",
-  pen: "Buscar dispositivos Kora Pen cerca para conectarse e importar tus notas.",
+  pen: "Buscar dispositivos Kora Pen cerca para conectarse y comenzar con la toma de notas.",
 };
 
 // La pantalla de un tipo de dispositivo: buscar, conectar y ver lo conectado.
@@ -30,17 +30,11 @@ export function KoraDeviceView({ kind, testID }: { kind: KoraKind; testID: strin
         <View style={styles.back}>
           <BackButton round />
         </View>
-        <PaperCard margin={styles.card}>
-          <MaterialIcons
-            name={kind === "touch" ? "radio-button-checked" : "edit"}
-            size={AppTokens.koraHeaderIconSize}
-            color={AppColors.accent}
-          />
-          <Text accessibilityRole="header" style={styles.title}>
-            {koraKindName(kind)}
-          </Text>
-          <Text style={styles.help}>{HELP[kind]}</Text>
-        </PaperCard>
+        <KoraIntroCard
+          icon={kind === "touch" ? "radio-button-checked" : "edit"}
+          title={koraKindName(kind)}
+          text={HELP[kind]}
+        />
 
         {vm.devices.length > 0 ? (
           <PaperCard margin={styles.card}>
@@ -105,8 +99,6 @@ const styles = StyleSheet.create({
   },
   back: { alignSelf: "flex-start" },
   card: { marginLeft: 0, marginRight: 0, marginBottom: 0 },
-  title: { ...AppTypography.titleMedium, marginTop: AppTokens.gapXs },
-  help: { ...AppTypography.chatText, color: AppColors.muted, marginTop: AppTokens.gapXs, marginBottom: AppTokens.gapL },
   listTitle: { ...AppTypography.updateTitle, color: AppColors.muted },
   notice: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center" },
   error: { ...AppTypography.bodyMedium, color: AppColors.orange, textAlign: "center" },

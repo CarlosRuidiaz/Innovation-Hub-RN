@@ -83,12 +83,14 @@ describe("Resumen · herramientas del equipo", () => {
     expect(await screen.findByText("Tablero del equipo estará disponible pronto.")).toBeTruthy();
   });
 
-  it("«Proyectar en Kora Touch» abre el documento del proyecto", async () => {
+  it("«Proyectar en Kora Touch» abre los documentos del proyecto", async () => {
     await abrir(WorkspaceScreen, "1", { KoraDocument: KoraDocumentScreen });
 
     fireEvent.press(await screen.findByTestId(TeamTools.koraKey));
     expect(await screen.findByTestId(KoraDocumentScreen.key)).toBeTruthy();
     expect(screen.getByText(project.description)).toBeTruthy();
+    expect(screen.getByText("Documento Kora Pen")).toBeTruthy();
+    expect(screen.getByText("Documento Kora Touch")).toBeTruthy();
   });
 
   it("abre el chat del equipo", async () => {

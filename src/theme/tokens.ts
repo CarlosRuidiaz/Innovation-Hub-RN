@@ -231,6 +231,9 @@ export const AppTokens = {
   koraDomeWidth: 90,
   koraLightHeight: 4,
   koraBaseHeight: 18,
+  koraBeamWidth: 200,
+  koraBeamHeight: 70,
+  koraPenWidth: 34,
 
   // T05 · Entrar y registro (Figma, «Tarea 1» y «Tarea 2»). La K de KORA: alto
   // de 44 con trazos de 11. El logotipo de la bienvenida (44) y el de la carga

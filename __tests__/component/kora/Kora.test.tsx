@@ -6,6 +6,7 @@ import { Container } from "@/src/core/di/container";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
 import { KoraDevice } from "@/src/features/kora/domain/entities/KoraDevice";
+import { KoraDocument } from "@/src/features/kora/domain/entities/KoraDocument";
 import { KoraFailure } from "@/src/features/kora/domain/KoraFailure";
 import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepository";
 import { KoraDeviceRow } from "@/src/features/kora/presentation/components/KoraDeviceRow";
@@ -28,7 +29,8 @@ beforeEach(() => {
   repo = container.resolve<KoraRepository>(TOKENS.KoraRepo);
 });
 
-const document = { id: "d", title: "Monopatín solar", description: "Movilidad", link: "koratouch.doc/1", innovationType: null };
+const touchDoc: KoraDocument = { id: "t", kind: "touch", title: "Monopatín", description: "Movilidad", link: "koratouch.doc/1", innovationType: null };
+const penDoc: KoraDocument = { ...touchDoc, id: "p", kind: "pen", link: "korapen.doc/1" };
 const buscar = () => fireEvent.press(screen.getByTestId(KoraDeviceView.searchKey));
 
 // Una conexion que no termina hasta que la prueba quiera.
@@ -47,13 +49,11 @@ function conexionLenta() {
 describe("Kora Touch y Kora Pen", () => {
   it.each([
     ["Kora Touch", KoraTouchScreen, "KoraTouch_12_Joche", "kt1"],
-    ["Kora Pen", KoraPenScreen, "KoraPen_07_Joche", "kp1"],
+    ["Kora Pen", KoraPenScreen, "KoraPen_11_Joche", "kp1"],
   ] as const)("%s: busca, conecta y queda en Mis dispositivos", async (title, pantalla, nombre, id) => {
     renderScreen(pantalla, container);
     expect(screen.getByText(title)).toBeTruthy();
-    expect(screen.queryByText("Mis dispositivos:")).toBeNull();
-
-    buscar();
+    // Se ven desde el inicio, sin buscar.
     fireEvent.press(await screen.findByTestId(KoraDeviceRow.keyFor(id)));
     expect(await screen.findByText("¡Conectado!")).toBeTruthy();
     fireEvent.press(screen.getByTestId(KoraLinkDialog.continueKey));
@@ -68,7 +68,8 @@ describe("Kora Touch y Kora Pen", () => {
     buscar();
     fireEvent.press(await screen.findByTestId(KoraDeviceRow.keyFor("kt1")));
     expect(await screen.findByText("Conectando…")).toBeTruthy();
-    fireEvent.press(screen.getByTestId(KoraLinkDialog.closeKey));
+    expect(screen.getByText("Por favor, espera un momento")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(KoraLinkDialog.cancelKey));
     await waitFor(() => expect(screen.queryByTestId(KoraLinkDialog.key)).toBeNull());
 
     await lenta.soltar();
@@ -87,6 +88,7 @@ describe("Kora Touch y Kora Pen", () => {
   });
 
   it("sin dispositivos cerca lo dice, y si la busqueda falla deja reintentar", async () => {
+    jest.spyOn(repo, "getDevices").mockResolvedValue([]);
     const spy = jest.spyOn(repo, "searchDevices").mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce([]);
     renderScreen(KoraTouchScreen, container);
     buscar();
@@ -108,26 +110,39 @@ describe("Kora Touch y Kora Pen", () => {
 });
 
 describe("Proyectar un documento", () => {
-  it("sin dispositivo no se proyecta; al conectarlo, si, y se detiene", async () => {
-    renderScreen(KoraDocumentScreen, container, { params: { document } });
-    expect(screen.getByText("*Debe haber un dispositivo Kora Touch conectado")).toBeTruthy();
+  it("sin dispositivo no se proyecta; al conectarlo y continuar, si, y se confirma", async () => {
+    renderScreen(DocumentsScreen, container, { routes: { KoraDocument: KoraDocumentScreen } });
+    fireEvent.press(await screen.findByTestId(DocumentsScreen.documentKey("kd1")));
+    expect(await screen.findByText("*Debe haber un dispositivo Kora Touch conectado")).toBeTruthy();
     expect(screen.queryByTestId(KoraDocumentScreen.projectKey)).toBeNull();
 
-    fireEvent.press(screen.getByTestId(KoraDocumentScreen.searchKey));
     fireEvent.press(await screen.findByTestId(KoraDeviceRow.keyFor("kt1")));
     fireEvent.press(await screen.findByTestId(KoraLinkDialog.continueKey));
-    fireEvent.press(await screen.findByTestId(KoraDocumentScreen.projectKey));
     expect(await screen.findByTestId(KoraDocumentScreen.projectingKey)).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId(KoraDocumentScreen.stopKey));
-    expect(screen.queryByTestId(KoraDocumentScreen.projectingKey)).toBeNull();
-    expect(screen.getByTestId(KoraDocumentScreen.projectKey)).toBeTruthy();
+    fireEvent.press(screen.getByTestId(KoraDocumentScreen.confirmKey));
+    await waitFor(() => expect(screen.queryByTestId(KoraDocumentScreen.key)).toBeNull());
   });
 
-  it("con uno ya conectado se proyecta directo", async () => {
-    await repo.connect((await repo.searchDevices("touch"))[0].id);
-    renderScreen(KoraDocumentScreen, container, { params: { document } });
-    expect(await screen.findByTestId(KoraDocumentScreen.projectKey)).toBeTruthy();
+  it("cerrar «¡Conectado!» con la equis no proyecta, y despues se puede proyectar", async () => {
+    renderScreen(KoraDocumentScreen, container, { params: { documents: [touchDoc] } });
+    fireEvent.press(await screen.findByTestId(KoraDeviceRow.keyFor("kt1")));
+    await screen.findByText("¡Conectado!");
+    fireEvent.press(screen.getByTestId(KoraLinkDialog.closeKey));
+
+    fireEvent.press(await screen.findByTestId(KoraDocumentScreen.projectKey));
+    expect(await screen.findByTestId(KoraDocumentScreen.projectingKey)).toBeTruthy();
+  });
+
+  it("con dos documentos se elige; el del Kora Pen no se proyecta", async () => {
+    renderScreen(KoraDocumentScreen, container, { params: { documents: [penDoc, touchDoc] } });
+    fireEvent.press(screen.getByTestId(KoraDocumentScreen.documentKey("p")));
+    expect(screen.getByText(/se importan desde el tablero/)).toBeTruthy();
+    expect(screen.queryByTestId(KoraDocumentScreen.searchKey)).toBeNull();
+
+    fireEvent.press(screen.getByTestId(KoraDocumentScreen.otherKey));
+    fireEvent.press(screen.getByTestId(KoraDocumentScreen.documentKey("t")));
+    expect(await screen.findByTestId(KoraDocumentScreen.searchKey)).toBeTruthy();
   });
 });
 

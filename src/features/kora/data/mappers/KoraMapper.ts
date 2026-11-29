@@ -13,6 +13,7 @@ export const KoraMapper = {
 
   documentFromRow: (row: Row): KoraDocument => ({
     id: textOf(row._id),
+    kind: row.kind === "pen" || row.kind === "pdf" ? row.kind : "touch",
     title: textOf(row.title),
     description: textOf(row.description),
     link: textOf(row.link),

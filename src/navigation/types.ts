@@ -67,7 +67,7 @@ export type RootStackParamList = {
   KoraTouch: undefined;
   KoraPen: undefined;
   KoraDocuments: undefined;
-  KoraDocument: { document: KoraDocument };
+  KoraDocument: { documents: KoraDocument[] };
 };
 
 // Hace que useNavigation() y navigation.navigate() se revisen en toda la app.

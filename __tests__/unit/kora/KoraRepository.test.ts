@@ -1,18 +1,21 @@
 import { KoraSimulatedDataSource } from "@/src/features/kora/data/datasources/KoraSimulatedDataSource";
 import { KoraMapper } from "@/src/features/kora/data/mappers/KoraMapper";
 import { KoraRepositoryImpl } from "@/src/features/kora/data/repositories/KoraRepositoryImpl";
-import { documentOfProject } from "@/src/features/kora/domain/entities/KoraDocument";
+import { canProject, documentsOfProject } from "@/src/features/kora/domain/entities/KoraDocument";
 import { KoraFailure } from "@/src/features/kora/domain/KoraFailure";
 import { newProject } from "@/src/features/project/domain/entities/Project";
 
 const nuevo = () => new KoraRepositoryImpl(new KoraSimulatedDataSource(0));
 
 describe("KoraRepository", () => {
-  it("antes de buscar no hay dispositivos, y buscar solo trae los de su tipo", async () => {
+  it("cada tipo tiene los suyos, con o sin buscar", async () => {
     const repo = nuevo();
-    expect(await repo.getDevices("touch")).toEqual([]);
-    expect((await repo.searchDevices("touch")).map((d) => d.name)).toEqual(["KoraTouch_12_Joche"]);
-    expect(await repo.getDevices("pen")).toEqual([]);
+    expect((await repo.getDevices("touch")).map((d) => d.name)).toEqual(["KoraTouch_12_Joche"]);
+    expect((await repo.searchDevices("pen")).map((d) => d.name)).toEqual(["KoraPen_11_Joche"]);
+  });
+
+  it("los documentos traen su tipo", async () => {
+    expect(new Set((await nuevo().getDocuments()).map((d) => d.kind))).toEqual(new Set(["touch", "pen", "pdf"]));
   });
 
   it("conectar y desconectar se recuerda", async () => {
@@ -33,8 +36,8 @@ describe("KoraRepository", () => {
     expect((await repo.getDevices("touch"))[0].connected).toBe(true);
   });
 
-  it("un dispositivo que no se ha encontrado no se conecta", async () => {
-    await expect(nuevo().connect("kt1")).rejects.toBeInstanceOf(KoraFailure);
+  it("un dispositivo que no existe no se conecta", async () => {
+    await expect(nuevo().connect("nada")).rejects.toBeInstanceOf(KoraFailure);
     await expect(nuevo().disconnect("nada")).rejects.toBeInstanceOf(KoraFailure);
   });
 
@@ -52,7 +55,7 @@ describe("KoraMapper y documentos", () => {
     expect(KoraMapper.documentFromRow({}).innovationType).toBeNull();
   });
 
-  it("el documento de un proyecto toma su titulo y su tipo", () => {
+  it("los documentos de un proyecto toman su titulo y su tipo", () => {
     const project = newProject({
       id: "3",
       title: "Sensor",
@@ -66,6 +69,11 @@ describe("KoraMapper y documentos", () => {
       leaderId: "1",
       innovationType: "tecnologica",
     });
-    expect(documentOfProject(project)).toMatchObject({ title: "Sensor", description: "Mide el agua", innovationType: "tecnologica" });
+    const documents = documentsOfProject(project);
+    expect(documents.map((d) => [d.kind, canProject(d)])).toEqual([
+      ["pen", false],
+      ["touch", true],
+    ]);
+    expect(documents[1]).toMatchObject({ title: "Sensor", description: "Mide el agua", innovationType: "tecnologica" });
   });
 });
