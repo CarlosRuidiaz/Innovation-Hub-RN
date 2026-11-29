@@ -1,19 +1,19 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 
 import { innovationTypeOf } from "@/src/core/catalogs";
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { HardShadow } from "./HardShadow";
 import { StageChip } from "./StageChip";
 
 // La cabecera de detalle de KORA (guia de estilo, seccion 5; decisiones de
 // producto, seccion 2), la misma para todos los proyectos: una tarjeta blanca
-// recta arriba y con radio 24 abajo, borde de tinta y sombra dura. Arriba va la
-// portada de 182 de alto: la foto del proyecto si la tiene o, si no, el
+// recta arriba y con radio 24 abajo, sin borde ni sombra dura. Arriba va la
+// portada de 182 de alto: la foto del proyecto si la tiene (y se puede abrir:
+// vive en el dispositivo y el sistema la puede borrar) o, si no, el
 // degradado morado (#3C00A0 → #7C3AED) con el icono blanco de su tipo de
 // innovacion. Sobre la portada, el boton de volver a la izquierda y la etapa a
 // la derecha. Debajo, el titulo en Fraunces y el area con su icono de etiqueta.
@@ -36,8 +36,6 @@ type Props = {
   testID?: string;
 };
 
-const CORNERS = { top: 0, bottom: AppTokens.coverRadius };
-
 export function DetailHeader({
   title,
   stage,
@@ -50,53 +48,58 @@ export function DetailHeader({
   testID = DetailHeader.key,
 }: Props) {
   const kind = innovationTypeOf(innovationType);
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
 
   return (
-    <HardShadow radius={CORNERS} style={style}>
-      <View testID={testID} style={[styles.card, { paddingTop: topInset }]}>
-        <View style={styles.cover}>
-          {imageUrl ? (
-            <Image testID={DetailHeader.photoKey} source={{ uri: imageUrl }} contentFit="cover" style={StyleSheet.absoluteFill} />
-          ) : (
-            <LinearGradient
-              testID={DetailHeader.placeholderKey}
-              colors={[AppColors.primary, AppColors.accent]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[StyleSheet.absoluteFill, styles.placeholder]}
-            >
-              <MaterialIcons name={kind.icon} size={AppTokens.coverIconSize} color={AppColors.white} accessibilityLabel={kind.label} />
-            </LinearGradient>
-          )}
-          {onBack ? (
-            <Pressable
-              testID={DetailHeader.backKey}
-              accessibilityRole="button"
-              accessibilityLabel="Volver"
-              hitSlop={AppTokens.gapS}
-              onPress={onBack}
-              style={[styles.overlay, styles.back]}
-            >
-              <MaterialIcons name="arrow-back" size={AppTokens.iconSizeSmall} color={AppColors.ink} />
-            </Pressable>
-          ) : null}
-          <View style={[styles.overlay, styles.stage]}>
-            <StageChip stage={stage} />
-          </View>
-        </View>
-        <View style={styles.body}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-          {area ? (
-            <View style={styles.areaRow}>
-              <MaterialIcons name="label-outline" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
-              <Text style={styles.area}>{area}</Text>
-            </View>
-          ) : null}
+    <View testID={testID} style={[styles.card, { paddingTop: topInset }, style]}>
+      <View style={styles.cover}>
+        {imageUrl && imageUrl !== brokenUrl ? (
+          <Image
+            testID={DetailHeader.photoKey}
+            source={{ uri: imageUrl }}
+            contentFit="cover"
+            onError={() => setBrokenUrl(imageUrl)}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <LinearGradient
+            testID={DetailHeader.placeholderKey}
+            colors={[AppColors.primary, AppColors.accent]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0.5 }}
+            style={[StyleSheet.absoluteFill, styles.placeholder]}
+          >
+            <MaterialIcons name={kind.icon} size={AppTokens.detailCoverIconSize} color={AppColors.white} accessibilityLabel={kind.label} />
+          </LinearGradient>
+        )}
+        {onBack ? (
+          <Pressable
+            testID={DetailHeader.backKey}
+            accessibilityRole="button"
+            accessibilityLabel="Volver"
+            hitSlop={AppTokens.gapS}
+            onPress={onBack}
+            style={[styles.overlay, styles.back]}
+          >
+            <MaterialIcons name="arrow-back" size={AppTokens.sectionIconSize} color={AppColors.primary} />
+          </Pressable>
+        ) : null}
+        <View style={[styles.overlay, styles.stage]}>
+          <StageChip stage={stage} />
         </View>
       </View>
-    </HardShadow>
+      <View style={styles.body}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        {area ? (
+          <View style={styles.areaRow}>
+            <MaterialIcons name="label-outline" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
+            <Text style={styles.area}>{area}</Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
@@ -108,8 +111,6 @@ DetailHeader.backKey = "DetailHeader.back";
 const styles = StyleSheet.create({
   card: {
     backgroundColor: AppColors.surface,
-    borderColor: AppColors.ink,
-    borderWidth: AppTokens.borderWidth,
     borderBottomLeftRadius: AppTokens.coverRadius,
     borderBottomRightRadius: AppTokens.coverRadius,
     overflow: "hidden",
@@ -124,9 +125,9 @@ const styles = StyleSheet.create({
   placeholder: { alignItems: "center", justifyContent: "center" },
   overlay: { position: "absolute", top: AppTokens.gapM },
   back: {
-    left: AppTokens.gapM,
-    width: AppTokens.coverButtonSize,
-    height: AppTokens.coverButtonSize,
+    left: AppTokens.gapL,
+    width: AppTokens.detailBackSize,
+    height: AppTokens.detailBackSize,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: AppColors.surface,

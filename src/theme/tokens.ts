@@ -120,6 +120,9 @@ export const AppTokens = {
   checkboxIconSize: 16,
   coverButtonSize: 36,
   coverIconSize: 48,
+  // El del tipo en la portada del detalle de proyecto y su botón de volver.
+  detailCoverIconSize: 72,
+  detailBackSize: 34,
 
   // Espaciados usados en las pantallas.
   gapXs: 4,

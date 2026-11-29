@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 
+import { DetailHeader } from "@/src/core/components/DetailHeader";
 import { SupportButton } from "@/src/core/components/SupportButton";
 import { DummyData } from "@/src/core/data/dummyData";
 import { Container } from "@/src/core/di/container";
@@ -35,6 +36,29 @@ async function openDetail(container: Container, id: string) {
   });
   await screen.findByTestId(ProjectDetailScreen.key);
 }
+
+describe("la portada", () => {
+  it("es la foto que se puso al crear la idea; si no abre, el recuadro morado", async () => {
+    const { data, container } = signedIn();
+    const project = await projectById(container, "5");
+    data.projectImages.push(
+      { _id: "a", project_id: "5", update_id: "", title: "Otra foto", uri: "file:///otra.jpg", created_at: "2026-01-01T00:00:00.000" },
+      { _id: "b", project_id: "5", update_id: "", title: project.title, uri: "file:///portada.jpg", created_at: "2026-01-02T00:00:00.000" },
+    );
+    await openDetail(container, "5");
+    const photo = await screen.findByTestId(DetailHeader.photoKey);
+    expect(JSON.stringify(photo.props.source)).toContain("file:///portada.jpg");
+    fireEvent(photo, "error", { nativeEvent: { error: "no existe" } });
+    expect(await screen.findByTestId(DetailHeader.placeholderKey)).toBeTruthy();
+  });
+
+  it("sin foto es el recuadro morado con el icono del tipo", async () => {
+    const { container } = signedIn();
+    await openDetail(container, "3");
+    expect(await screen.findByTestId(DetailHeader.placeholderKey)).toBeTruthy();
+    expect(screen.getByLabelText("Tecnológica")).toBeTruthy();
+  });
+});
 
 describe("el detalle de KORA", () => {
   it("muestra las secciones de la plantilla unica", async () => {
