@@ -146,7 +146,8 @@ Formato:
 
 #### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
 - Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (516 pruebas con T10) en verde. De paso se corrigió que la lista de postulantes pudiera quedar vacía (`useManagementViewModel`). Las 14 pantallas se compararon con Figma y se revisaron en web con `npm run start:local`.
-- Falta: pull request con capturas y merge.
+- Falta: pull request con capturas y merge; probar en un teléfono (solo se ha visto en el navegador).
+- No es idéntico a Figma en: fotos del dispositivo y del documento (van dibujadas), íconos (los de Material), botón «Buscar dispositivos» (más grande y con sombra), círculo del documento (lavanda más claro), manchas de color del fondo (no las tiene ninguna pantalla) y los botones «Proyectar» y «Elegir otro documento» (agregados).
 - Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")` y los documentos con `getDocuments()`; las notas importadas son suyas. El documento Kora Pen dice que se importan desde el tablero.
 
 ### 6.2 Pendientes entre tareas
@@ -163,6 +164,17 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 | `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
 | «al entrar se ve la cartelera con proyectos en Explorar» falla alguna vez en local, aun con más espera: no llega al login | T06 o T14 | Probable: el toque en «Iniciar sesión» de la Bienvenida cae antes de que la navegación termine de montarse. Esperar a que esté lista antes de tocar |
 | El selector de fotos de Publicar avance y de la Galería solo se probó en el navegador | T09 (Claudia Elias) | Probarlo en un teléfono |
+
+### 6.3 Avisos al equipo
+
+Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede borrar su parte.
+
+| Para | Aviso | De |
+| --- | --- | --- |
+| Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
+| Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
+| T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
+| T10 | `feat/kora-vitrina` ya está en `main` (PR #8) y su fila sigue «En revisión»; T01 y T02 también están en `main` | T12 |
 
 ## 7. Decisiones tomadas durante la implementación
 
