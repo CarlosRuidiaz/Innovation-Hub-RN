@@ -3,6 +3,7 @@ import { buildNotifications, isUnread, NotificationSources } from "@/src/feature
 import { newProject } from "@/src/features/project/domain/entities/Project";
 import { newProjectFeedback } from "@/src/features/showcase/domain/entities/ProjectFeedback";
 import { newProjectComment } from "@/src/features/showcase/domain/entities/ProjectComment";
+import { newProjectTask } from "@/src/features/workspace/domain/entities/ProjectTask";
 import { newProgressUpdate } from "@/src/features/workspace/domain/entities/ProgressUpdate";
 
 // T13: los avisos se calculan de lo que ya guarda la app.
@@ -138,5 +139,30 @@ describe("avisos nuevos para el líder", () => {
       ["feedback", "Ana"],
       ["left", "Daniela"],
     ]);
+  });
+});
+
+describe("la tarea asignada", () => {
+  const task = { projectId: "otro", title: "Diseñar", assigneeName: "Yo", authorName: "Claudia" };
+
+  it("avisa a quien se la asignaron, con quién y cuándo", () => {
+    const list = buildNotifications(
+      sources({ teamTasks: [newProjectTask({ ...task, id: "t1", assigneeId: "yo", authorId: "u2", createdAt: at(9) })] }),
+    );
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ kind: "task", actorName: "Claudia", at: at(9) });
+  });
+
+  it("no avisa de las propias, las de otros ni las de antes", () => {
+    const list = buildNotifications(
+      sources({
+        teamTasks: [
+          newProjectTask({ ...task, id: "t1", assigneeId: "yo", authorId: "yo", createdAt: at(9) }),
+          newProjectTask({ ...task, id: "t2", assigneeId: "u3", authorId: "u2", createdAt: at(9) }),
+          newProjectTask({ ...task, id: "t3" }),
+        ],
+      }),
+    );
+    expect(list).toEqual([]);
   });
 });

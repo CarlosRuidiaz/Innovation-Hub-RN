@@ -33,7 +33,7 @@ export function AddTaskSheet({ visible, onDismiss }: { visible: boolean; onDismi
     const text = title.trim();
     if (text.length === 0 || assignee == null) return;
     try {
-      await vm.addTask(text, assignee.name);
+      await vm.addTask(text, assignee);
     } catch {
       // Como en Flutter: si falla, la hoja se queda abierta.
       return;
