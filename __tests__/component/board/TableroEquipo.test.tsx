@@ -172,4 +172,17 @@ describe("tablero del equipo", () => {
     await screen.findByText("Guardamos los cambios del tablero.");
     expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "Monopatín solar", "Macetas compostables"]);
   });
+
+  it("si el teléfono no deja grabar o no entrega el audio, avisa", async () => {
+    mockRecorder.start.mockRejectedValueOnce(new Error("ocupado")).mockResolvedValue(true);
+    mockRecorder.stop.mockResolvedValue("");
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    for (const keys of [[AudioRecorderSheet.startKey], [AudioRecorderSheet.startKey, AudioRecorderSheet.stopKey]]) {
+      fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+      for (const key of keys) await act(async () => fireEvent.press(await screen.findByTestId(key)));
+      expect(await screen.findByText("No pudimos grabar el audio. Inténtalo de nuevo.")).toBeTruthy();
+    }
+    expect(screen.queryByText("Audio del equipo")).toBeNull();
+  });
 });

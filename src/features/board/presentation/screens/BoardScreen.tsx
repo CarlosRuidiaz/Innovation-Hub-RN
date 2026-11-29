@@ -241,6 +241,10 @@ export default function BoardScreen() {
           setAudioSheet(false);
           snackbar("Para grabar audio, permite el uso del micrófono.");
         }}
+        onError={() => {
+          setAudioSheet(false);
+          snackbar("No pudimos grabar el audio. Inténtalo de nuevo.");
+        }}
         onRecorded={(uri, sec) => {
           vm.add({ kind: "audio", title: `Audio del equipo`, uri, durationSec: sec });
           setAudioSheet(false);
