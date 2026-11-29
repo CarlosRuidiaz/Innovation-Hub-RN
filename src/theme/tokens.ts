@@ -246,10 +246,13 @@ export const AppTokens = {
   pollOptionHeight: 54,
   pollRadioSize: 20,
   pollResultBarHeight: 22,
-  // «Publicar prototipo»: el recuadro punteado para subir capturas mide 88 de
-  // alto con radio 15, y cada captura elegida se ve en un cuadro de 64.
+  // Las fotos de un formulario (`PhotoPickerField`, Figma «Publicar avance ·
+  // fotos añadidas»): el recuadro punteado mide 88 de alto; cada foto, 72 con
+  // radio 10 y separacion 10, con una ✕ de 22; el «+» mide 72 × 33.
   uploadBoxHeight: 88,
-  uploadThumbSize: 64,
+  photoRadius: 10,
+  photoGap: 10,
+  photoRemoveSize: 22,
   // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
   // pildora, los botones de «Herramientas del equipo», las miniaturas de las
   // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha
