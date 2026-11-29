@@ -4,13 +4,15 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { useFollows } from "../context/FollowsContext";
+import { useSupports } from "@/src/features/support/presentation/context/SupportsContext";
 
-// Los dos contadores de las tarjetas (Kora): los miembros del equipo y las
-// personas que siguen el proyecto. Van debajo del icono del tipo.
+// Los dos contadores de las tarjetas (Kora): los miembros del equipo y los
+// apoyos (♡) del proyecto. Van debajo del icono del tipo. Hasta T07 el ♡
+// contaba seguidores; ahora cuenta «Apoyar», como dicen las decisiones de
+// producto.
 export function ProjectCounters({ project }: { project: Project }) {
-  const { followersOf } = useFollows();
-  const followers = followersOf(project.id);
+  const { supportersOf } = useSupports();
+  const supporters = supportersOf(project.id);
   return (
     <View style={styles.column}>
       <View
@@ -25,20 +27,18 @@ export function ProjectCounters({ project }: { project: Project }) {
       </View>
       <View
         style={styles.counter}
-        testID={ProjectCounters.followersKeyFor(project.id)}
-        accessibilityLabel={
-          followers === 1 ? "1 persona sigue este proyecto" : `${followers} personas siguen este proyecto`
-        }
+        testID={ProjectCounters.supportersKeyFor(project.id)}
+        accessibilityLabel={supporters === 1 ? "1 persona apoya este proyecto" : `${supporters} personas apoyan este proyecto`}
       >
         <MaterialIcons name="favorite-border" size={AppTokens.counterIconSize} color={AppColors.secondary} />
-        <Text style={AppTypography.counter}>{followers}</Text>
+        <Text style={AppTypography.counter}>{supporters}</Text>
       </View>
     </View>
   );
 }
 
 ProjectCounters.membersKeyFor = (projectId: string | null) => `CounterMembers-${projectId ?? ""}`;
-ProjectCounters.followersKeyFor = (projectId: string | null) => `CounterFollowers-${projectId ?? ""}`;
+ProjectCounters.supportersKeyFor = (projectId: string | null) => `CounterSupporters-${projectId ?? ""}`;
 
 const styles = StyleSheet.create({
   column: { alignItems: "center", gap: AppTokens.gapXs, marginTop: AppTokens.gapS },

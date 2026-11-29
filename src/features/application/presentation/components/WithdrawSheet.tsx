@@ -9,8 +9,9 @@ type Props = {
   onConfirm: () => Promise<void>;
 };
 
-// Hoja de confirmacion para retirar/cancelar una postulacion (pantalla 15 de Figma).
-// Reemplaza a `withdraw_sheet.dart` usando el `BottomSheet` compartido.
+// Hoja de confirmacion para retirar una postulacion (Figma, «Confirmación ·
+// retirar postulación»): la confirmacion de KORA, con la barrita y el texto a
+// la izquierda.
 export function WithdrawSheet({ visible, onDismiss, onConfirm }: Props) {
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +31,8 @@ export function WithdrawSheet({ visible, onDismiss, onConfirm }: Props) {
       visible={visible}
       onDismiss={onDismiss}
       title="¿Cancelar tu postulación?"
-      message="Tu solicitud dejará de estar visible para el líder del proyecto. Podrás volver a postularte mientras el reclutamiento siga abierto."
+      message="Tu solicitud se retirará y la persona que lidera el proyecto dejará de verla. Puedes volver a postularte mientras el reclutamiento siga abierto."
+      confirmation
     >
       <PrimaryButton
         testID={WithdrawSheet.confirmButtonKey}

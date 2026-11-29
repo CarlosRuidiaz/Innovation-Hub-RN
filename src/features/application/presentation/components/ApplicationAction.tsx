@@ -1,30 +1,30 @@
-import { useNavigation } from "@react-navigation/native";
-import React, { useState } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
 import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { useProfile } from "@/src/features/profile/presentation/context/ProfileContext";
-import { acceptsApplicationsFrom, Project } from "@/src/features/project/domain/entities/Project";
-import { AppTokens, AppTypography } from "@/src/theme/tokens";
+import { acceptsApplicationsFrom, isFull, Project } from "@/src/features/project/domain/entities/Project";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { Application } from "../../domain/entities/Application";
 import { useMyApplication } from "../hooks/useMyApplication";
 import { useApplicationViewModel } from "../viewmodels/useApplicationViewModel";
 import { ApplySheet } from "./ApplySheet";
 
-// Reemplaza la parte de `_buildFooterButtons` en `project_detail_page.dart`
-// que depende de la postulacion del estudiante. La pone el pie del detalle del
-// proyecto, junto a `FollowButton`.
+// La parte del pie del detalle que depende de la postulacion del estudiante.
+// La pone el detalle del proyecto, junto a «Seguir».
 //
-// Tiene que mostrar una de tres cosas:
+// Muestra una de estas cosas:
 // - "Ver mi postulación" si hay una viva (pendiente o aceptada): abre
 //   `ApplicationStatus` con esa postulacion.
 // - "Te removieron de este proyecto." si el lider lo saco: no puede volver a
 //   postularse.
 // - "Postularme" si `acceptsApplicationsFrom(project, perfil.id)`: abre la hoja
-//   para postularse y al enviar crea la postulacion y abre `ApplicationStatus`.
-//   Sin perfil cargado, el boton se ve deshabilitado.
-// Si no toca ninguna, nada.
+//   y al enviar crea la postulacion y abre `ApplicationStatus`. Sin perfil
+//   cargado, el boton se ve deshabilitado.
+// - Si no, el recuadro punteado «Reclutamiento cerrado» de Figma.
+// El lider no ve nada de esto.
 export function ApplicationAction({ project }: { project: Project }) {
   const navigation = useNavigation();
   const { user } = useSession();
@@ -33,19 +33,17 @@ export function ApplicationAction({ project }: { project: Project }) {
   const { apply } = useApplicationViewModel();
   const [sheetVisible, setSheetVisible] = useState(false);
 
-  const miId = profile?.id ?? user?.userId ?? null;
-  const esLider = miId != null && project.leaderId === miId;
+  // Al volver de la postulacion (pudo cancelarla o salir del equipo) se relee.
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
-  // El lider no ve postularse ni su estado.
-  if (esLider) {
-    return null;
-  }
+  const myId = profile?.id ?? user?.userId ?? null;
+  if (myId != null && project.leaderId === myId) return null;
 
-  const vigente =
-    application && (application.status === "pending" || application.status === "accepted")
-      ? application
-      : null;
-  const removido = application?.status === "removed";
+  const live = application && (application.status === "pending" || application.status === "accepted") ? application : null;
 
   const handleApplySubmit = async (newApp: Application) => {
     const created = await apply(newApp);
@@ -56,35 +54,31 @@ export function ApplicationAction({ project }: { project: Project }) {
     return created;
   };
 
-  if (vigente) {
+  if (live) {
     return (
-      <View style={styles.container}>
-        <PrimaryButton
-          testID={ApplicationAction.viewButtonKey}
-          label="Ver mi postulación"
-          onPress={() => navigation.navigate("ApplicationStatus", { application: vigente })}
-        />
-      </View>
+      <PrimaryButton
+        testID={ApplicationAction.viewButtonKey}
+        label="Ver mi postulación"
+        onPress={() => navigation.navigate("ApplicationStatus", { application: live })}
+      />
     );
   }
 
-  if (removido) {
+  if (application?.status === "removed") {
     return (
-      <View style={styles.container}>
-        <Text testID={ApplicationAction.removedTextKey} style={styles.removedText}>
-          Te removieron de este proyecto.
-        </Text>
-      </View>
+      <Text testID={ApplicationAction.removedTextKey} style={styles.removedText}>
+        Te removieron de este proyecto.
+      </Text>
     );
   }
 
-  if (acceptsApplicationsFrom(project, miId)) {
+  if (acceptsApplicationsFrom(project, myId)) {
     return (
-      <View style={styles.container}>
+      <>
         <PrimaryButton
           testID={ApplicationAction.applyButtonKey}
           label="Postularme"
-          disabled={miId == null}
+          disabled={myId == null}
           onPress={() => setSheetVisible(true)}
         />
         {profile ? (
@@ -96,26 +90,49 @@ export function ApplicationAction({ project }: { project: Project }) {
             onSubmit={handleApplySubmit}
           />
         ) : null}
-      </View>
+      </>
     );
   }
 
-  return null;
+  return (
+    <View testID={ApplicationAction.closedKey} style={styles.closed}>
+      <Text style={styles.closedTitle}>Reclutamiento cerrado</Text>
+      <Text style={styles.closedText}>
+        {isFull(project) ? "El equipo ya está completo." : "El equipo no está recibiendo postulaciones."}
+      </Text>
+    </View>
+  );
 }
+
+// Si el pie muestra el recuadro de cerrado: entonces «Seguir» va debajo, a lo
+// ancho, y no al lado. Es la misma regla de arriba, sin la postulacion viva.
+ApplicationAction.showsClosed = (project: Project, myId: string | null, application: Application | null) =>
+  !(myId != null && project.leaderId === myId) &&
+  !(application && ["pending", "accepted", "removed"].includes(application.status)) &&
+  !acceptsApplicationsFrom(project, myId);
 
 ApplicationAction.key = "ApplicationAction";
 ApplicationAction.applyButtonKey = "ButtonApply";
 ApplicationAction.viewButtonKey = "ButtonViewMyApplication";
 ApplicationAction.removedTextKey = "TextRemoved";
+ApplicationAction.closedKey = "RecruitmentClosed";
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-  },
   removedText: {
     ...AppTypography.bodySmall,
     textAlign: "center",
-    paddingVertical: AppTokens.gapS,
+    paddingVertical: AppTokens.gapM,
   },
+  // El recuadro punteado: sin relleno, borde de tinta punteado y radio 14.
+  closed: {
+    alignItems: "center",
+    gap: AppTokens.gapXs / 2,
+    paddingVertical: AppTokens.gapM,
+    borderWidth: AppTokens.chipBorderWidth,
+    borderStyle: "dashed",
+    borderColor: AppColors.ink,
+    borderRadius: AppTokens.dashedRadius,
+  },
+  closedTitle: { ...AppTypography.labelLarge, color: AppColors.muted },
+  closedText: AppTypography.bodySmall,
 });

@@ -146,6 +146,16 @@ export const AppTokens = {
   // El cuadro del tipo de innovacion: en la cartelera y en las tarjetas compactas.
   typeTileSize: 44,
   typeTileSizeSmall: 36,
+  // T07: el cuadro con el icono del estado de una postulacion (el reloj en
+  // revision, el chulo si la aceptaron), medido en Figma.
+  statusTileSize: 64,
+  statusTileRadius: 14,
+  // El boton «Apoyar» del detalle: una pildora mas baja que los botones.
+  supportHeight: 36,
+  // «Prototipos publicados» del detalle (Figma, EcoHogar): tarjetas de 150 de
+  // ancho con la captura de 96 de alto arriba.
+  prototypeTileWidth: 150,
+  prototypeTileImageHeight: 96,
   // La raya bajo la pestaña activa de la barra inferior de «Cartelera». La
   // barra KORA ya no la usa, pero la siguen usando las pestañas de arriba de la
   // cartelera y de Mis proyectos y el borde de crear idea; se van con T06,

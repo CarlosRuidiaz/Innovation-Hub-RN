@@ -15,6 +15,7 @@ import { ExploreSearchRow } from "@/src/features/project/presentation/components
 import { ProjectCard } from "@/src/features/project/presentation/components/ProjectCard";
 import { ShowcaseBanner } from "@/src/features/project/presentation/components/ShowcaseBanner";
 import { useFollows } from "@/src/features/follow/presentation/context/FollowsContext";
+import { useSupports } from "@/src/features/support/presentation/context/SupportsContext";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
@@ -37,7 +38,8 @@ export default function CarteleraScreen() {
     useProjects();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const { reload: reloadFollows, followersOf } = useFollows();
+  const { reload: reloadFollows } = useFollows();
+  const { reload: reloadSupports, supportersOf } = useSupports();
   const { statuses, reload: reloadStatuses } = useMyApplicationStatuses();
 
   // Al volver del detalle (donde uno se postula o cancela) la tarjeta tiene
@@ -50,8 +52,8 @@ export default function CarteleraScreen() {
 
   // Deslizar recarga los proyectos, los contadores ♡ y las postulaciones.
   const onRefresh = useCallback(async () => {
-    await Promise.all([refresh(), reloadFollows(), reloadStatuses()]);
-  }, [refresh, reloadFollows, reloadStatuses]);
+    await Promise.all([refresh(), reloadFollows(), reloadSupports(), reloadStatuses()]);
+  }, [refresh, reloadFollows, reloadSupports, reloadStatuses]);
 
   // «Más apoyadas»: por el contador ♡ de la tarjeta, de mayor a menor. El
   // orden del repositorio desempata.
@@ -59,9 +61,9 @@ export default function CarteleraScreen() {
     if (sortOrder !== "supported") return allVisibleProjects;
     return allVisibleProjects
       .map((p, i) => ({ p, i }))
-      .sort((a, b) => followersOf(b.p.id) - followersOf(a.p.id) || a.i - b.i)
+      .sort((a, b) => supportersOf(b.p.id) - supportersOf(a.p.id) || a.i - b.i)
       .map(({ p }) => p);
-  }, [allVisibleProjects, sortOrder, followersOf]);
+  }, [allVisibleProjects, sortOrder, supportersOf]);
 
   // El indicador a pantalla completa solo cuando todavia no hay nada que
   // mostrar; si no, la lista parpadea al refrescar.

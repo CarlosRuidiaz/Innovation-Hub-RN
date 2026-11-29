@@ -50,6 +50,9 @@ export class RobleClient {
   // El chat del equipo (docs/tablas-roble.md).
   static readonly teamMessages = "team_messages";
 
+  // Los apoyos a los proyectos, «Apoyar» del detalle (docs/tablas-roble.md).
+  static readonly projectSupports = "project_supports";
+
   // El `userId` de la sesion, sacado del token sin ir al servidor.
   get currentUserId(): string | null {
     return this.db.currentUserId();
