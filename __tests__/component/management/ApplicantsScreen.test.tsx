@@ -1,3 +1,4 @@
+import { RejectSheet } from "@/src/features/management/presentation/components/RejectSheet";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import { DummyData } from "@/src/core/data/dummyData";
@@ -105,7 +106,8 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     render();
 
     expect(await screen.findByText("Todavía no hay postulantes.")).toBeTruthy();
-    expect(screen.getByText("0 postulaciones pendientes")).toBeTruthy();
+    // El conteo va en el chip «Pendientes (0)»; ya no se repite debajo.
+    expect(screen.getByText("Pendientes (0)")).toBeTruthy();
   });
 
   it("quien no lidera el proyecto no puede gestionarlo", async () => {
@@ -142,7 +144,6 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     expect(screen.getByText("Diseño UX")).toBeTruthy();
     expect(screen.getByText("Investigación")).toBeTruthy();
     expect(screen.getByText("“Ya hice pruebas de usabilidad en otro proyecto.”")).toBeTruthy();
-    expect(screen.getByText("1 postulación pendiente")).toBeTruthy();
   });
 
   it("los dos botones llaman a aceptar y rechazar", async () => {
@@ -227,6 +228,9 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     const reject = () => screen.getByTestId(ApplicantProfileScreen.rejectKey);
     await waitFor(() => expect(reject().props.accessibilityState.disabled).toBe(false));
     fireEvent.press(reject());
+    // Rechazar pide confirmación.
+    expect(appsList[0].status).toBe("pending");
+    fireEvent.press(await screen.findByTestId(RejectSheet.confirmKey));
     await waitFor(() => expect(appsList[0].status).toBe("rejected"));
   });
 

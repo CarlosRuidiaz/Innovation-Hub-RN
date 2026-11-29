@@ -51,7 +51,9 @@ export default function CarteleraScreen() {
     allVisibleProjects,
     sortOrder,
     refresh,
+    reload,
     clearFilters,
+    stats,
   } = useProjects();
   const offline = useIsOffline();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -60,12 +62,21 @@ export default function CarteleraScreen() {
   const { reload: reloadSupports, supportersOf } = useSupports();
   const { statuses, reload: reloadStatuses } = useMyApplicationStatuses();
 
-  // Al volver del detalle (donde uno se postula o cancela) la tarjeta tiene
-  // que decir lo nuevo.
+  // Al volver a la pestaña (del detalle, de otra pestaña o de otra pantalla)
+  // la cartelera dice lo nuevo: proyectos, etapas, miembros, ♡ y el estado de
+  // las postulaciones. La primera vez la lista ya la pide el contexto.
+  const focusedOnce = useRef(false);
   useFocusEffect(
     useCallback(() => {
       reloadStatuses();
-    }, [reloadStatuses]),
+      if (!focusedOnce.current) {
+        focusedOnce.current = true;
+        return;
+      }
+      reload();
+      reloadFollows();
+      reloadSupports();
+    }, [reloadStatuses, reload, reloadFollows, reloadSupports]),
   );
 
   // Deslizar recarga los proyectos, los contadores ♡ y las postulaciones.
@@ -95,6 +106,8 @@ export default function CarteleraScreen() {
   // mostrar; si no, la lista parpadea al refrescar.
   const firstLoad = isLoading && projects.length === 0;
   const sinHabilidades = mySkills.length === 0;
+  // Nadie mas ha publicado: no es que nada pida tus habilidades.
+  const sinProyectos = stats.projects === 0;
   const failed = !isLoading && loadError && projects.length === 0;
   const showBanner = projects.length > 0 && (showingSaved || offline);
   const errorState = (
@@ -146,15 +159,23 @@ export default function CarteleraScreen() {
               CarteleraScreen.skillsListKey,
               <EmptyState
                 testID={CarteleraScreen.skillsEmptyKey}
-                icon={sinHabilidades ? "person-search" : "search-off"}
-                title={sinHabilidades ? "Todavía no tienes habilidades registradas" : "Ningún proyecto pide tus habilidades"}
-                message={
-                  sinHabilidades
-                    ? "Sin habilidades en tu perfil no podemos saber qué proyectos te sirven. Mientras tanto, puedes mirarlos todos."
-                    : "Ninguno de los proyectos publicados busca alguna de tus habilidades. Prueba a mirar la cartelera completa."
+                icon={sinProyectos ? "lightbulb-outline" : sinHabilidades ? "person-search" : "search-off"}
+                title={
+                  sinProyectos
+                    ? "Todavía no hay proyectos publicados"
+                    : sinHabilidades
+                      ? "Todavía no tienes habilidades registradas"
+                      : "Ningún proyecto pide tus habilidades"
                 }
-                actionLabel="Explorar proyectos"
-                onAction={() => setActiveTab(1)}
+                message={
+                  sinProyectos
+                    ? "Sé de los primeros: publica tu idea y arma tu equipo."
+                    : sinHabilidades
+                      ? "Sin habilidades en tu perfil no podemos saber qué proyectos te sirven. Mientras tanto, puedes mirarlos todos."
+                      : "Ninguno de los proyectos publicados busca alguna de tus habilidades. Prueba a mirar la cartelera completa."
+                }
+                actionLabel={sinProyectos ? "Publicar una idea" : "Explorar proyectos"}
+                onAction={() => (sinProyectos ? navigation.navigate("CreateIdea") : setActiveTab(1))}
               />,
               <View>
                 <CommunityBanner />

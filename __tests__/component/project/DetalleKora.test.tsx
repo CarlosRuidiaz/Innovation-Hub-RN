@@ -173,14 +173,46 @@ describe("la postulacion aceptada", () => {
     expect(data.projects.find((r) => r._id === "3")?.current_members).toBe(2);
   });
 
-  it("en revision se ve «¿Qué sigue?» y la pildora Pendiente", async () => {
+  // «¿Qué sigue?» repetía el subtítulo: ahora se ve el mensaje propio, y la
+  // píldora dice «En revisión», como el título.
+  it("en revision se ve la pildora En revisión, sin «¿Qué sigue?»", async () => {
     const { container } = signedIn();
     const mine = (await container.resolve<ApplicationRepository>(TOKENS.ApplicationRepo).getMyApplications("1")).find(
       (a) => a.projectId === "1",
     )!;
     renderScreen(ApplicationStatusScreen, container, { params: { application: mine } });
     expect(await screen.findByText("Tu postulación está en revisión")).toBeTruthy();
-    expect(screen.getByText("¿Qué sigue?")).toBeTruthy();
-    expect(within(screen.getByTestId(ApplicationStatusScreen.statusKey)).getByText("Pendiente")).toBeTruthy();
+    expect(screen.queryByText("¿Qué sigue?")).toBeNull();
+    expect(within(screen.getByTestId(ApplicationStatusScreen.statusKey)).getByText("En revisión")).toBeTruthy();
+  });
+});
+
+// Pruebas contra Roble (2026-11-29): el miembro tenía que pasar por «Ver mi
+// postulación» para llegar a su espacio, el equipo podía «Apoyar» su propio
+// proyecto y quien fue rechazado veía «Postularme» otra vez.
+describe("el pie según quién mira", () => {
+  it("un miembro aceptado va directo al espacio de trabajo y no apoya lo suyo", async () => {
+    const { container } = signedIn();
+    await openDetail(container, "3");
+    expect(await screen.findByTestId(ProjectDetailScreen.workspaceButtonKey)).toBeTruthy();
+    expect(screen.getByText("Mi postulación")).toBeTruthy();
+    expect(screen.queryByTestId(SupportButton.key)).toBeNull();
+    expect(screen.queryByTestId("ButtonFollow")).toBeNull();
+  });
+
+  it("el líder no ve «Apoyar» en su propio proyecto", async () => {
+    const { container } = signedIn();
+    await openDetail(container, "2");
+    expect(await screen.findByTestId(ProjectDetailScreen.workspaceButtonKey)).toBeTruthy();
+    expect(screen.queryByTestId(SupportButton.key)).toBeNull();
+  });
+
+  it("quien fue rechazado lo ve en el pie y no puede volver a postularse", async () => {
+    const { data, container } = signedIn();
+    const mine = data.applications.find((r) => r.project_id === "1" && r.applicant_id === "1")!;
+    mine.status = "rejected";
+    await openDetail(container, "1");
+    expect(await screen.findByTestId(ApplicationAction.rejectedTextKey)).toBeTruthy();
+    expect(screen.queryByTestId(ApplicationAction.applyButtonKey)).toBeNull();
   });
 });

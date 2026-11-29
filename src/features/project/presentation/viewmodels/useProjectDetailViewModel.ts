@@ -16,7 +16,7 @@ import { useProjects } from "@/src/features/project/presentation/context/Project
 export function useProjectDetailViewModel(argument: Project) {
   const applications = useInject<ApplicationRepository>(TOKENS.ApplicationRepo);
   const leaders = useInject<LeaderRepository>(TOKENS.LeaderRepo);
-  const { projects, refresh } = useProjects();
+  const { projects, reload: reloadProjects } = useProjects();
   const { profile } = useProfile();
 
   // El proyecto del argumento es la foto que tenia la cartelera al abrirlo. La
@@ -27,11 +27,8 @@ export function useProjectDetailViewModel(argument: Project) {
 
   const [accepted, setAccepted] = useState<Application[]>([]);
 
-  // Al abrir el detalle se releen los proyectos: pudo cambiar su numero de
-  // miembros o su etapa.
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  // El detalle relee los proyectos cada vez que vuelve a verse (lo llama la
+  // pantalla): pudo cambiar su numero de miembros o su etapa.
 
   // El equipo: el lider mas las postulaciones aceptadas.
   useEffect(() => {
@@ -75,7 +72,7 @@ export function useProjectDetailViewModel(argument: Project) {
     };
   }, [accepted, isLeader, leader, profile]);
 
-  const reload = useCallback(() => refresh(), [refresh]);
+  const reload = useCallback(() => reloadProjects(), [reloadProjects]);
 
   return { project, myId, isLeader, isMember, team, reload };
 }

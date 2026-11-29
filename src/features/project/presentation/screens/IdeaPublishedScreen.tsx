@@ -66,8 +66,13 @@ export default function IdeaPublishedScreen() {
         />
         <SecondaryButton
           testID={IdeaPublishedScreen.homeButtonKey}
-          label="Ver proyectos publicados"
-          onPress={() => navigation.popToTop()}
+          // Tu idea no sale en el Inicio (no te postulas a lo tuyo): se ve en
+          // Mis proyectos.
+          label="Ir a mis proyectos"
+          onPress={() => {
+            navigation.popToTop();
+            navigation.navigate("Tabs", { screen: "MyProjects" });
+          }}
         />
       </View>
     </ScrollView>

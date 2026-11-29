@@ -27,7 +27,9 @@ import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // Seis de Flutter y, con Kora, el tipo de innovacion.
-const REQUIRED_FIELDS = 7;
+// Los campos que llena quien publica. El programa sale del perfil y no cuenta:
+// con el formulario vacio decia «1 de 7» (pruebas contra Roble, 2026-11-29).
+const REQUIRED_FIELDS = 6;
 // El lider ya es uno: el equipo minimo es de dos.
 const MIN_MEMBERS = 2;
 
@@ -91,10 +93,9 @@ export default function CreateIdeaScreen() {
     (problem.trim() ? 1 : 0) +
     (description.trim() ? 1 : 0) +
     (selectedStage != null ? 1 : 0) +
-    (profile?.academicProgram != null ? 1 : 0) +
     (skillsWanted.length > 0 ? 1 : 0);
   // Sin un id de perfil la idea naceria sin lider.
-  const hasValidLeader = !!profile?.id;
+  const hasValidLeader = !!profile?.id && profile.academicProgram != null;
   const canPublish = completed === REQUIRED_FIELDS && hasValidLeader;
 
   const toggle = (setList: React.Dispatch<React.SetStateAction<string[]>>, value: string) =>
@@ -343,7 +344,7 @@ export default function CreateIdeaScreen() {
           ) : null}
           <Pressable testID={CreateIdeaScreen.photosKey} accessibilityRole="button" onPress={addPhotos} style={styles.dropzone}>
             <MaterialIcons name="image" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
-            <Text style={styles.dropzoneText}>Arrastra imágenes o toca para subir</Text>
+            <Text style={styles.dropzoneText}>Toca para subir imágenes</Text>
           </Pressable>
         </View>
       </ScrollView>

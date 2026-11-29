@@ -1,3 +1,4 @@
+import { RejectSheet } from "@/src/features/management/presentation/components/RejectSheet";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import { DummyData } from "@/src/core/data/dummyData";
@@ -104,6 +105,8 @@ describe("el mensaje en la gestion de postulantes", () => {
     // Mientras se guarda, los demás botones están apagados.
     await waitFor(() => expect(screen.getByLabelText("Rechazar a Felipe Gómez").props.accessibilityState.disabled).toBe(false));
     fireEvent.press(screen.getByLabelText("Rechazar a Felipe Gómez"));
+    // Rechazar pide confirmación.
+    fireEvent.press(await screen.findByTestId(RejectSheet.confirmKey));
     await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"));
   });
 });

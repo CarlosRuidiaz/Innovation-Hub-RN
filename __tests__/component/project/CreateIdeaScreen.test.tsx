@@ -78,8 +78,9 @@ describe("CreateIdeaScreen", () => {
     });
   });
 
-  it("el contador de progreso empieza en 0 de 7, con el tipo de innovacion", async () => {
+  // Seis campos: el programa sale del perfil y no lo llena quien publica.
+  it("el contador de progreso empieza en 0 de 6, con el tipo de innovacion", async () => {
     const { getByText } = setup();
-    await waitFor(() => getByText("0 de 7 campos obligatorios"));
+    await waitFor(() => getByText("0 de 6 campos obligatorios"));
   });
 });

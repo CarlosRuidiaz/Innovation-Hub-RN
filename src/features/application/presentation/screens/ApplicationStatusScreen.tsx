@@ -14,7 +14,7 @@ import { StageChip } from "@/src/core/components/StageChip";
 import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
-import { Project } from "@/src/features/project/domain/entities/Project";
+import { acceptsApplications, Project } from "@/src/features/project/domain/entities/Project";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
@@ -36,7 +36,8 @@ const LOOKS: Record<ApplicationStatus, Look> = {
     iconColor: AppColors.primary,
     title: "Tu postulación está en revisión",
     subtitle: "La persona que lidera el proyecto la revisará. Te llegará una notificación cuando haya respuesta.",
-    label: "Pendiente",
+    // El mismo nombre del titulo y de las tarjetas: «en revisión».
+    label: "En revisión",
     pill: AppColors.lilac,
     pillText: AppColors.ink,
   },
@@ -65,7 +66,8 @@ const LOOKS: Record<ApplicationStatus, Look> = {
     tile: AppColors.lavender,
     iconColor: AppColors.muted,
     title: "Postulación cancelada",
-    subtitle: "Cancelaste tu postulación a este proyecto.",
+    // El titulo ya lo dice.
+    subtitle: "",
     label: "Cancelada",
     pill: AppColors.surface,
     pillText: AppColors.ink,
@@ -75,7 +77,7 @@ const LOOKS: Record<ApplicationStatus, Look> = {
     tile: AppColors.lavender,
     iconColor: AppColors.muted,
     title: "Saliste del proyecto",
-    subtitle: "Dejaste el equipo de este proyecto.",
+    subtitle: "",
     label: "Salida",
     pill: AppColors.surface,
     pillText: AppColors.ink,
@@ -136,6 +138,10 @@ export default function ApplicationStatusScreen() {
   const look = LOOKS[application.status];
   const isPending = application.status === "pending";
   const isAccepted = application.status === "accepted";
+  const message = application.message?.trim() ?? "";
+  // Quien cancelo o salio puede volver; el boton lleva al detalle, donde esta
+  // «Postularme».
+  const canReapply = application.status === "withdrawn" || application.status === "left";
 
   const handleWithdraw = async () => {
     if (!application.id) return;
@@ -176,7 +182,7 @@ export default function ApplicationStatusScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           {look.title}
         </Text>
-        <Text style={styles.subtitle}>{look.subtitle}</Text>
+        {look.subtitle.length > 0 ? <Text style={styles.subtitle}>{look.subtitle}</Text> : null}
 
         <PaperCard margin={styles.card}>
           <View style={styles.cardBody}>
@@ -210,17 +216,15 @@ export default function ApplicationStatusScreen() {
           </View>
         </View>
 
-        {isPending ? (
+        {/* «¿Qué sigue?» repetia el subtitulo; en su lugar, lo que escribiste. */}
+        {message.length > 0 ? (
           <View style={styles.next}>
-            <Text style={styles.label}>¿Qué sigue?</Text>
-            <Text style={AppTypography.bodyLarge}>
-              La persona que lidera el proyecto revisa tu mensaje. Te avisamos en Notificaciones cuando responda; mientras
-              tanto puedes retirar la postulación.
-            </Text>
+            <Text style={styles.label}>Tu mensaje</Text>
+            <Text style={AppTypography.bodyLarge}>{message}</Text>
           </View>
         ) : null}
 
-        {application.status === "withdrawn" || application.status === "left" ? (
+        {canReapply && project == null ? (
           <Text style={styles.note}>Puedes volver a postularte mientras el reclutamiento siga abierto.</Text>
         ) : null}
       </ScrollView>
@@ -233,6 +237,20 @@ export default function ApplicationStatusScreen() {
             onPress={() => setSheet("withdraw")}
           />
           <Text style={styles.note}>Puedes volver a postularte mientras el reclutamiento siga abierto.</Text>
+        </FooterBar>
+      ) : null}
+
+      {canReapply && project != null ? (
+        <FooterBar>
+          {acceptsApplications(project) ? (
+            <PrimaryButton
+              testID={ApplicationStatusScreen.reapplyButtonKey}
+              label="Volver a postularme"
+              onPress={() => navigation.navigate("ProjectDetail", { project })}
+            />
+          ) : (
+            <Text style={styles.note}>El proyecto ya no recibe postulaciones.</Text>
+          )}
         </FooterBar>
       ) : null}
 
@@ -282,6 +300,7 @@ ApplicationStatusScreen.key = "ApplicationStatusPage";
 ApplicationStatusScreen.iconKey = "ApplicationStatusIcon";
 ApplicationStatusScreen.statusKey = "ApplicationStatusPill";
 ApplicationStatusScreen.withdrawButtonKey = "ButtonWithdraw";
+ApplicationStatusScreen.reapplyButtonKey = "ButtonReapply";
 ApplicationStatusScreen.workspaceButtonKey = "ButtonGoToWorkspace";
 ApplicationStatusScreen.leaveButtonKey = "ButtonLeaveProject";
 ApplicationStatusScreen.leaveSheetKey = "LeaveProjectSheet";

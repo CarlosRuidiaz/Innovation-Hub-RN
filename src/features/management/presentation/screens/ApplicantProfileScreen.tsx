@@ -18,6 +18,7 @@ import { useProfile } from "@/src/features/profile/presentation/context/ProfileC
 import { isFull } from "@/src/features/project/domain/entities/Project";
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { RootStackParamList } from "@/src/navigation/types";
+import { RejectSheet } from "../components/RejectSheet";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { applicantLine } from "../applicantLine";
 import { useApplicantProfileViewModel } from "../viewmodels/useApplicantProfileViewModel";
@@ -31,9 +32,10 @@ export default function ApplicantProfileScreen() {
   const snackbar = useSnackbar();
   const { profile } = useProfile();
   const { refresh: refreshProjects } = useProjects();
-  const { projects, activeCount, failed } = useApplicantProfileViewModel(application.applicantId);
+  const { projects, failed } = useApplicantProfileViewModel(application.applicantId);
   const management = useManagementViewModel();
   const [deciding, setDeciding] = useState(false);
+  const [confirmReject, setConfirmReject] = useState(false);
 
   const isLeader = profile?.id != null && profile.id === project.leaderId;
   const projectId = project.id ?? "";
@@ -81,11 +83,6 @@ export default function ApplicantProfileScreen() {
                 <Text style={AppTypography.bodySmall}>
                   {applicantLine(application)}
                 </Text>
-                {projects != null ? (
-                  <Text style={styles.active}>
-                    {activeCount === 1 ? "1 proyecto activo" : `${activeCount} proyectos activos`}
-                  </Text>
-                ) : null}
               </View>
             </View>
 
@@ -132,7 +129,7 @@ export default function ApplicantProfileScreen() {
               testID={ApplicantProfileScreen.rejectKey}
               label="Rechazar"
               disabled={!canDecide}
-              onPress={() => decide("rejected")}
+              onPress={() => setConfirmReject(true)}
               style={styles.flex}
             />
             <PrimaryButton
@@ -145,6 +142,14 @@ export default function ApplicantProfileScreen() {
           </View>
         </FooterBar>
       ) : null}
+      <RejectSheet
+        name={confirmReject ? application.applicantName : null}
+        onDismiss={() => setConfirmReject(false)}
+        onConfirm={() => {
+          setConfirmReject(false);
+          decide("rejected");
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -158,7 +163,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: AppColors.background },
   body: { paddingHorizontal: AppTokens.screenPadding, paddingBottom: AppTokens.gapXl, gap: AppTokens.gapM },
   person: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapM },
-  active: { ...AppTypography.small, color: AppColors.orange },
   skills: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.chipGap },
   card: { marginLeft: 0, marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.shadowOffset },
   projectRow: { flexDirection: "row", alignItems: "flex-start", gap: AppTokens.gapM },
