@@ -1,5 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { RouteProp, useRoute } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,8 +16,10 @@ import { BoardItem } from "../../domain/entities/BoardItem";
 import { pickFiles, recordVideo } from "../boardPickers";
 import { AudioRecorderSheet } from "../components/AudioRecorderSheet";
 import { BoardItemView } from "../components/BoardItemView";
+import { KoraPenSheet } from "../components/KoraPenSheet";
 import { NoteSheet } from "../components/NoteSheet";
 import { useBoardViewModel } from "../viewmodels/useBoardViewModel";
+import { useKoraPenImport } from "../viewmodels/useKoraPenImport";
 
 const ZOOMS = [0.75, 1, 1.25];
 
@@ -31,6 +33,8 @@ export default function BoardScreen() {
   const { project } = useRoute<RouteProp<RootStackParamList, "Board">>().params;
   const vm = useBoardViewModel(project);
   const snackbar = useSnackbar();
+  const navigation = useNavigation();
+  const pen = useKoraPenImport();
 
   const [noteSheet, setNoteSheet] = useState<"text" | "note" | null>(null);
   const [audioSheet, setAudioSheet] = useState(false);
@@ -138,6 +142,7 @@ export default function BoardScreen() {
               <Tool icon="image" label="Imagen" testID={BoardScreen.imageToolKey} onPress={addImages} />
               <Tool icon="edit" label="Dibujo" onPress={soon("El dibujo a mano")} />
               <Tool icon="sticky-note-2" label="Nota" testID={BoardScreen.noteToolKey} onPress={() => setNoteSheet("note")} />
+              <Tool icon="draw" label="Kora Pen" testID={BoardScreen.penToolKey} onPress={pen.open} />
               <View style={styles.toolDivider} />
               <IconButton
                 icon="undo"
@@ -235,6 +240,19 @@ export default function BoardScreen() {
           setAudioSheet(false);
         }}
       />
+      <KoraPenSheet
+        state={pen.state}
+        onDismiss={pen.close}
+        onConnect={() => {
+          pen.close();
+          navigation.navigate("KoraPen");
+        }}
+        onImport={(notes) => {
+          notes.forEach((n) => vm.add({ kind: "note", title: n.title, text: n.text }));
+          pen.close();
+          snackbar(notes.length === 1 ? "1 nota importada del Kora Pen" : `${notes.length} notas importadas del Kora Pen`);
+        }}
+      />
       <BottomSheet
         confirmation
         visible={toRemove != null}
@@ -327,6 +345,7 @@ BoardScreen.emptyKey = "BoardEmpty";
 BoardScreen.toolbarKey = "BoardToolbar";
 BoardScreen.textToolKey = "ButtonBoardText";
 BoardScreen.noteToolKey = "ButtonBoardNote";
+BoardScreen.penToolKey = "ButtonBoardKoraPen";
 BoardScreen.imageToolKey = "ButtonBoardImage";
 BoardScreen.undoKey = "ButtonBoardUndo";
 BoardScreen.filesKey = "ButtonBoardFiles";

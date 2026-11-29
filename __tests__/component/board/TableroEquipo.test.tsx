@@ -6,6 +6,8 @@ import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
 import { BoardRepository } from "@/src/features/board/domain/repositories/BoardRepository";
 import { pickFiles, recordVideo } from "@/src/features/board/presentation/boardPickers";
+import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepository";
+import { KoraPenSheet } from "@/src/features/board/presentation/components/KoraPenSheet";
 import { AudioRecorderSheet } from "@/src/features/board/presentation/components/AudioRecorderSheet";
 import { NoteSheet } from "@/src/features/board/presentation/components/NoteSheet";
 import BoardScreen from "@/src/features/board/presentation/screens/BoardScreen";
@@ -28,13 +30,14 @@ jest.mock("@/src/features/board/presentation/voiceRecorder", () => ({ useVoiceRe
 
 let container: Container;
 
-async function open(userId = "1") {
+async function open(userId = "1", beforeRender?: (c: Container) => Promise<void>) {
   const data = new DummyData({ latencyMs: 0 });
   data.session = data.users.find((u) => u._id === userId) ?? data.users[0];
   container = createLocalContainer(data);
   const project: Project = (await container.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects()).find(
     (p) => p.id === "3",
   )!;
+  if (beforeRender) await beforeRender(container);
   renderScreen(BoardScreen, container, { params: { project } });
   return project;
 }
@@ -141,5 +144,32 @@ describe("tablero del equipo", () => {
     fireEvent.press(await screen.findByTestId(BoardScreen.confirmRemoveKey));
     expect(await screen.findByTestId(BoardScreen.emptyKey)).toBeTruthy();
     expect(await saved()).toEqual([]);
+  });
+
+  it("sin Kora Pen conectado, la hoja invita a conectarlo", async () => {
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.penToolKey));
+    expect(await screen.findByText("Conecta tu Kora Pen")).toBeTruthy();
+    expect(screen.getByTestId(KoraPenSheet.connectKey)).toBeTruthy();
+  });
+
+  it("con el Kora Pen conectado, importa sus notas como pendientes", async () => {
+    await open("1", async (c) => {
+      const kora = c.resolve<KoraRepository>(TOKENS.KoraRepo);
+      const [pen] = await kora.getDevices("pen");
+      await kora.connect(pen.id);
+    });
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.penToolKey));
+    expect(await screen.findByText("Kora Pen insertado")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(KoraPenSheet.importKey));
+    expect(await screen.findByText("2 notas importadas del Kora Pen")).toBeTruthy();
+    expect(screen.getByText("Monopatín solar")).toBeTruthy();
+    expect(screen.getAllByText("Sin guardar")).toHaveLength(2);
+
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("Guardamos los cambios del tablero.");
+    expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "Monopatín solar", "Macetas compostables"]);
   });
 });
