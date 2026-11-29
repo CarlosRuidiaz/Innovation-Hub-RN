@@ -14,6 +14,7 @@ import { canProject, documentName } from "../../domain/entities/KoraDocument";
 import { DocumentCard } from "../components/DocumentCard";
 import { KoraDeviceRow } from "../components/KoraDeviceRow";
 import { KoraLinkDialog } from "../components/KoraLinkDialog";
+import { KoraSearchButton } from "../components/KoraSearchButton";
 import { useKoraDevicesViewModel } from "../viewmodels/useKoraDevicesViewModel";
 
 // Los documentos de un prototipo y como se proyectan en un Kora Touch. Se abre
@@ -83,13 +84,7 @@ export default function KoraDocumentScreen() {
                   ) : (
                     <>
                       <Text style={styles.notice}>*Debe haber un dispositivo Kora Touch conectado</Text>
-                      <PrimaryButton
-                        testID={KoraDocumentScreen.searchKey}
-                        label={vm.searching ? "Buscando…" : "Buscar dispositivos"}
-                        loading={vm.searching}
-                        onPress={vm.search}
-                        style={styles.search}
-                      />
+                      <KoraSearchButton testID={KoraDocumentScreen.searchKey} searching={vm.searching} onPress={vm.search} />
                     </>
                   )}
                   {vm.error ? (
@@ -100,6 +95,7 @@ export default function KoraDocumentScreen() {
                   {vm.devices.length > 0 ? (
                     <View>
                       <Text style={styles.notice}>Mis dispositivos:</Text>
+                      {connected == null ? <Text style={AppTypography.bodySmall}>Toca un dispositivo para conectarlo.</Text> : null}
                       {vm.devices.map((d) => (
                         <KoraDeviceRow key={d.id} device={d} onConnect={() => vm.connect(d)} />
                       ))}
@@ -168,7 +164,6 @@ const styles = StyleSheet.create({
   description: { ...AppTypography.chatText, color: AppColors.muted },
   notice: { ...AppTypography.bodyLarge, color: AppColors.muted },
   error: { ...AppTypography.bodyMedium, color: AppColors.orange },
-  search: { alignSelf: "center" },
   footer: {
     paddingLeft: AppTokens.screenPadding,
     paddingRight: AppTokens.screenPadding + AppTokens.shadowOffset,

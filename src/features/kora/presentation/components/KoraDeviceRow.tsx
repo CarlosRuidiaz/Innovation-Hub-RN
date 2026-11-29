@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { KoraDevice } from "../../domain/entities/KoraDevice";
+import { KoraIcon } from "./KoraIcon";
 
 type Props = {
   device: KoraDevice;
@@ -13,7 +14,8 @@ type Props = {
 };
 
 // Un dispositivo de «Mis dispositivos»: la marca si esta conectado, el nombre,
-// conectar y su informacion. Tocar el nombre tambien conecta.
+// conectar y su informacion. Tocar el nombre conecta o, si ya lo esta, abre su
+// informacion, donde se desconecta.
 export function KoraDeviceRow({ device, onConnect, onInfo }: Props) {
   const status = device.connected ? `${device.name}, conectado` : `Conectar ${device.name}`;
   return (
@@ -22,18 +24,14 @@ export function KoraDeviceRow({ device, onConnect, onInfo }: Props) {
         testID={KoraDeviceRow.keyFor(device.id)}
         accessibilityRole="button"
         accessibilityLabel={status}
-        accessibilityState={{ selected: device.connected, disabled: device.connected }}
-        disabled={device.connected}
-        onPress={onConnect}
+        accessibilityState={{ selected: device.connected, disabled: device.connected && onInfo == null }}
+        disabled={device.connected && onInfo == null}
+        onPress={device.connected ? onInfo : onConnect}
         style={styles.main}
       >
         {device.connected ? <MaterialIcons name="check" size={AppTokens.iconSizeSmall} color={AppColors.primary} /> : null}
         <Text style={styles.name}>{device.name}</Text>
-        <MaterialIcons
-          name={device.kind === "touch" ? "radio-button-checked" : "edit"}
-          size={AppTokens.iconSize}
-          color={AppColors.accent}
-        />
+        <KoraIcon name={device.kind} size={AppTokens.koraHeaderIconSize} />
       </Pressable>
       {onInfo ? (
         <Pressable
@@ -43,7 +41,7 @@ export function KoraDeviceRow({ device, onConnect, onInfo }: Props) {
           hitSlop={AppTokens.gapS}
           onPress={onInfo}
         >
-          <MaterialIcons name="info-outline" size={AppTokens.iconSize} color={AppColors.accent} />
+          <KoraIcon name="info" size={AppTokens.koraHeaderIconSize} />
         </Pressable>
       ) : null}
     </View>

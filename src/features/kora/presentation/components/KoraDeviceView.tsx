@@ -12,6 +12,7 @@ import { useKoraDevicesViewModel } from "../viewmodels/useKoraDevicesViewModel";
 import { KoraDeviceRow } from "./KoraDeviceRow";
 import { KoraIntroCard } from "./KoraIntroCard";
 import { KoraLinkDialog } from "./KoraLinkDialog";
+import { KoraSearchButton } from "./KoraSearchButton";
 
 const HELP: Record<KoraKind, string> = {
   touch: "Buscar dispositivos Kora Touch cerca para conectarse y comenzar con las proyecciones.",
@@ -31,7 +32,7 @@ export function KoraDeviceView({ kind, testID }: { kind: KoraKind; testID: strin
           <BackButton round />
         </View>
         <KoraIntroCard
-          icon={kind === "touch" ? "radio-button-checked" : "edit"}
+          icon={kind}
           title={koraKindName(kind)}
           text={HELP[kind]}
         />
@@ -39,6 +40,7 @@ export function KoraDeviceView({ kind, testID }: { kind: KoraKind; testID: strin
         {vm.devices.length > 0 ? (
           <PaperCard margin={styles.card}>
             <Text style={styles.listTitle}>Mis dispositivos:</Text>
+            {vm.connected == null ? <Text style={AppTypography.bodySmall}>Toca un dispositivo para conectarlo.</Text> : null}
             {vm.devices.map((d) => (
               <KoraDeviceRow key={d.id} device={d} onConnect={() => vm.connect(d)} onInfo={() => setInfo(d)} />
             ))}
@@ -53,13 +55,7 @@ export function KoraDeviceView({ kind, testID }: { kind: KoraKind; testID: strin
           </Text>
         ) : null}
 
-        <PrimaryButton
-          testID={KoraDeviceView.searchKey}
-          label={vm.searching ? "Buscando…" : "Buscar dispositivos"}
-          loading={vm.searching}
-          onPress={vm.search}
-          style={styles.search}
-        />
+        <KoraSearchButton testID={KoraDeviceView.searchKey} searching={vm.searching} onPress={vm.search} />
       </ScrollView>
 
       <KoraLinkDialog link={vm.link} onClose={vm.closeLink} />
@@ -102,5 +98,4 @@ const styles = StyleSheet.create({
   listTitle: { ...AppTypography.updateTitle, color: AppColors.muted },
   notice: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center" },
   error: { ...AppTypography.bodyMedium, color: AppColors.orange, textAlign: "center" },
-  search: { alignSelf: "center" },
 });

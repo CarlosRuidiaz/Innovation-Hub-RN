@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -21,7 +22,7 @@ export function DocumentCard({ title, link, active = false, onPress, testID }: P
     <PaperCard testID={testID} margin={styles.card} padding={AppTokens.gapM} onPress={onPress} accessibilityLabel={onPress ? `Abrir ${title}` : undefined}>
       <View style={styles.row}>
         <View style={styles.circle}>
-          <MaterialIcons name="description" size={AppTokens.koraHeaderIconSize} color={AppColors.primary} />
+          <MaterialCommunityIcons name="file-document-outline" size={AppTokens.koraHeaderIconSize} color={AppColors.primary} />
         </View>
         <View style={styles.text}>
           <Text style={[AppTypography.updateTitle, active ? null : styles.muted]}>{title}</Text>
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     height: AppTokens.avatarSizeLarge,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: AppColors.lavender,
+    backgroundColor: AppColors.koraLilac,
     borderRadius: AppTokens.pillRadius,
   },
   muted: { color: AppColors.muted },

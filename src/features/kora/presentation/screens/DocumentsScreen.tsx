@@ -1,4 +1,3 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -9,6 +8,7 @@ import { PrimaryButton } from "@/src/core/components/Buttons";
 import { EmptyState } from "@/src/core/components/EmptyState";
 import { PaperCard } from "@/src/core/components/PaperCard";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { KoraIcon } from "../components/KoraIcon";
 import { KoraIntroCard } from "../components/KoraIntroCard";
 import { useKoraDocumentsViewModel } from "../viewmodels/useKoraDocumentsViewModel";
 
@@ -25,7 +25,7 @@ export default function DocumentsScreen() {
           <BackButton round />
         </View>
         <KoraIntroCard
-          icon="description"
+          icon="document"
           title="Documentos"
           text="Aquí podrás visualizar todos los documentos que hayas guardado de tus diferentes proyectos o aquellos que hayas enviado a proyectos en los que participas."
         />
@@ -49,7 +49,7 @@ export default function DocumentsScreen() {
                 onPress={() => navigation.navigate("KoraDocument", { documents: [d] })}
                 style={styles.row}
               >
-                <MaterialIcons name="description" size={AppTokens.koraHeaderIconSize} color={AppColors.accent} />
+                <KoraIcon name="document" size={AppTokens.koraHeaderIconSize} />
                 <Text style={styles.link}>{d.link}</Text>
               </Pressable>
             ))}

@@ -86,11 +86,11 @@ const styles = StyleSheet.create({
   status: { ...AppTypography.updateTitle, textAlign: "center" },
   waiting: { ...AppTypography.updateTitle, color: AppColors.muted, textAlign: "center" },
   waitingText: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center" },
-  // El texto va en `primary`: el blanco de Figma sobre lavanda no se lee.
+  // El texto va en `primary`: el blanco de Figma sobre lila casi no se lee.
   cancel: {
     minHeight: AppTokens.buttonHeight,
     justifyContent: "center",
-    backgroundColor: AppColors.lavender,
+    backgroundColor: AppColors.koraLilac,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.pillRadius,

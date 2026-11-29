@@ -36,6 +36,15 @@ export const AppColors = {
   // El blanco al 80 %: texto secundario sobre un bloque de color.
   whiteMuted: "rgba(255, 255, 255, 0.8)",
 
+  // Los dispositivos Kora dibujados (T12): cuerpo, brillo, luz y haz; y el lila
+  // del circulo de un documento y de «Cancelar».
+  koraBody: "#55525E",
+  koraBodyDark: "#2A2833",
+  koraShine: "rgba(255, 255, 255, 0.12)",
+  koraLight: "#DCD2FF",
+  koraGlow: "rgba(124, 58, 237, 0.12)",
+  koraLilac: "#C7B8DC",
+
   // ── Nombres de la identidad «Cartelera», de transición ──
   // Las pantallas todavía los usan. Apuntan al color KORA que cumple el mismo
   // papel, para que toda la app cambie de paleta sin tocar cada pantalla. T03
@@ -262,7 +271,8 @@ export const AppTokens = {
   koraLightHeight: 4,
   koraBaseHeight: 18,
   koraBeamWidth: 200,
-  koraBeamHeight: 70,
+  koraBeamHeight: 80,
+  koraSearchHeight: 36,
   koraPenWidth: 34,
 
   // T05 · Entrar y registro (Figma, «Tarea 1» y «Tarea 2»). La K de KORA: alto
