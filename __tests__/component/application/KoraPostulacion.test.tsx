@@ -100,16 +100,12 @@ describe("el mensaje en la gestion de postulantes", () => {
     renderScreen(ApplicantsScreen, container, { params: { project: await project2(container) } });
     expect(await screen.findByText(/Me interesa porque di monitorías de Cálculo/)).toBeTruthy();
     fireEvent.press(screen.getByLabelText("Aceptar a Mariana Pérez"));
-    await waitFor(() => expect(data.applications.find((a) => a._id === "1")!.status).toBe("accepted"), { timeout: 4000 });
+    await waitFor(() => expect(data.applications.find((a) => a._id === "1")!.status).toBe("accepted"));
     // Mientras se guarda, los demás botones están apagados.
-    await waitFor(
-      () => expect(screen.getByLabelText("Rechazar a Felipe Gómez").props.accessibilityState.disabled).toBe(false),
-      { timeout: 4000 },
-    );
+    await waitFor(() => expect(screen.getByLabelText("Rechazar a Felipe Gómez").props.accessibilityState.disabled).toBe(false));
     fireEvent.press(screen.getByLabelText("Rechazar a Felipe Gómez"));
-    await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"), { timeout: 4000 });
-    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
-  }, 15000);
+    await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"));
+  });
 });
 
 describe("las postulaciones en Donde participo", () => {

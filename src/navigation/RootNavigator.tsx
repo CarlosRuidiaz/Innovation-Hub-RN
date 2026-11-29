@@ -13,6 +13,10 @@ import ProfileReadyScreen from "../features/auth/presentation/screens/ProfileRea
 import RecoverPasswordScreen from "../features/auth/presentation/screens/RecoverPasswordScreen";
 import SignupScreen from "../features/auth/presentation/screens/SignupScreen";
 import WelcomeScreen from "../features/auth/presentation/screens/WelcomeScreen";
+import DocumentsScreen from "../features/kora/presentation/screens/DocumentsScreen";
+import KoraDocumentScreen from "../features/kora/presentation/screens/KoraDocumentScreen";
+import KoraPenScreen from "../features/kora/presentation/screens/KoraPenScreen";
+import KoraTouchScreen from "../features/kora/presentation/screens/KoraTouchScreen";
 import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
@@ -132,6 +136,10 @@ export default function RootNavigator() {
           <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ headerShown: false }} />
           <Stack.Screen name="RespondPoll" component={RespondPollScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PollResults" component={PollResultsScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="KoraTouch" component={KoraTouchScreen} options={{ title: "Kora Touch", headerShown: false }} />
+          <Stack.Screen name="KoraPen" component={KoraPenScreen} options={{ title: "Kora Pen", headerShown: false }} />
+          <Stack.Screen name="KoraDocuments" component={DocumentsScreen} options={{ title: "Documentos", headerShown: false }} />
+          <Stack.Screen name="KoraDocument" component={KoraDocumentScreen} options={{ title: "Proyectar documento", headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (

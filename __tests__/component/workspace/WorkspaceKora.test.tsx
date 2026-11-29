@@ -6,6 +6,7 @@ import { DummyData } from "@/src/core/data/dummyData";
 import { Container } from "@/src/core/di/container";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
+import KoraDocumentScreen from "@/src/features/kora/presentation/screens/KoraDocumentScreen";
 import { Profile } from "@/src/features/profile/domain/entities/Profile";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import { Project } from "@/src/features/project/domain/entities/Project";
@@ -82,6 +83,16 @@ describe("Resumen · herramientas del equipo", () => {
 
     fireEvent.press(await screen.findByTestId(TeamTools.boardKey));
     expect(await screen.findByText("Tablero del equipo estará disponible pronto.")).toBeTruthy();
+  });
+
+  it("«Proyectar en Kora Touch» abre los documentos del proyecto", async () => {
+    await abrir(WorkspaceScreen, "1", { KoraDocument: KoraDocumentScreen });
+
+    fireEvent.press(await screen.findByTestId(TeamTools.koraKey));
+    expect(await screen.findByTestId(KoraDocumentScreen.key)).toBeTruthy();
+    expect(screen.getByText(project.description)).toBeTruthy();
+    expect(screen.getByText("Documento Kora Pen")).toBeTruthy();
+    expect(screen.getByText("Documento Kora Touch")).toBeTruthy();
   });
 
   it("abre el chat del equipo", async () => {
