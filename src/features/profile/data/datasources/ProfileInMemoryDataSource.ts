@@ -9,6 +9,10 @@ export class ProfileInMemoryDataSource implements ProfileDataSource {
     return this.data.session != null;
   }
 
+  get currentUserId() {
+    return this.data.session == null ? null : String(this.data.session.userId);
+  }
+
   async currentUser() {
     await this.data.delay(0.5);
     if (!this.data.session) throw new Error("No hay sesión");

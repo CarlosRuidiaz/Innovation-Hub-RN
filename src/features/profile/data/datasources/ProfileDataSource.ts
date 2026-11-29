@@ -4,5 +4,6 @@ import { Row } from "@/src/core/roble/guard";
 // la fuente devuelve lo que da `currentUser()`.
 export interface ProfileDataSource {
   readonly isLoggedIn: boolean;
+  readonly currentUserId: string | null;
   currentUser(): Promise<Row>;
 }
