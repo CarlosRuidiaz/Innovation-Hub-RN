@@ -7,6 +7,7 @@ export const TOKENS = {
   RobleClient: Symbol("RobleClient"),
   AuthRepo: Symbol("AuthRepo"),
   ProfileRepo: Symbol("ProfileRepo"),
+  ProfileEditsRepo: Symbol("ProfileEditsRepo"),
   ProjectRepo: Symbol("ProjectRepo"),
   LeaderRepo: Symbol("LeaderRepo"),
   ApplicationRepo: Symbol("ApplicationRepo"),

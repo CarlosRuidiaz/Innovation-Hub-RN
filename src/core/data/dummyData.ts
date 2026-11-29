@@ -43,6 +43,9 @@ export class DummyData {
   // Los apoyos del detalle (`project_supports`).
   projectSupports: Row[] = [];
 
+  // Lo editado del perfil (`profile_edits`).
+  profileEdits: Row[] = [];
+
   // Quien lidera cada proyecto (`project_leaders`).
   projectLeaders: Row[] = [];
 

@@ -136,3 +136,18 @@ Probado contra Roble el 2026-11-29: una nota guardada desde el tablero queda en 
 | `created_at` | texto (`varchar`) | sí | cuándo se creó, en hora local sin zona |
 
 Los permisos de la tabla no cambian. Las tareas de antes las tienen nulas y no dan aviso.
+
+## `profile_edits` · lo editado del perfil (creada el 2026-11-29)
+
+El perfil viaja en la cuenta de Roble, que no se puede modificar. Lo que la persona cambia en «Editar perfil» va aquí, una fila por persona, y se pone encima de la cuenta **solo en Mi Perfil**. Ninguna otra pantalla la lee y no cambia ninguna otra tabla.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `user_id` | texto (`varchar`) | no | `userId` de la persona |
+| `bio` | texto (`text`) | sí | la descripción; vacía es «sin descripción» |
+| `skills` | texto (`text`) | sí | las habilidades, como texto JSON |
+| `semester` | entero (`int4`) | sí | solo para estudiantes |
+| `updated_at` | texto (`varchar`) | sí | fecha en hora local sin zona |
+
+Permisos: `read`, `create` y `update` para `user` y `editor_own`, con **Leer** y **Actualizar sólo lo propio** encendidos.
