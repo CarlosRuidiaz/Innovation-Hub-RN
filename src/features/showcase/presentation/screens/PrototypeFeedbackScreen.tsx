@@ -1,6 +1,6 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -43,8 +43,6 @@ export default function PrototypeFeedbackScreen() {
   // La hoja de opinion: cerrada, abierta para comentar o abierta para responder.
   const [opinion, setOpinion] = useState<{ reply: Reply | null } | null>(null);
   const [ratingOpen, setRatingOpen] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
-  const commentsY = useRef(0);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -61,11 +59,10 @@ export default function PrototypeFeedbackScreen() {
   const description = prototype?.description ?? project.description;
 
   // «Ver todos los comentarios»: el equipo va a «Comentarios de mi proyecto»
-  // (T09), donde responde; esa pantalla es solo del equipo, asi que a los
-  // demas se les baja a los comentarios de esta misma pagina.
+  // (T09), donde responde; esa pantalla es solo del equipo, asi que los demas
+  // van a los comentarios publicos del proyecto (T07, `IdeaComments`).
   const seeAllComments = () => {
-    if (isTeamMember) navigation.navigate("ProjectComments", { project });
-    else scrollRef.current?.scrollTo({ y: commentsY.current, animated: true });
+    navigation.navigate(isTeamMember ? "ProjectComments" : "IdeaComments", { project });
   };
 
   // El `Share` del sistema, como «Compartir» en Figma.
@@ -77,7 +74,6 @@ export default function PrototypeFeedbackScreen() {
   return (
     <View style={styles.screen} testID={PrototypeFeedbackScreen.key}>
       <ScrollView
-        ref={scrollRef}
         style={styles.scroll}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[AppColors.primary]} tintColor={AppColors.primary} />
@@ -134,7 +130,7 @@ export default function PrototypeFeedbackScreen() {
             ))}
           </View>
 
-          <View style={styles.section} onLayout={(e) => (commentsY.current = e.nativeEvent.layout.y)}>
+          <View style={styles.section}>
             <SectionTitle icon="people-outline" title="Comentarios" />
             {visibleComments.length === 0 ? (
               <Text style={styles.noComments}>

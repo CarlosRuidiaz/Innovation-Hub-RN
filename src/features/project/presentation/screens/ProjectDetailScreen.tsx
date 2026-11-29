@@ -21,12 +21,14 @@ import { isFull } from "@/src/features/project/domain/entities/Project";
 import { useSupports } from "@/src/features/support/presentation/context/SupportsContext";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { PublishedPrototypes } from "../components/PublishedPrototypes";
 import { useProjectDetailViewModel } from "../viewmodels/useProjectDetailViewModel";
+import { usePublishedPrototypes } from "../viewmodels/usePublishedPrototypes";
 
 // El detalle de proyecto de KORA: una sola plantilla para todos los proyectos
 // (decisiones de producto, seccion 2). La cabecera con portada, las etiquetas,
 // los miembros, «Apoyar», «Sobre el proyecto», el problema, las habilidades que
-// buscan, el equipo y «Comentar la idea». Al pie, fijo, lo que puede hacer
+// buscan, el equipo, los prototipos publicados y «Comentar la idea». Al pie, fijo, lo que puede hacer
 // quien mira: el lider gestiona; los demas siguen y se postulan.
 export default function ProjectDetailScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "ProjectDetail">>();
@@ -34,6 +36,7 @@ export default function ProjectDetailScreen() {
   const insets = useSafeAreaInsets();
   const { project, myId, isLeader, team } = useProjectDetailViewModel(route.params.project);
   const { application, refresh } = useMyApplication(project.id ?? "");
+  const prototypes = usePublishedPrototypes(project.id);
 
   useFocusEffect(
     useCallback(() => {
@@ -107,6 +110,8 @@ export default function ProjectDetailScreen() {
               {team.names}
             </Text>
           </View>
+
+          <PublishedPrototypes prototypes={prototypes} onOpen={() => navigation.navigate("PrototypeDetail", { project })} />
 
           <Pressable
             testID={ProjectDetailScreen.commentsKey}

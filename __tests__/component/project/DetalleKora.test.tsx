@@ -9,8 +9,10 @@ import { ApplicationRepository } from "@/src/features/application/domain/reposit
 import { ApplicationAction } from "@/src/features/application/presentation/components/ApplicationAction";
 import ApplicationStatusScreen from "@/src/features/application/presentation/screens/ApplicationStatusScreen";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import { PublishedPrototypes } from "@/src/features/project/presentation/components/PublishedPrototypes";
 import IdeaCommentsScreen from "@/src/features/project/presentation/screens/IdeaCommentsScreen";
 import ProjectDetailScreen from "@/src/features/project/presentation/screens/ProjectDetailScreen";
+import PrototypeFeedbackScreen from "@/src/features/showcase/presentation/screens/PrototypeFeedbackScreen";
 import { renderScreen } from "@/__tests__/support/renderScreen";
 
 // T07: el detalle unico de KORA, «Apoyar», el pie segun quien mira, los
@@ -29,7 +31,7 @@ const projectById = async (container: Container, id: string) =>
 async function openDetail(container: Container, id: string) {
   renderScreen(ProjectDetailScreen, container, {
     params: { project: await projectById(container, id) },
-    routes: { IdeaComments: IdeaCommentsScreen, ApplicationStatus: ApplicationStatusScreen },
+    routes: { IdeaComments: IdeaCommentsScreen, ApplicationStatus: ApplicationStatusScreen, PrototypeDetail: PrototypeFeedbackScreen },
   });
   await screen.findByTestId(ProjectDetailScreen.key);
 }
@@ -71,6 +73,19 @@ describe("el detalle de KORA", () => {
     const { container } = signedIn();
     await openDetail(container, "6");
     expect(await screen.findByText("El equipo no está recibiendo postulaciones.")).toBeTruthy();
+  });
+
+  it("muestra los prototipos publicados y lleva a la vitrina", async () => {
+    const { container } = signedIn();
+    // El 3 tiene publicado «Sensor de agua v1»; el 5, ninguno.
+    await openDetail(container, "3");
+    expect(await screen.findByText("Sensor de agua v1")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(PublishedPrototypes.tileKey("proto1")));
+    expect(await screen.findByTestId(PrototypeFeedbackScreen.key)).toBeTruthy();
+    screen.unmount();
+    await openDetail(container, "5");
+    await screen.findByText("Sobre el proyecto");
+    expect(screen.queryByTestId(PublishedPrototypes.key)).toBeNull();
   });
 
   it("el lider ve postulantes y el espacio de trabajo, no postularse", async () => {
