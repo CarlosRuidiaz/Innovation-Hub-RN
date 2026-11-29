@@ -91,6 +91,8 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - **T08 (en revisión, rama `feat/kora-crear-idea`):** **Nueva idea de proyecto** con la cabecera KORA y la barra de avance naranja de 7 campos; secciones «01 Lo esencial», «02 El equipo que buscas» y «03 Dale contexto (opcional)»; los seis tipos con «Otros»; la fecha de creación; las habilidades se eligen de la lista única de 17 en una hoja («+ Agregar habilidad»); fotos con `expo-image-picker` que quedan en la **Galería** del proyecto; **Guardar borrador** funciona (se recupera al volver). **Idea publicada** («Tu idea ya está en KORA») con el resumen y los dos botones. Revisado en web con `npm run start:local` frente a Figma.
 
+- **Fix del detalle (hecho, PR #15):** el detalle y «Miembros del equipo» muestran el nombre del líder con «(Líder)», desde la tabla `project_leaders` de Roble (probado contra Roble el 2026-11-29); la portada del detalle es la foto que se puso al crear la idea o el recuadro morado con el ícono del tipo.
+
 ### Siguiente paso recomendado
 
 T03 a T10, T12 y T13 ya están en `main` (T08 con el PR #12). Solo falta **T11**, en curso; cuando termine, queda **T14** (pruebas y revisión final contra Figma). T11 conecta su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
@@ -147,6 +149,7 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
+| Alguna prueba de «la hoja para postularse» (`KoraPostulacion.test.tsx`) falla en local con toda la suite en paralelo, también en `main` (`7dd0854`); sola pasa | T07 (Teffx410) | Probable: se toca «Postularme» antes de que el perfil y la postulación terminen de cargar. Esperar a que estén listos antes de tocar |
 | T13: no se vio en Roble una postulación nueva ni una decisión con `created_at` y `decided_at` (sí en las pruebas) | T13 (Carlos Ruidiaz) o T14 | Postularse con una cuenta y aceptar con otra; mirar la fila en `applications` y el aviso «hace … » |
 | T13: «Sin conexión» con los proyectos guardados solo se probó en las pruebas automáticas | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
 | La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
@@ -163,6 +166,8 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 | Para | Aviso | De |
 | --- | --- | --- |
 | Todos | T13 cambia `EmptyState` (ícono en un cuadro, título en Fraunces) y agrega `ErrorState`, `OfflineBanner` y `useIsOffline`; `ProjectRepository` tiene `getSavedProjects` (los falsos de las pruebas lo necesitan si `getProjects` falla) y `Application` tiene `createdAt` y `decidedAt`. Hay que correr `npm install` (`expo-network`) | T13 |
+| T08 | La portada del detalle usa las fotos que `useSaveIdeaPhotos` deja en la Galería (`updateId` vacío y el título de la idea). Si cambia esa forma, cambien `useProjectCover`. Al integrar `main` en `RootNavigator.tsx`, conserven `headerShown: false` en `ProjectDetail`: sin eso el nombre sale dos veces, y `TituloDelDetalle.test.tsx` lo detecta | Fix del detalle |
+| Todos | `ProjectsContext`, el detalle y el workspace piden `TOKENS.LeaderRepo`: una prueba con un `Container` propio que los use debe registrarlo | Fix del detalle |
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
 | T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
@@ -181,6 +186,8 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 | 2026-11-29 | Si la lista no llega y no hay nada guardado: «No pudimos cargar los proyectos» con «Reintentar»; sin conexión, el mismo estado dice «Sin conexión» | Figma tiene el error de carga; sin conexión y sin nada guardado no hay lista que mostrar | Carlos Ruidiaz (T13) |
 | 2026-11-29 | `EmptyState` (todas las pantallas) pasa al diseño de Figma: ícono en un cuadro de 56 con borde fino, título en Fraunces y el botón secundario. `ErrorState` es el mismo con el cuadro naranja y «Reintentar» | Un solo estado vacío y de error para toda la app (T13 incluye `core/components`) | Carlos Ruidiaz (T13) |
 | 2026-11-29 | Notificaciones pinta su propia cabecera (sin la barra de navegación) | Como Mis proyectos y Mi Perfil | Carlos Ruidiaz (T13) |
+| 2026-11-28 | El nombre del líder se guarda en la tabla nueva `project_leaders` ([`docs/tablas-roble.md`](docs/tablas-roble.md)), una fila por proyecto, cuando el líder abre la app. Sin su fila se busca en lo que ya escribió. El detalle y «Miembros del equipo» lo muestran como «Nombre (Líder)»; la marca es solo visual, el nombre guardado va limpio | `projects` solo guarda el id y en Roble no se lee la cuenta de otra persona, así que los miembros veían «Líder del proyecto» | Claudia Elias (fix) |
+| 2026-11-28 | La portada del detalle es la primera foto que se puso al crear la idea (la de la Galería, sin avance y con el título de la idea, como la guarda T08). Sin foto, o si no abre, el recuadro morado con el ícono del tipo. `DetailHeader` ya no lleva borde de tinta ni sombra dura | Así está en Figma («Detalle de proyecto» y «Huerta urbana»). Las fotos siguen siendo del dispositivo: los demás ven el recuadro | Claudia Elias (fix) |
 | 2026-11-28 | Las fotos de Crear idea se guardan en la **Galería** del proyecto recién creado, con el título de la idea | El proyecto no tiene campo de imágenes y Roble no guarda archivos; la Galería de T09 ya guarda fotos en el dispositivo | Juan Diego Rojas (T08) |
 | 2026-11-28 | «Guardar borrador» guarda el formulario en el dispositivo y lo recupera al abrir Crear idea; se borra al publicar | En Flutter el botón no hacía nada; un botón que no hace nada confunde | Juan Diego Rojas (T08) |
 | 2026-11-28 | «Fecha de creación» se muestra sin poder editarse: es el día en que se publica | La fecha de creación la pone el sistema; dejarla editable permitiría fechas falsas | Juan Diego Rojas (T08) |

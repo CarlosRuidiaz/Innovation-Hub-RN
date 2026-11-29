@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SecondaryButton } from "@/src/core/components/Buttons";
 import { MemberAvatar } from "@/src/core/components/MemberAvatar";
 import { WorkspacePollsBlock } from "@/src/features/poll/presentation/components/WorkspacePollsBlock";
+import { withLeaderMark } from "@/src/features/project/domain/entities/ProjectLeader";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { roleOf, TeamMember } from "../viewmodels/TeamMember";
 import { useCommunityCounts } from "../viewmodels/useCommunityCounts";
@@ -62,7 +63,7 @@ export function SummaryTab() {
             <View key={`${member.id}-${i}`} style={styles.memberRow}>
               <MemberAvatar name={member.name} />
               <View style={styles.memberText}>
-                <Text style={AppTypography.itemTitle}>{member.name}</Text>
+                <Text style={AppTypography.itemTitle}>{member.isLeader ? withLeaderMark(member.name) : member.name}</Text>
                 <Text style={AppTypography.bodySmall}>
                   {member.academicProgram.length === 0 ? roleOf(member) : `${member.academicProgram} · ${roleOf(member)}`}
                 </Text>

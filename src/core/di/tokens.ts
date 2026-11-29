@@ -8,6 +8,7 @@ export const TOKENS = {
   AuthRepo: Symbol("AuthRepo"),
   ProfileRepo: Symbol("ProfileRepo"),
   ProjectRepo: Symbol("ProjectRepo"),
+  LeaderRepo: Symbol("LeaderRepo"),
   ApplicationRepo: Symbol("ApplicationRepo"),
   FollowRepo: Symbol("FollowRepo"),
   SupportRepo: Symbol("SupportRepo"),

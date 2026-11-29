@@ -185,6 +185,7 @@ describe("WorkspaceViewModel", () => {
       .register(TOKENS.WorkspaceRepo, workspaceRepository)
       .register(TOKENS.ApplicationRepo, applicationRepository.repo)
       .register(TOKENS.ProfileRepo, profileRepository)
+      .register(TOKENS.LeaderRepo, { getLeader: async () => null })
       .register(TOKENS.ProjectRepo, projectRepository.repo);
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <DIProvider container={container}>{children}</DIProvider>

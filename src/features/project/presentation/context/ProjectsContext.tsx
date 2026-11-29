@@ -8,6 +8,7 @@ import { InnovationTypeKey, innovationTypeOf } from "@/src/core/catalogs";
 import { acceptsApplications, Project, matchesAnySkill } from "@/src/features/project/domain/entities/Project";
 import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStage";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
+import { useSaveMyLeadership } from "../viewmodels/useSaveMyLeadership";
 
 // Reemplaza a `ProjectController` de Flutter: la lista de proyectos y los
 // filtros (busqueda, habilidades, programas, etapas, tags y, con Kora, tipo y
@@ -92,6 +93,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
   const { profile } = useProfile();
 
   const [projects, setProjects] = useState<Project[]>([]);
+  useSaveMyLeadership(projects, profile);
   // Para que cuenta se cargo la lista por ultima vez (`undefined`: todavia no).
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);

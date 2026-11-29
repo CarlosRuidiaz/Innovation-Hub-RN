@@ -43,6 +43,9 @@ export class DummyData {
   // Los apoyos del detalle (`project_supports`).
   projectSupports: Row[] = [];
 
+  // Quien lidera cada proyecto (`project_leaders`).
+  projectLeaders: Row[] = [];
+
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
 
@@ -285,6 +288,46 @@ export class DummyData {
         status: "accepted",
         created_at: this.at(-12 * day),
         decided_at: this.at(-2 * hour),
+      },
+    );
+
+    // Los lideres, inventados como el resto de los datos: solo existen en memoria.
+    // El proyecto 2 no lleva fila: lo lidera la cuenta de la demo y la app la guarda.
+    this.projectLeaders.push(
+      {
+        _id: "pl1",
+        project_id: "1",
+        leader_id: "u3",
+        leader_name: "Andrés Molina",
+        leader_program: AppCatalogs.programArchitecture,
+      },
+      {
+        _id: "pl2",
+        project_id: "3",
+        leader_id: "u5",
+        leader_name: "Laura Torres",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl3",
+        project_id: "4",
+        leader_id: "u2",
+        leader_name: "Camila Ríos",
+        leader_program: AppCatalogs.programIndustrialDesign,
+      },
+      {
+        _id: "pl4",
+        project_id: "5",
+        leader_id: "u4",
+        leader_name: "Diego Vargas",
+        leader_program: AppCatalogs.programSystems,
+      },
+      {
+        _id: "pl5",
+        project_id: "6",
+        leader_id: "u6",
+        leader_name: "Sofía Herrera",
+        leader_program: AppCatalogs.programPsychology,
       },
     );
 

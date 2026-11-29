@@ -57,6 +57,9 @@ export class RobleClient {
   // Los apoyos a los proyectos, «Apoyar» del detalle (docs/tablas-roble.md).
   static readonly projectSupports = "project_supports";
 
+  // El nombre de quien lidera cada proyecto (docs/tablas-roble.md).
+  static readonly projectLeaders = "project_leaders";
+
   // El `userId` de la sesion, sacado del token sin ir al servidor.
   get currentUserId(): string | null {
     return this.db.currentUserId();
