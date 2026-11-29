@@ -57,7 +57,7 @@ Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador �
 
 Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.
 
-## `notification_reads` · «Marcar todo como leído» (T13, pendiente de crear)
+## `notification_reads` · «Marcar todo como leído» (T13, creada el 2026-11-29)
 
 Una fila por usuario con la última vez que marcó todo como leído. Un aviso es nuevo si pasó después de esa fecha; así el estado se ve igual en cualquier dispositivo. Los avisos no tienen tabla: se calculan de postulaciones, comentarios y avances.
 
@@ -72,12 +72,13 @@ Una fila por usuario con la última vez que marcó todo como leído. Un aviso es
 | `user` (quien se registra) | sí | sí | sí | no |
 
 - Propiedad de las filas: **Leer**, **Actualizar** y **Eliminar sólo lo propio** encendidos. Nadie necesita leer la fecha de otro.
+- `user_id` tiene índice. Al crear la tabla, Roble le dio al rol `user` `create` y `read`; `update` se asignó a mano en Configuración → Roles.
 
-## Columnas nuevas de `applications` (T13, pendientes de crear)
+## Columnas nuevas de `applications` (T13, creadas el 2026-11-29)
 
 | Columna | Tipo | Nulo | Contenido |
 | --- | --- | --- | --- |
-| `created_at` | texto (`varchar`) | sí | cuándo se postuló, en hora local sin zona. Nula en las filas de antes |
-| `decided_at` | texto (`varchar`) | sí | cuándo el líder aceptó, rechazó o removió. Nula mientras está pendiente y en las filas de antes |
+| `created_at` | texto (`text`, como las demás de la tabla) | sí | cuándo se postuló, en hora local sin zona. Nula en las filas de antes |
+| `decided_at` | texto (`text`) | sí | cuándo el líder aceptó, rechazó o removió. Nula mientras está pendiente y en las filas de antes |
 
 Sirven para los avisos «Aceptaron tu postulación», «No aceptaron tu postulación» y «… se postuló a …» con «hace 2 horas». Sin fecha, el aviso sale al final y cuenta como leído.
