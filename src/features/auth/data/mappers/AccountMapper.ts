@@ -19,8 +19,9 @@ export const AccountMapper = {
   // asi que una cuenta creada en React Native se ve completa alla. La bio va
   // recortada y solo si tiene algo.
   //
-  // Con KORA se suman, solo si tienen algo, el rol, sus detalles y la foto:
-  // Flutter no los lee y los ignora.
+  // Con KORA se suman, solo si tienen algo, el rol y sus detalles: Flutter no
+  // los lee y los ignora. La foto no va: se guarda en el dispositivo
+  // (`ProfilePhotoStore`).
   toExtra(data: Pick<SignUpData, "academicProgram" | "semester" | "skills" | "bio" | "role" | "roleDetails" | "photoUri">): Row {
     const bio = data.bio?.trim();
     const details = Object.fromEntries(
@@ -35,7 +36,6 @@ export const AccountMapper = {
       ...(bio ? { bio } : {}),
       ...(data.role ? { role: data.role } : {}),
       ...(Object.keys(details).length > 0 ? { roleDetails: details } : {}),
-      ...(data.photoUri ? { photoUri: data.photoUri } : {}),
     };
   },
 };

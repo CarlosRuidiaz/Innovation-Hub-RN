@@ -35,7 +35,7 @@ export function createAppContainer(): Container {
   registerPoll(c, client);
   registerKora(c);
   registerShowcase(c, client);
-  registerBoard(c);
+  registerBoard(c, client);
   registerNotifications(c, client);
 
   return c;

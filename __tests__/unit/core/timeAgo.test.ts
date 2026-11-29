@@ -1,4 +1,4 @@
-import { timeAgo } from "@/src/features/notifications/presentation/timeAgo";
+import { timeAgo, timeAgoLabel } from "@/src/core/format/timeAgo";
 
 describe("timeAgo", () => {
   const now = new Date(2026, 10, 29, 12, 0);
@@ -15,6 +15,11 @@ describe("timeAgo", () => {
     expect(ago(2 * hour)).toBe("hace 2 horas");
     expect(ago(day)).toBe("ayer");
     expect(ago(3 * day)).toBe("hace 3 días");
+  });
+
+  it("con mayúscula inicial cuando va solo", () => {
+    expect(timeAgoLabel(new Date(now.getTime() - 2 * hour), now)).toBe("Hace 2 horas");
+    expect(timeAgoLabel(new Date(now.getTime() - day), now)).toBe("Ayer");
   });
 
   it("pasada una semana, la fecha corta", () => {

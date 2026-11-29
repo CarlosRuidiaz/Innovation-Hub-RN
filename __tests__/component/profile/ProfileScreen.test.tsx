@@ -134,17 +134,19 @@ describe("ProfileScreen (profile_view_test.dart y profile_view_error_test.dart)"
     await screen.findByText("No pudimos cargar tu perfil");
     fireEvent.press(screen.getByTestId(ProfileScreen.settingsKey));
     expect(await screen.findByTestId(SettingsScreen.key)).toBeTruthy();
-    for (const row of ["Kora Touch", "Kora Pen", "Documentos", "Favoritos", "Cámara", "Carpetas", "Ajustes"]) {
+    for (const row of ["Kora Touch", "Kora Pen", "Documentos"]) {
       expect(screen.getByLabelText(row)).toBeTruthy();
     }
   });
 
-  it("en Ajustes, una opcion sin pantalla avisa que llega pronto", async () => {
+  // Las opciones sin pantalla (Favoritos, Cámara, Carpetas y Ajustes) salieron
+  // el 2026-11-29: solo avisaban «disponible pronto».
+  it("en Ajustes no hay opciones sin pantalla", async () => {
     const { render } = renderProfile();
     render();
     fireEvent.press(await screen.findByTestId(ProfileScreen.settingsKey));
-    fireEvent.press(await screen.findByLabelText("Favoritos"));
-    expect(await screen.findByText("Favoritos estará disponible pronto.")).toBeTruthy();
+    await screen.findByTestId(SettingsScreen.key);
+    for (const row of ["Favoritos", "Cámara", "Carpetas", "Ajustes"]) expect(screen.queryByLabelText(row)).toBeNull();
   });
 
   it("cerrar sesion, desde Ajustes, pide confirmacion y cierra sesion", async () => {

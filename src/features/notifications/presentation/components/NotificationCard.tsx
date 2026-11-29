@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { HardShadow } from "@/src/core/components/HardShadow";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { AppNotification, NotificationKind } from "../../domain/entities/AppNotification";
-import { timeAgo } from "../timeAgo";
+import { timeAgo } from "@/src/core/format/timeAgo";
 
 type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
 

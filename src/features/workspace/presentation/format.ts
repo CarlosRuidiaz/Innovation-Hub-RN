@@ -1,3 +1,5 @@
+import { timeAgoLabel } from "@/src/core/format/timeAgo";
+
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 // «05 ago 2026».
@@ -17,13 +19,6 @@ export function whenOf(d: Date, now: Date = new Date()): string {
   return d.toDateString() === now.toDateString() ? timeOf(d) : `${dateOf(d)} · ${timeOf(d)}`;
 }
 
-// «Ahora», «Hace 5 min», «Hace 3 h», «Hace 2 días».
-export function agoOf(date: Date, now: Date = new Date()): string {
-  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
-  if (minutes < 1) return "Ahora";
-  if (minutes < 60) return `Hace ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Hace ${hours} h`;
-  const days = Math.floor(hours / 24);
-  return days === 1 ? "Hace 1 día" : `Hace ${days} días`;
-}
+// «Ahora», «Hace 5 minutos», «Hace 3 horas», «Ayer»: la misma forma que las
+// notificaciones (`core/format/timeAgo`; antes decía «Hace 5 min»).
+export const agoOf = (date: Date, now: Date = new Date()): string => timeAgoLabel(date, now);

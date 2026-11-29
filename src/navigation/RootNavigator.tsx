@@ -21,6 +21,7 @@ import ApplicantProfileScreen from "../features/management/presentation/screens/
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
+import { NotificationsProvider } from "../features/notifications/presentation/context/NotificationsContext";
 import NotificationsScreen from "../features/notifications/presentation/screens/NotificationsScreen";
 import CreatePollScreen from "../features/poll/presentation/screens/CreatePollScreen";
 import PollResultsScreen from "../features/poll/presentation/screens/PollResultsScreen";
@@ -79,6 +80,8 @@ function NoScreen() {
 function Tabs() {
   return (
     <View testID={HomeTabKeys.page} style={styles.flex}>
+      {/* Los avisos se comparten con la barra inferior: el número sin leer. */}
+      <NotificationsProvider>
       <Tab.Navigator
         tabBar={(props) => <BottomBar {...props} />}
         screenOptions={{ ...headerLook, sceneStyle: { backgroundColor: AppColors.paper } }}
@@ -92,6 +95,7 @@ function Tabs() {
         {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}
         <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Mi Perfil", headerShown: false }} />
       </Tab.Navigator>
+      </NotificationsProvider>
     </View>
   );
 }

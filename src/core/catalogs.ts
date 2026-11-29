@@ -41,18 +41,16 @@ export const AppCatalogs = {
   programPsychology: "Psicología",
 } as const;
 
-// La lista única de 17 habilidades de KORA, en el orden de la guía de estilo
+// La lista única de habilidades de KORA, en el orden de la guía de estilo
 // (sección 6): el perfil, crear idea, los filtros y los proyectos usan esta.
-// Las siete de Flutter siguen escritas igual, así que los perfiles y proyectos
-// que ya existen siguen emparejando.
+// Eran 17; el 2026-11-29 se fundieron las casi repetidas y quedaron 14
+// (ver `legacySkills`).
 export const skills: readonly string[] = [
   AppCatalogs.skillUx,
   AppCatalogs.skillWeb,
   AppCatalogs.skillPython,
   AppCatalogs.skillData,
   AppCatalogs.skillResearch,
-  AppCatalogs.skillProgramming,
-  AppCatalogs.skillDesign,
   AppCatalogs.skillTechnology,
   AppCatalogs.skillInnovation,
   AppCatalogs.skillCreativity,
@@ -61,9 +59,23 @@ export const skills: readonly string[] = [
   AppCatalogs.skillLeadership,
   AppCatalogs.skillTeamwork,
   AppCatalogs.skillEntrepreneurship,
-  AppCatalogs.skillManagement,
   AppCatalogs.skillProjectManagement,
 ];
+
+// Las habilidades que ya no se ofrecen y en cuál se fundieron. Los perfiles,
+// proyectos y postulaciones guardados con la vieja se leen con la nueva, así
+// siguen emparejando («Gestión» era una de las siete de Flutter).
+export const legacySkills: Readonly<Record<string, string>> = {
+  [AppCatalogs.skillDesign]: AppCatalogs.skillUx,
+  [AppCatalogs.skillManagement]: AppCatalogs.skillProjectManagement,
+  [AppCatalogs.skillProgramming]: AppCatalogs.skillWeb,
+};
+
+// Una lista de habilidades leída de Roble, con las viejas traducidas y sin
+// repetidas.
+export function canonicalSkills(list: readonly string[]): string[] {
+  return [...new Set(list.map((s) => legacySkills[s] ?? s))];
+}
 
 export const tags: readonly string[] = [
   AppCatalogs.tagEducation,

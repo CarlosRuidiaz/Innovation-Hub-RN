@@ -1,3 +1,4 @@
+import { canonicalSkills } from "@/src/core/catalogs";
 import { Row } from "@/src/core/roble/guard";
 import { dateOrNull, idOf, intOf, listOf, textOf, toFlutterIso } from "@/src/core/roble/rowFormat";
 import { Application, applicationStatusFromName } from "../../domain/entities/Application";
@@ -15,7 +16,7 @@ export const ApplicationMapper = {
       applicantName: textOf(row.applicant_name),
       applicantProgram: textOf(row.applicant_program),
       applicantSemester: intOf(row.applicant_semester),
-      skillsOffered: listOf(row.skills_offered),
+      skillsOffered: canonicalSkills(listOf(row.skills_offered)),
       status: applicationStatusFromName(row.status),
       message,
       createdAt: dateOrNull(row.created_at),

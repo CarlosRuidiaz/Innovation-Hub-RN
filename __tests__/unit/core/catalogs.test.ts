@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-import { academicPrograms, AppCatalogs, innovationTypeOf, innovationTypes, skills, tags } from "@/src/core/catalogs";
+import { academicPrograms, AppCatalogs, canonicalSkills, innovationTypeOf, innovationTypes, skills, tags } from "@/src/core/catalogs";
 import { DummyData } from "@/src/core/data/dummyData";
 import { listOf } from "@/src/core/roble/rowFormat";
 
@@ -12,15 +12,14 @@ import { listOf } from "@/src/core/roble/rowFormat";
 describe("catalogos", () => {
   const data = new DummyData({ latencyMs: 0 });
 
-  it("tiene la lista única de 17 habilidades de KORA, en el orden de la guía", () => {
+  // Eran 17; el 2026-11-29 se fundieron «Diseño», «Gestión» y «Programación».
+  it("tiene la lista única de 14 habilidades de KORA, en el orden de la guía", () => {
     expect(skills).toEqual([
       "Diseño UX",
       "Desarrollo web",
       "Python",
       "Análisis de datos",
       "Investigación",
-      "Programación",
-      "Diseño",
       "Tecnología",
       "Innovación",
       "Creatividad",
@@ -29,15 +28,20 @@ describe("catalogos", () => {
       "Liderazgo",
       "Trabajo en equipo",
       "Emprendimiento",
-      "Gestión",
       "Gestión de proyectos",
     ]);
   });
 
-  it("conserva las siete habilidades de Flutter escritas igual", () => {
-    for (const s of ["Diseño UX", "Desarrollo web", "Python", "Investigación", "Marketing", "Análisis de datos", "Gestión"]) {
+  it("conserva las de Flutter: seis escritas igual y «Gestión» traducida al leerla", () => {
+    for (const s of ["Diseño UX", "Desarrollo web", "Python", "Investigación", "Marketing", "Análisis de datos"]) {
       expect(skills).toContain(s);
     }
+    expect(canonicalSkills(["Gestión", "Diseño", "Programación", "Python", "Diseño UX"])).toEqual([
+      "Gestión de proyectos",
+      "Diseño UX",
+      "Desarrollo web",
+      "Python",
+    ]);
   });
 
   it("tags y programas tienen los mismos valores que Flutter, en el mismo orden", () => {

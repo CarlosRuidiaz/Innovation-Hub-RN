@@ -131,7 +131,7 @@ export default function PrototypeFeedbackScreen() {
               onAction={canRate ? () => setRatingOpen(true) : undefined}
               testID={PrototypeKeys.feedbackSection}
             />
-            <FeedbackRatingBars summary={vm.feedbackSummary} />
+            <FeedbackRatingBars summary={vm.feedbackSummary} wanted={prototype?.feedbackWanted ?? []} />
             {observations.length > 0 ? (
               <View style={styles.observations} testID={PrototypeKeys.observations}>
                 <Text style={styles.observationsTitle}>Observaciones de quienes calificaron</Text>

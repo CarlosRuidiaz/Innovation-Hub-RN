@@ -25,7 +25,8 @@ describe("ProfileRepository", () => {
       fullName: "Ana",
       academicProgram: "Psicología",
       semester: 2,
-      skills: ["Gestión"],
+      // «Gestión» se fundió en «Gestión de proyectos» (2026-11-29).
+      skills: ["Gestión de proyectos"],
       bio: null,
       role: null,
       photoUri: null,

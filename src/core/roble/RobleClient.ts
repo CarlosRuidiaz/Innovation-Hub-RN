@@ -51,6 +51,8 @@ export class RobleClient {
   // T13: hasta cuando leyo cada usuario sus notificaciones (una fila por
   // usuario). `applications` recibe ademas `created_at` y `decided_at`.
   static readonly notificationReads = "notification_reads";
+  // Las notas del tablero del equipo (T11; en Roble desde el 2026-11-29).
+  static readonly boardItems = "board_items";
   // El chat del equipo (docs/tablas-roble.md).
   static readonly teamMessages = "team_messages";
 

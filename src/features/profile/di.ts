@@ -1,4 +1,5 @@
 import { DummyData } from "@/src/core/data/dummyData";
+import { ProfilePhotoStore } from "@/src/core/data/ProfilePhotoStore";
 import { Container } from "@/src/core/di/container";
 import { TOKENS } from "@/src/core/di/tokens";
 import { RobleClient } from "@/src/core/roble/RobleClient";
@@ -12,10 +13,10 @@ import { ProfileRepositoryImpl } from "./data/repositories/ProfileRepositoryImpl
 
 // Contra Roble.
 export function registerProfile(c: Container, client: RobleClient) {
-  c.register(TOKENS.ProfileRepo, new ProfileRepositoryImpl(new ProfileRemoteDataSource(client)));
+  c.register(TOKENS.ProfileRepo, new ProfileRepositoryImpl(new ProfileRemoteDataSource(client), new ProfilePhotoStore()));
 }
 
 // Con los datos en memoria.
 export function registerProfileLocal(c: Container, data: DummyData) {
-  c.register(TOKENS.ProfileRepo, new ProfileRepositoryImpl(new ProfileInMemoryDataSource(data)));
+  c.register(TOKENS.ProfileRepo, new ProfileRepositoryImpl(new ProfileInMemoryDataSource(data), new ProfilePhotoStore()));
 }
