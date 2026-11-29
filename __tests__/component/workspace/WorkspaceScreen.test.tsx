@@ -209,7 +209,7 @@ describe("WorkspaceScreen · remover y cambiar la etapa", () => {
     fireEvent.press(screen.getByTestId(StageSelector.stageKey("prototype")));
 
     // La hoja se cierra al guardar y el Resumen ya muestra la etapa nueva.
-    await waitFor(() => expect(screen.queryByTestId(StageSelector.stageKey("idea"))).toBeNull(), { timeout: 10000 });
+    await waitFor(() => expect(screen.queryByTestId(StageSelector.stageKey("idea"))).toBeNull());
     expect(screen.getAllByText("Prototipo")).toHaveLength(1);
     expect((await proyecto()).stage).toBe("prototype");
   });
