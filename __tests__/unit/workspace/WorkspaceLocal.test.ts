@@ -42,10 +42,11 @@ describe("fechas del workspace", () => {
   });
 
   it.each([
+    // La misma forma que las notificaciones (2026-11-29).
     [0, "Ahora"],
-    [5, "Hace 5 min"],
-    [180, "Hace 3 h"],
-    [1440, "Hace 1 día"],
+    [5, "Hace 5 minutos"],
+    [180, "Hace 3 horas"],
+    [1440, "Ayer"],
     [2880, "Hace 2 días"],
   ])("hace %i minutos es «%s»", (minutes, text) => {
     expect(agoOf(new Date(fecha.getTime() - minutes * 60_000), fecha)).toBe(text);
