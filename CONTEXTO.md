@@ -147,7 +147,8 @@ Formato:
 #### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
 - Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (516 pruebas con T10) en verde. De paso se corrigió que la lista de postulantes pudiera quedar vacía (`useManagementViewModel`). Las 14 pantallas se compararon con Figma y se revisaron en web con `npm run start:local`.
 - Falta: pull request con capturas y merge; probar en un teléfono (solo se ha visto en el navegador).
-- No es idéntico a Figma en: fotos del dispositivo y del documento (van dibujadas), íconos (los de Material), botón «Buscar dispositivos» (más grande y con sombra), círculo del documento (lavanda más claro), manchas de color del fondo (no las tiene ninguna pantalla) y los botones «Proyectar» y «Elegir otro documento» (agregados).
+- No es idéntico a Figma en: los dispositivos van dibujados con figuras y la portada es el bloque morado (sin fotos); «Cancelar» va en morado; no hay manchas de color en el fondo (ninguna pantalla las tiene); y se agregaron «Proyectar», «Elegir otro documento» y la pista «Toca un dispositivo para conectarlo». La flecha de volver es la de T03.
+- Dónde verlo: Mi Perfil → engranaje → Kora Touch o Kora Pen → tocar el dispositivo abre el diálogo de conexión. También en el workspace → Proyectar en Kora Touch → Documento Kora Touch.
 - Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")` y los documentos con `getDocuments()`; las notas importadas son suyas. El documento Kora Pen dice que se importan desde el tablero.
 
 ### 6.2 Pendientes entre tareas
