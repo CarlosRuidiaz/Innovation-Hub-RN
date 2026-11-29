@@ -51,11 +51,19 @@ const shortDateOf = (d: Date) => `${d.getDate()} de ${MONTHS[d.getMonth()]}`;
 
 const responsesText = (n: number) => `${n} ${n === 1 ? "respuesta" : "respuestas"}`;
 
-// «Cierra en 3 días · 47 respuestas», como en «Responder encuesta».
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+// El ultimo instante del dia elegido: una encuesta «hasta el 30 de noviembre»
+// sigue abierta todo el 30.
+export const endOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+
+// «Cierra en 3 días · 47 respuestas», como en «Responder encuesta». Los dias se
+// cuentan por fecha del calendario, no por horas: lo que cierra el dia
+// siguiente «Cierra mañana».
 export function closingMeta(closesAt: Date, responses: number, now: Date = new Date()) {
   const left = closesAt.getTime() - now.getTime();
-  const days = Math.ceil(left / DAY);
-  const closing = left <= 0 ? "Cerrada" : days <= 1 ? "Cierra hoy" : `Cierra en ${days} días`;
+  const days = Math.round((startOfDay(closesAt) - startOfDay(now)) / DAY);
+  const closing = left <= 0 ? "Cerrada" : days <= 0 ? "Cierra hoy" : days === 1 ? "Cierra mañana" : `Cierra en ${days} días`;
   return `${closing} · ${responsesText(responses)}`;
 }
 

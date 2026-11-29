@@ -14,7 +14,7 @@ import { useSession } from "@/src/features/auth/presentation/context/SessionCont
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { newPoll } from "../../domain/entities/Poll";
-import { longDateOf, PollFooter, PollHeader } from "../components/PollChrome";
+import { endOfDay, longDateOf, PollFooter, PollHeader } from "../components/PollChrome";
 import { usePollViewModel } from "../viewmodels/usePollViewModel";
 
 type QuestionData = { text: string; options: string[] };
@@ -248,7 +248,7 @@ export default function CreatePollScreen() {
         firstDate={new Date(now)}
         lastDate={new Date(now + 365 * DAY)}
         onConfirm={(date) => {
-          setClosesAt(date);
+          setClosesAt(endOfDay(date));
           setPicking(false);
         }}
         onDismiss={() => setPicking(false)}
