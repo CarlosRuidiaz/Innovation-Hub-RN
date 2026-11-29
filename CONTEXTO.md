@@ -168,6 +168,7 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Cada prueba tiene 15 s de límite (`testTimeout` de Jest en `package.json`), no los 5 de fábrica | Con toda la suite en paralelo varias pasaban de 5 s y GitHub Actions salía en rojo a veces, sin fallo real | Claudia Elias (T12) |
 | 2026-11-28 | Los dispositivos y documentos de Kora son simulados (`KoraSimulatedDataSource`), también con Roble. Lo conectado dura lo que dura la app abierta | No hay equipos reales; la interfaz pasa por `KoraRepository`, así que cambiar la fuente no toca las pantallas | Claudia Elias (T12) |
 | 2026-11-28 | Kora Touch y Kora Pen son la misma pantalla base (`KoraDeviceView`). El dispositivo se dibuja con vistas | En Figma solo cambian el texto y el ícono, y el repositorio no tiene esas imágenes | Claudia Elias (T12) |
 | 2026-11-28 | La portada del documento es el bloque morado con el ícono del tipo, sin foto | La misma regla de portada de las decisiones de producto; los documentos no tienen foto | Claudia Elias (T12) |

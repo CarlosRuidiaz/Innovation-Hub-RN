@@ -212,8 +212,7 @@ describe("WorkspaceScreen · remover y cambiar la etapa", () => {
     await waitFor(() => expect(screen.queryByTestId(StageSelector.stageKey("idea"))).toBeNull(), { timeout: 10000 });
     expect(screen.getAllByText("Prototipo")).toHaveLength(1);
     expect((await proyecto()).stage).toBe("prototype");
-    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
-  }, 15000);
+  });
 
   it("un miembro ve la etapa pero no puede cambiarla", async () => {
     await abrir({ perfil: mariana, preparar: aceptarAMariana });

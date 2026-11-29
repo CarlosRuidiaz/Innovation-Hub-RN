@@ -108,8 +108,7 @@ describe("el mensaje en la gestion de postulantes", () => {
     );
     fireEvent.press(screen.getByLabelText("Rechazar a Felipe Gómez"));
     await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"), { timeout: 4000 });
-    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
-  }, 15000);
+  });
 });
 
 describe("las postulaciones en Donde participo", () => {

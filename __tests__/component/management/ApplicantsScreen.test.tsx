@@ -228,8 +228,7 @@ describe("ApplicantsScreen (applicants_page_test.dart y Kora 18K)", () => {
     await waitFor(() => expect(reject.props.accessibilityState.disabled).toBe(false), { timeout: 4000 });
     fireEvent.press(reject);
     await waitFor(() => expect(appsList[0].status).toBe("rejected"), { timeout: 4000 });
-    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
-  }, 15000);
+  });
 
   it("cerrar reclutamiento pide confirmacion y actualiza", async () => {
     const { render, getProject } = renderApplicants({ project: baseProject, apps: [] });
