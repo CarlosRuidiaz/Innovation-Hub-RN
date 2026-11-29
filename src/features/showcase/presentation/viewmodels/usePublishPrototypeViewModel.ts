@@ -21,8 +21,8 @@ export const PUBLISH_ERROR = "No se pudo publicar el prototipo. Inténtalo de nu
 const INITIAL_CRITERIA: FeedbackCriterion[] = ["usability", "visualDesign"];
 
 // «Publicar prototipo» (T10): el borrador, sus errores y la accion de
-// publicarlo en la vitrina. Las capturas llegan como direcciones del selector
-// de fotos; mientras T09 no traiga `expo-image-picker`, la lista queda vacia.
+// publicarlo en la vitrina. Las capturas llegan como direcciones locales del
+// selector de fotos (`core/media/pickImages`): Roble no recibe archivos.
 export function usePublishPrototypeViewModel(project: Project) {
   const showcaseRepository = useInject<ShowcaseRepository>(TOKENS.ShowcaseRepo);
   const { currentUser } = useSession();
@@ -50,7 +50,8 @@ export function usePublishPrototypeViewModel(project: Project) {
     }));
   }, []);
 
-  const addImages = useCallback((uris: string[]) => setImageUris((prev) => [...prev, ...uris]), []);
+  // Sin repetir una captura que ya estaba.
+  const addImages = useCallback((uris: string[]) => setImageUris((prev) => [...new Set([...prev, ...uris])]), []);
   const removeImage = useCallback((uri: string) => setImageUris((prev) => prev.filter((u) => u !== uri)), []);
 
   // Devuelve el prototipo guardado, o `null` si falta algo o fallo Roble.

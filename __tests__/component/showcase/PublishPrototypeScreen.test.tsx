@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
+import * as ImagePicker from "expo-image-picker";
 
 import { DummyData } from "@/src/core/data/dummyData";
 import { TOKENS } from "@/src/core/di/tokens";
@@ -7,6 +8,10 @@ import { ProjectRepository } from "@/src/features/project/domain/repositories/Pr
 import PrototypeFeedbackScreen from "@/src/features/showcase/presentation/screens/PrototypeFeedbackScreen";
 import PublishPrototypeScreen from "@/src/features/showcase/presentation/screens/PublishPrototypeScreen";
 import { renderScreen } from "@/__tests__/support/renderScreen";
+
+// La galeria del telefono, falsa: cada prueba dice que fotos "elige".
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
+const launch = ImagePicker.launchImageLibraryAsync as jest.Mock;
 
 // «Publicar prototipo» sobre el proyecto "2" (el de la cuenta de la demo), con
 // los datos en memoria.
@@ -74,9 +79,27 @@ describe("PublishPrototypeScreen", () => {
     expect(await screen.findByText("Reservas navegables")).toBeTruthy();
   });
 
-  it("el recuadro de capturas avisa que el selector llega pronto", async () => {
+  it("el recuadro de capturas abre la galería y las fotos elegidas se publican", async () => {
+    launch.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///a.jpg" }, { uri: "file:///b.jpg" }] });
+    const data = await open();
+    fireEvent.press(screen.getByTestId(PublishPrototypeScreen.imagesKey));
+    expect(await screen.findAllByLabelText("Quitar captura")).toHaveLength(2);
+    // Quitar una antes de publicar.
+    fireEvent.press(screen.getAllByLabelText("Quitar captura")[0]);
+    expect(screen.getAllByLabelText("Quitar captura")).toHaveLength(1);
+
+    fireEvent.changeText(screen.getByTestId(PublishPrototypeScreen.nameKey), "Con capturas");
+    fireEvent.changeText(screen.getByTestId(PublishPrototypeScreen.descriptionKey), "Un prototipo con una captura.");
+    fireEvent.press(screen.getByTestId(PublishPrototypeScreen.publishKey));
+    expect(await screen.findByTestId(PrototypeFeedbackScreen.key)).toBeTruthy();
+    expect(data.prototypes.at(-1)).toMatchObject({ image_uris: JSON.stringify(["file:///b.jpg"]) });
+  });
+
+  it("si la galería falla, avisa y no agrega nada", async () => {
+    launch.mockRejectedValueOnce(new Error("sin permiso"));
     await open();
     fireEvent.press(screen.getByTestId(PublishPrototypeScreen.imagesKey));
-    expect(await screen.findByText("Añadir capturas estará disponible pronto.")).toBeTruthy();
+    expect(await screen.findByText("No pudimos abrir tus fotos.")).toBeTruthy();
+    expect(screen.queryAllByLabelText("Quitar captura")).toHaveLength(0);
   });
 });

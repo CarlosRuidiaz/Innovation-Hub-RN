@@ -10,6 +10,7 @@ import { PrimaryButton } from "@/src/core/components/Buttons";
 import { Checkbox } from "@/src/core/components/Checkbox";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
+import { pickImages } from "@/src/core/media/pickImages";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { FEEDBACK_CRITERIA, FeedbackCriterion } from "../../domain/entities/Prototype";
@@ -45,8 +46,14 @@ export default function PublishPrototypeScreen() {
     }
   };
 
-  // El selector de fotos llega con `expo-image-picker` de T09.
-  const pickImages = () => snackbar("Añadir capturas estará disponible pronto.");
+  // La galeria del telefono, la misma de Publicar avance (T09).
+  const addImages = async () => {
+    try {
+      vm.addImages(await pickImages());
+    } catch {
+      snackbar("No pudimos abrir tus fotos.");
+    }
+  };
 
   return (
     <View style={styles.screen} testID={PublishPrototypeScreen.key}>
@@ -99,7 +106,7 @@ export default function PublishPrototypeScreen() {
           <Pressable
             testID={PublishPrototypeScreen.imagesKey}
             accessibilityRole="button"
-            onPress={pickImages}
+            onPress={addImages}
             style={styles.upload}
           >
             <MaterialIcons name="image" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
