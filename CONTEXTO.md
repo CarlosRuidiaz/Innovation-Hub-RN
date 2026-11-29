@@ -141,7 +141,7 @@ Formato:
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
 #### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
-- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (489 pruebas) en verde. Las 14 pantallas se compararon con Figma y se revisaron en web con `npm run start:local`.
+- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (490 pruebas) en verde. De paso se corrigió que la lista de postulantes pudiera quedar vacía (`useManagementViewModel`). Las 14 pantallas se compararon con Figma y se revisaron en web con `npm run start:local`.
 - Falta: pull request con capturas y merge.
 - Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")` y los documentos con `getDocuments()`; las notas importadas son suyas. El documento Kora Pen dice que se importan desde el tablero.
 
@@ -169,7 +169,7 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
 | 2026-11-28 | «Cancelar» del diálogo de conexión va en morado sobre lavanda, no en blanco; los enlaces de Documentos van con guiones y sin «hpts://» | El blanco de Figma no se lee sobre ese fondo, y «hpts» es un error de escritura | Claudia Elias (T12) |
-| 2026-11-28 | Cada prueba tiene 15 s de límite (`testTimeout` de Jest en `package.json`), no los 5 de fábrica | Con toda la suite en paralelo varias pasaban de 5 s y GitHub Actions salía en rojo a veces, sin fallo real | Claudia Elias (T12) |
+| 2026-11-28 | Cada prueba tiene 30 s de límite (`testTimeout` en `package.json`) y `findBy…` y `waitFor` esperan hasta 10 s (`jest.setupAfterEnv.ts`). No hace falta poner tiempos sueltos en las pruebas | Con toda la suite en paralelo varias no alcanzaban los 5 s y 1 s de fábrica, y GitHub Actions salía en rojo a veces sin fallo real | Claudia Elias (T12) |
 | 2026-11-28 | Los dispositivos y documentos de Kora son simulados (`KoraSimulatedDataSource`), también con Roble. Lo conectado dura lo que dura la app abierta | No hay equipos reales; la interfaz pasa por `KoraRepository`, así que cambiar la fuente no toca las pantallas | Claudia Elias (T12) |
 | 2026-11-28 | Kora Touch y Kora Pen son la misma pantalla base (`KoraDeviceView`). El dispositivo se dibuja con vistas | En Figma solo cambian el texto y el ícono, y el repositorio no tiene esas imágenes | Claudia Elias (T12) |
 | 2026-11-28 | La portada del documento es el bloque morado con el ícono del tipo, sin foto | La misma regla de portada de las decisiones de producto; los documentos no tienen foto | Claudia Elias (T12) |
