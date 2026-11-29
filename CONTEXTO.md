@@ -145,7 +145,6 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
-| **En curso (Claudia Elias, `fix/tablero-y-selectores`).** Tablero: grabar audio no avisa si falla; guardar a medias y reintentar duplica; videos y archivos no se abren; el audio no vuelve a «Reproducir» al terminar; ofrece quitar notas de otros. Los selectores de fotos, archivos y video no avisan si fallan (visto en el código) | T11 y quienes usan los selectores | Corregirlo antes de las pruebas en un teléfono |
 | Falta la revisión pantalla por pantalla contra Figma (lo dice la nota de T14) | Equipo | Repartir las pantallas de `docs/diseno/pantallas.md` |
 | T13: «Sin conexión» se probó en el navegador simulando el corte (aparece la franja y se va al volver la conexión), pero no en un teléfono | T13 (Carlos Ruidiaz) o T14 | En un teléfono: abrir el Inicio con conexión, activar el modo avión y volver a abrir la app |
 | El tablero (T11) y los selectores de fotos (Publicar avance, Galería, Publicar prototipo, Crear idea) solo se probaron en el navegador | T11, T09, T10 y T08, o quien haga las pruebas a mano | En un teléfono: grabar audio y video y subir un archivo en el tablero; elegir fotos en cada pantalla y ver que se muestran |
@@ -157,6 +156,7 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 
 | Para | Aviso | De |
 | --- | --- | --- |
+| Todos | `fix/tablero-y-selectores` agrega `expo-sharing`, `expo-intent-launcher` y `expo-file-system`: corran `npm install` | Claudia Elias |
 | Todos | Roble se vació el 2026-11-29 (los usuarios quedan) y tiene datos de prueba nuevos. `fix/pruebas-roble` cambia `PillTabs`, `navLabelActive`, `ProjectsContext` (`reload` y las cifras), el pie del detalle, `ApplicationAction` (rechazada) y Mis proyectos (abre el espacio de trabajo). Ver la sección 7 | Carlos Ruidiaz |
 | Todos | T13 cambia `EmptyState` (ícono en un cuadro, título en Fraunces) y agrega `ErrorState`, `OfflineBanner` y `useIsOffline`; `ProjectRepository` tiene `getSavedProjects` (los falsos de las pruebas lo necesitan si `getProjects` falla) y `Application` tiene `createdAt` y `decidedAt`. Hay que correr `npm install` (`expo-network`) | T13 |
 | T08 | La portada del detalle usa las fotos que `useSaveIdeaPhotos` deja en la Galería (`updateId` vacío y el título de la idea). Si cambia esa forma, cambien `useProjectCover`. Al integrar `main` en `RootNavigator.tsx`, conserven `headerShown: false` en `ProjectDetail`: sin eso el nombre sale dos veces, y `TituloDelDetalle.test.tsx` lo detecta | Fix del detalle |
@@ -171,6 +171,8 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-29 | Tocar un video o archivo del tablero lo abre: en Android con la app del teléfono (`expo-intent-launcher` y `expo-file-system`), en iOS con la hoja de compartir (`expo-sharing`) y en el navegador en otra pestaña | Se agregaban y no se podían ver | Claudia Elias (`fix/tablero-y-selectores`) |
+| 2026-11-29 | El tablero guarda de a un elemento; solo ofrece quitar lo propio (`BoardItem.ownerId`, que sale de `_owner`) y los fallos al grabar o al abrir un selector se avisan. La duración del audio se mide con el reloj | Reintentar duplicaba, Roble rechaza borrar notas ajenas y un audio detenido a los dos minutos quedaba de 1 segundo | Claudia Elias (`fix/tablero-y-selectores`) |
 | 2026-11-29 | Sin internet la app abre con la **última cuenta** que entró en el dispositivo (`AccountStore`: id, correo, nombre y perfil, sin contraseña), solo si es la misma de la sesión guardada. Se borra al cerrar sesión o si Roble rechaza la sesión al abrir | Salía la Bienvenida y no se llegaba a los proyectos guardados de T13 | Claudia Elias (`fix/sesion-sin-conexion`) |
 | 2026-11-29 | Aviso «… te asignó una tarea en…» para el responsable, si la creó otra persona; al tocarlo abre el espacio de trabajo en Tareas (`Workspace` acepta `tab`). `tasks` tiene las columnas `assignee_id`, `author_id`, `author_name` y `created_at` ([`docs/tablas-roble.md`](docs/tablas-roble.md)). `addTask` recibe al integrante, no solo su nombre. Las tareas de antes no avisan | Cualquiera del equipo crea tareas: sin el autor no se sabe quién la asignó ni se evita avisar de las propias | Claudia Elias (`fix/aviso-tarea`) |
 | 2026-11-29 | **Habilidades: quedan 14.** «Diseño» se funde en «Diseño UX», «Gestión» en «Gestión de proyectos» y «Programación» en «Desarrollo web». Lo guardado con las viejas se traduce al leerlo (`canonicalSkills` en `core/catalogs.ts`), así sigue emparejando. **Crear idea ya no pide Tags** y el detalle no los muestra (la columna `tags` queda, vacía en lo nuevo) | Eran casi iguales y partían el emparejamiento; los tags casi no se veían y no se filtraban | Carlos Ruidiaz (con el equipo) |
