@@ -10,6 +10,10 @@ export class ProfileRemoteDataSource implements ProfileDataSource {
     return this.client.isLoggedIn;
   }
 
+  get currentUserId() {
+    return this.client.currentUserId;
+  }
+
   currentUser() {
     return this.client.db.currentUser();
   }

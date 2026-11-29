@@ -14,6 +14,7 @@ import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { BoardItem } from "../../domain/entities/BoardItem";
 import { pickFiles, recordVideo } from "../boardPickers";
+import { openFile } from "../openFile";
 import { AudioRecorderSheet } from "../components/AudioRecorderSheet";
 import { BoardItemView } from "../components/BoardItemView";
 import { KoraPenSheet } from "../components/KoraPenSheet";
@@ -43,24 +44,43 @@ export default function BoardScreen() {
 
   const soon = (what: string) => () => snackbar(`${what} estará disponible pronto.`);
 
+  // Los selectores pueden fallar (sin app de camara, un selector ya abierto).
+  async function safely<T>(pick: () => Promise<T>, message: string): Promise<T | null> {
+    try {
+      return await pick();
+    } catch {
+      snackbar(message);
+      return null;
+    }
+  }
+
   async function addImages() {
-    const uris = await pickImages();
-    uris.forEach((uri, i) => vm.add({ kind: "image", title: `Imagen ${i + 1}`, uri }));
+    const uris = await safely(pickImages, "No pudimos abrir tus fotos.");
+    uris?.forEach((uri, i) => vm.add({ kind: "image", title: `Imagen ${i + 1}`, uri }));
   }
 
   async function addFiles() {
-    const files = await pickFiles();
+    const files = await safely(pickFiles, "No pudimos abrir tus archivos.");
+    if (!files) return;
     files.forEach((f) => vm.add({ kind: "file", title: f.name, uri: f.uri }));
     if (files.length > 0) snackbar(files.length === 1 ? "1 archivo añadido" : `${files.length} archivos añadidos`);
   }
 
   async function addVideo() {
-    const video = await recordVideo();
+    const video = await safely(recordVideo, "No pudimos abrir la cámara.");
     if (video === "denied") {
       snackbar("Para grabar video, permite el uso de la cámara.");
       return;
     }
     if (video) vm.add({ kind: "video", title: video.name, uri: video.uri, durationSec: video.durationSec });
+  }
+
+  async function openItem(item: BoardItem) {
+    try {
+      await openFile(item.uri);
+    } catch {
+      snackbar("No pudimos abrirlo. Puede que ya no esté en este dispositivo o que no haya una app para verlo.");
+    }
   }
 
   async function save() {
@@ -70,6 +90,11 @@ export default function BoardScreen() {
     } catch {
       snackbar("No pudimos guardar los cambios. Inténtalo de nuevo.", { title: "Tablero del equipo" });
     }
+  }
+
+  function askRemove(item: BoardItem) {
+    if (vm.canRemove(item)) setToRemove(item);
+    else snackbar(`Solo ${item.authorName || "quien la agregó"} puede quitar esta nota.`);
   }
 
   async function remove() {
@@ -129,7 +154,8 @@ export default function BoardScreen() {
                       key={item.id ?? `pendiente-${i}`}
                       testID={`BoardItem-${i}`}
                       item={item}
-                      onLongPress={() => setToRemove(item)}
+                      onLongPress={() => askRemove(item)}
+                      onOpen={() => openItem(item)}
                     />
                   ))}
                 </View>
@@ -240,6 +266,10 @@ export default function BoardScreen() {
         onDenied={() => {
           setAudioSheet(false);
           snackbar("Para grabar audio, permite el uso del micrófono.");
+        }}
+        onError={() => {
+          setAudioSheet(false);
+          snackbar("No pudimos grabar el audio. Inténtalo de nuevo.");
         }}
         onRecorded={(uri, sec) => {
           vm.add({ kind: "audio", title: `Audio del equipo`, uri, durationSec: sec });

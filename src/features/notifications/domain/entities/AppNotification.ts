@@ -3,6 +3,7 @@ import { Project } from "@/src/features/project/domain/entities/Project";
 import { ProjectComment } from "@/src/features/showcase/domain/entities/ProjectComment";
 import { ProjectFeedback } from "@/src/features/showcase/domain/entities/ProjectFeedback";
 import { ProgressUpdate } from "@/src/features/workspace/domain/entities/ProgressUpdate";
+import { ProjectTask } from "@/src/features/workspace/domain/entities/ProjectTask";
 
 // Los avisos de la pestaña Notificaciones (T13, Figma «Notificaciones»). No
 // tienen tabla propia: se calculan de lo que ya guarda la app.
@@ -21,7 +22,9 @@ export type NotificationKind =
   // Al lider: alguien salio del equipo.
   | "left"
   // Al lider: calificaron el prototipo de su proyecto.
-  | "feedback";
+  | "feedback"
+  // A un integrante: otro del equipo le asigno una tarea.
+  | "task";
 
 export type AppNotification = {
   // Unico y estable: el tipo y el id de lo que lo origina.
@@ -48,6 +51,8 @@ export type NotificationSources = {
   followedUpdates: ProgressUpdate[];
   // Las calificaciones de los prototipos de los proyectos que lidera `userId`.
   feedbackOnMine?: ProjectFeedback[];
+  // Las tareas de los proyectos donde `userId` es del equipo.
+  teamTasks?: ProjectTask[];
 };
 
 // Los avisos, del mas nuevo al mas viejo; los que no tienen fecha, al final.
@@ -94,6 +99,12 @@ export function buildNotifications(src: NotificationSources): AppNotification[] 
   for (const u of src.followedUpdates) {
     if (u.id == null || u.authorId === src.userId) continue;
     push({ id: `update:${u.id}`, kind: "update", projectId: u.projectId, actorName: u.authorName, at: u.createdAt });
+  }
+
+  // Las tareas de antes no dicen a quien se asignaron: no avisan.
+  for (const t of src.teamTasks ?? []) {
+    if (t.id == null || t.assigneeId !== src.userId || t.authorId === src.userId) continue;
+    push({ id: `task:${t.id}`, kind: "task", projectId: t.projectId, actorName: t.authorName || null, at: t.createdAt });
   }
 
   return out.sort((a, b) => (b.at?.getTime() ?? -Infinity) - (a.at?.getTime() ?? -Infinity));

@@ -19,6 +19,8 @@ export const BoardItemMapper = {
       durationSec: Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0,
       authorName: textOf(row.author_name),
       createdAt: dateOrNull(row.created_at) ?? new Date(0),
+      // La llena Roble.
+      ownerId: textOf(row._owner) || null,
     };
   },
 

@@ -366,7 +366,17 @@ export class DummyData {
 
     this.tasks.push(
       { _id: "t1", project_id: "3", title: "Calibrar el sensor de pH", assignee_name: "Carlos Ruidíaz", done: true },
-      { _id: "t2", project_id: "3", title: "Diseñar el tablero", assignee_name: "Carlos Ruidíaz", done: false },
+      {
+        _id: "t2",
+        project_id: "3",
+        title: "Diseñar el tablero",
+        assignee_name: "Carlos Ruidíaz",
+        assignee_id: "1",
+        author_id: "u5",
+        author_name: "Laura Torres",
+        created_at: this.at(-3 * hour),
+        done: false,
+      },
     );
 
     this.polls.push({

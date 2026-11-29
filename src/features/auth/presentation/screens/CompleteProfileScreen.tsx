@@ -136,8 +136,12 @@ export default function CompleteProfileScreen() {
   };
 
   const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-    if (!result.canceled && result.assets.length > 0) setPhotoUri(result.assets[0].uri);
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
+      if (!result.canceled && result.assets.length > 0) setPhotoUri(result.assets[0].uri);
+    } catch {
+      snackbar("No pudimos abrir tus fotos.");
+    }
   };
 
   return (

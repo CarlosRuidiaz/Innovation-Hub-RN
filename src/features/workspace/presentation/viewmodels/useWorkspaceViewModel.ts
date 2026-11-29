@@ -325,12 +325,23 @@ export function useWorkspaceViewModel() {
   );
 
   const addTask = useCallback(
-    async (title: string, assigneeName: string) => {
+    async (title: string, assignee: TeamMember) => {
       const s = stateRef.current;
       const projectId = s.project?.id;
-      if (projectId == null || !canEnterOf(s)) return;
+      const me = s.profile;
+      if (projectId == null || me == null || !canEnterOf(s)) return;
 
-      await repository.addTask(newProjectTask({ projectId, title, assigneeName }));
+      await repository.addTask(
+        newProjectTask({
+          projectId,
+          title,
+          assigneeName: assignee.name,
+          assigneeId: assignee.id,
+          authorId: me.id ?? "",
+          authorName: me.fullName,
+          createdAt: new Date(),
+        }),
+      );
       commit({ tasks: await repository.getTasks(projectId) });
     },
     [commit, repository],

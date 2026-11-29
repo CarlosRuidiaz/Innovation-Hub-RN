@@ -56,11 +56,12 @@ export function useNotificationsViewModel() {
       const followed = unique(myFollows.filter((f) => f.active).map((f) => f.projectId));
       const withComments = unique([...led, ...member, ...followed]);
 
-      const [toMine, comments, updates, feedback] = await Promise.all([
+      const [toMine, comments, updates, feedback, tasks] = await Promise.all([
         Promise.all(led.map((id) => applications.getApplicationsFor(id))),
         Promise.all(withComments.map((id) => showcase.getComments(id).catch(() => []))),
         Promise.all(followed.map((id) => workspace.getUpdates(id).catch(() => []))),
         Promise.all(led.map((id) => showcase.getFeedback(id).catch(() => []))),
+        Promise.all(unique([...led, ...member]).map((id) => workspace.getTasks(id).catch(() => []))),
       ]);
       if (request !== requestRef.current) return;
       setItems(
@@ -72,6 +73,7 @@ export function useNotificationsViewModel() {
           comments: comments.flat(),
           followedUpdates: updates.flat(),
           feedbackOnMine: feedback.flat(),
+          teamTasks: tasks.flat(),
         }),
       );
       setLastReadAt(readAt);

@@ -12,19 +12,23 @@ type Props = {
   item: BoardItem;
   // Mantener presionado ofrece quitarlo.
   onLongPress: () => void;
+  // Tocar un archivo o un video lo abre.
+  onOpen?: () => void;
   testID?: string;
 };
 
 // Una pieza del tablero: la nota con su titulo en una pildora y las lineas
 // como vinetas (Figma, «Notas importadas»), la imagen, o una fila con el
 // archivo, el audio (con su boton de reproducir) o el video.
-export function BoardItemView({ item, onLongPress, testID }: Props) {
+export function BoardItemView({ item, onLongPress, onOpen, testID }: Props) {
   const pending = item.id == null;
+  const opens = item.kind === "file" || item.kind === "video";
   return (
     <Pressable
       testID={testID}
+      onPress={opens ? onOpen : undefined}
       onLongPress={onLongPress}
-      accessibilityHint="Mantén presionado para quitarlo"
+      accessibilityHint={opens ? "Toca para abrirlo. Mantén presionado para quitarlo" : "Mantén presionado para quitarlo"}
       style={[styles.item, pending ? styles.pending : null]}
     >
       {item.kind === "note" ? (
@@ -66,6 +70,7 @@ function FileRow({ item }: { item: BoardItem }) {
         {item.title}
       </Text>
       {video && item.durationSec > 0 ? <Text style={AppTypography.counter}>{clock(item.durationSec)}</Text> : null}
+      <MaterialIcons name="open-in-new" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
     </View>
   );
 }
@@ -76,15 +81,19 @@ function AudioRow({ item }: { item: BoardItem }) {
 
   useEffect(() => () => stopRef.current?.(), []);
 
+  const stop = () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setPlaying(false);
+  };
+
   const toggle = () => {
     if (playing) {
-      stopRef.current?.();
-      stopRef.current = null;
-      setPlaying(false);
+      stop();
       return;
     }
     try {
-      stopRef.current = playAudio(item.uri);
+      stopRef.current = playAudio(item.uri, stop);
       setPlaying(true);
     } catch {
       setPlaying(false);

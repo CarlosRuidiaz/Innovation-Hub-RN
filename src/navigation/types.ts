@@ -45,7 +45,8 @@ export type RootStackParamList = {
   Applicants: { project: Project };
   // Lee y escribe los filtros de `ProjectsContext`: no recibe nada.
   ProjectFilters: undefined;
-  Workspace: { project: Project };
+  // `tab: "tasks"` abre en Tareas (el aviso de tarea asignada).
+  Workspace: { project: Project; tab?: "tasks" };
   PublishUpdate: { project: Project };
   // Se abren desde el espacio de trabajo.
   TeamChat: { project: Project };

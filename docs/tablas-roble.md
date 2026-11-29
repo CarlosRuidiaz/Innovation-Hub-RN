@@ -125,3 +125,14 @@ Solo las notas: imágenes, archivos, audios y videos se quedan en el dispositivo
 - Propiedad de las filas: **Eliminar sólo lo propio** encendido; la lectura no se limita (el equipo ve las notas de todos).
 
 Probado contra Roble el 2026-11-29: una nota guardada desde el tablero queda en la tabla con su `_owner`.
+
+## Columnas nuevas de `tasks` (aviso de tarea asignada, creadas el 2026-11-29)
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `assignee_id` | texto (`varchar`) | sí | `userId` del responsable |
+| `author_id` | texto (`varchar`) | sí | `userId` de quien creó la tarea, para no avisarle de las que se asigna |
+| `author_name` | texto (`varchar`) | sí | su nombre, para el aviso |
+| `created_at` | texto (`varchar`) | sí | cuándo se creó, en hora local sin zona |
+
+Los permisos de la tabla no cambian. Las tareas de antes las tienen nulas y no dan aviso.

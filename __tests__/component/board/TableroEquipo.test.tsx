@@ -5,7 +5,8 @@ import { Container } from "@/src/core/di/container";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { TOKENS } from "@/src/core/di/tokens";
 import { BoardRepository } from "@/src/features/board/domain/repositories/BoardRepository";
-import { pickFiles, recordVideo } from "@/src/features/board/presentation/boardPickers";
+import { pickFiles, playAudio, recordVideo } from "@/src/features/board/presentation/boardPickers";
+import { openFile } from "@/src/features/board/presentation/openFile";
 import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepository";
 import { KoraPenSheet } from "@/src/features/board/presentation/components/KoraPenSheet";
 import { AudioRecorderSheet } from "@/src/features/board/presentation/components/AudioRecorderSheet";
@@ -23,6 +24,7 @@ jest.mock("@/src/features/board/presentation/boardPickers", () => ({
   recordVideo: jest.fn(),
   playAudio: jest.fn(() => () => undefined),
 }));
+jest.mock("@/src/features/board/presentation/openFile", () => ({ openFile: jest.fn() }));
 jest.mock("@/src/core/media/pickImages", () => ({ pickImages: jest.fn(async () => []) }));
 
 const mockRecorder = { start: jest.fn(), stop: jest.fn(), isRecording: false, elapsedSec: 0 };
@@ -171,5 +173,97 @@ describe("tablero del equipo", () => {
     fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
     await screen.findByText("Guardamos los cambios del tablero.");
     expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "Monopatín solar", "Macetas compostables"]);
+  });
+
+  it("si el teléfono no deja grabar o no entrega el audio, avisa", async () => {
+    mockRecorder.start.mockRejectedValueOnce(new Error("ocupado")).mockResolvedValue(true);
+    mockRecorder.stop.mockResolvedValue("");
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    for (const keys of [[AudioRecorderSheet.startKey], [AudioRecorderSheet.startKey, AudioRecorderSheet.stopKey]]) {
+      fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+      for (const key of keys) await act(async () => fireEvent.press(await screen.findByTestId(key)));
+      expect(await screen.findByText("No pudimos grabar el audio. Inténtalo de nuevo.")).toBeTruthy();
+    }
+    expect(screen.queryByText("Audio del equipo")).toBeNull();
+  });
+
+  it("si guardar falla a la mitad, reintentar no duplica", async () => {
+    (pickFiles as jest.Mock).mockResolvedValue([
+      { name: "uno.pdf", uri: "file:///1.pdf" },
+      { name: "dos.pdf", uri: "file:///2.pdf" },
+    ]);
+    await open("1", async (c) => {
+      const real = c.resolve<BoardRepository>(TOKENS.BoardRepo);
+      let calls = 0;
+      c.register<BoardRepository>(TOKENS.BoardRepo, {
+        getItems: (id) => real.getItems(id),
+        removeItem: (id) => real.removeItem(id),
+        addItems: (items) => (++calls === 2 ? Promise.reject(new Error("sin red")) : real.addItems(items)),
+      });
+    });
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    await screen.findByText("2 archivos añadidos");
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("No pudimos guardar los cambios. Inténtalo de nuevo.");
+    expect(screen.getAllByText("Sin guardar")).toHaveLength(1);
+    fireEvent.press(screen.getByTestId(BoardScreen.saveKey));
+    await screen.findByText("Guardamos los cambios del tablero.");
+    expect((await saved()).map((i) => i.title)).toEqual(["Ideas para el sensor", "uno.pdf", "dos.pdf"]);
+  });
+
+  it("tocar un archivo lo abre, y si no se puede avisa", async () => {
+    (pickFiles as jest.Mock).mockResolvedValue([{ name: "uno.pdf", uri: "file:///1.pdf" }]);
+    (openFile as jest.Mock).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("no existe"));
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    const item = await screen.findByTestId("BoardItem-1");
+    fireEvent.press(item);
+    await waitFor(() => expect(openFile).toHaveBeenCalledWith("file:///1.pdf"));
+    fireEvent.press(item);
+    expect(await screen.findByText(/No pudimos abrirlo/)).toBeTruthy();
+  });
+
+  it("al terminar el audio, el botón vuelve a «Reproducir»", async () => {
+    mockRecorder.start.mockResolvedValue(true);
+    mockRecorder.stop.mockResolvedValue("file:///audio.m4a");
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.audioKey));
+    for (const key of [AudioRecorderSheet.startKey, AudioRecorderSheet.stopKey, AudioRecorderSheet.addKey]) {
+      await act(async () => fireEvent.press(await screen.findByTestId(key)));
+    }
+    fireEvent.press(await screen.findByLabelText("Reproducir audio"));
+    expect(await screen.findByLabelText("Detener audio")).toBeTruthy();
+    const onEnd = (playAudio as jest.Mock).mock.calls.at(-1)[1];
+    act(() => onEnd());
+    expect(await screen.findByLabelText("Reproducir audio")).toBeTruthy();
+  });
+
+  it("no ofrece quitar la nota que guardó otra persona", async () => {
+    await open("1", async (c) => {
+      const real = c.resolve<BoardRepository>(TOKENS.BoardRepo);
+      c.register<BoardRepository>(TOKENS.BoardRepo, {
+        getItems: async (id) => (await real.getItems(id)).map((i) => ({ ...i, ownerId: "u5", authorName: "Laura" })),
+        removeItem: (id) => real.removeItem(id),
+        addItems: (items) => real.addItems(items),
+      });
+    });
+    fireEvent(await screen.findByTestId("BoardItem-0"), "longPress");
+    expect(await screen.findByText("Solo Laura puede quitar esta nota.")).toBeTruthy();
+    expect(await saved()).toHaveLength(1);
+  });
+
+  it("si un selector falla, avisa", async () => {
+    (pickFiles as jest.Mock).mockRejectedValue(new Error("falló"));
+    (recordVideo as jest.Mock).mockRejectedValue(new Error("falló"));
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    expect(await screen.findByText("No pudimos abrir tus archivos.")).toBeTruthy();
+    fireEvent.press(screen.getByTestId(BoardScreen.videoKey));
+    expect(await screen.findByText("No pudimos abrir la cámara.")).toBeTruthy();
   });
 });

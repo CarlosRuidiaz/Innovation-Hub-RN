@@ -1,4 +1,5 @@
 import { DummyData } from "@/src/core/data/dummyData";
+import { AccountStore } from "@/src/core/data/AccountStore";
 import { ProfilePhotoStore } from "@/src/core/data/ProfilePhotoStore";
 import { Container } from "@/src/core/di/container";
 import { TOKENS } from "@/src/core/di/tokens";
@@ -13,7 +14,7 @@ import { AuthRepositoryImpl } from "./data/repositories/AuthRepositoryImpl";
 
 // Contra Roble.
 export function registerAuth(c: Container, client: RobleClient) {
-  c.register(TOKENS.AuthRepo, new AuthRepositoryImpl(new AuthRemoteDataSource(client), new ProfilePhotoStore()));
+  c.register(TOKENS.AuthRepo, new AuthRepositoryImpl(new AuthRemoteDataSource(client), new ProfilePhotoStore(), new AccountStore()));
 }
 
 // Con los datos en memoria.

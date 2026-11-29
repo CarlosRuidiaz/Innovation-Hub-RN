@@ -21,17 +21,22 @@ type Props = {
   // La grabacion terminada: su ruta local y cuanto dura.
   onRecorded: (uri: string, durationSec: number) => void;
   onDenied: () => void;
+  // El telefono no dejo grabar o no entrego el audio.
+  onError: () => void;
 };
 
 // «Grabar audio» (Figma, «Audio · Lista para grabar», «Grabando» y «Grabación
 // lista»): una hoja con el reloj, que se detiene sola a los dos minutos.
-export function AudioRecorderSheet({ visible, onDismiss, onRecorded, onDenied }: Props) {
+export function AudioRecorderSheet({ visible, onDismiss, onRecorded, onDenied, onError }: Props) {
   const recorder = useVoiceRecorder();
   const [phase, setPhase] = useState<Phase>("ready");
   const [result, setResult] = useState<{ uri: string; sec: number } | null>(null);
   const [busy, setBusy] = useState(false);
   // A los dos minutos se detiene sola.
   const limit = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Cuando empezo: la duracion no puede salir de `elapsed`, que en la detencion
+  // automatica es el del momento de empezar.
+  const startedAt = useRef(0);
   const clearLimit = () => {
     if (limit.current) clearTimeout(limit.current);
     limit.current = null;
@@ -48,8 +53,11 @@ export function AudioRecorderSheet({ visible, onDismiss, onRecorded, onDenied }:
         onDenied();
         return;
       }
+      startedAt.current = Date.now();
       setPhase("recording");
       limit.current = setTimeout(() => void stop(), MAX_AUDIO_SEC * 1000);
+    } catch {
+      onError();
     } finally {
       setBusy(false);
     }
@@ -59,10 +67,14 @@ export function AudioRecorderSheet({ visible, onDismiss, onRecorded, onDenied }:
     clearLimit();
     setBusy(true);
     try {
-      const sec = Math.max(elapsed, 1);
+      const sec = Math.min(Math.max(Math.round((Date.now() - startedAt.current) / 1000), 1), MAX_AUDIO_SEC);
       const uri = await recorder.stop();
+      if (uri.length === 0) throw new Error("sin audio");
       setResult({ uri, sec });
       setPhase("done");
+    } catch {
+      setPhase("ready");
+      onError();
     } finally {
       setBusy(false);
     }

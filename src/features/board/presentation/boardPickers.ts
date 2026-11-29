@@ -36,11 +36,15 @@ export async function recordVideo(): Promise<PickedVideo | null | "denied"> {
   };
 }
 
-// Reproduce un audio del tablero. Devuelve como detenerlo.
-export function playAudio(uri: string): () => void {
+// Reproduce un audio del tablero y avisa al terminar. Devuelve como detenerlo.
+export function playAudio(uri: string, onEnd: () => void): () => void {
   const player = createAudioPlayer({ uri });
+  const subscription = player.addListener("playbackStatusUpdate", (status) => {
+    if (status.didJustFinish) onEnd();
+  });
   player.play();
   return () => {
+    subscription.remove();
     player.pause();
     player.remove();
   };

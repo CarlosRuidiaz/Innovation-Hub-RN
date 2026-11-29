@@ -26,6 +26,10 @@ export function robleAcceptsPassword(password: string) {
 export class AuthInMemoryDataSource implements AuthDataSource {
   constructor(private readonly data: DummyData) {}
 
+  get currentUserId() {
+    return this.data.session == null ? null : String(this.data.session.userId);
+  }
+
   async restoreSession() {
     await this.data.delay(0.5);
     return this.data.session != null;

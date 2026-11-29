@@ -1,4 +1,4 @@
-import { RobleApiException, RobleApiHttpException } from "roble-client";
+import { RobleApiException, RobleApiHttpException, RobleApiNetworkException, RobleApiTimeoutException } from "roble-client";
 
 // Aqui mueren las excepciones del paquete: cada repositorio las traduce al
 // `Failure` de su funcionalidad, para que la pantalla no vea nunca un codigo
@@ -23,6 +23,10 @@ export async function guardRoble<T>(
     throw e;
   }
 }
+
+// Si lo que fallo fue llegar al servidor (sin internet o sin respuesta), y no
+// lo que el servidor contesto.
+export const isOfflineError = (e: unknown) => e instanceof RobleApiNetworkException || e instanceof RobleApiTimeoutException;
 
 // Fechas: Roble devuelve texto ISO; las filas viejas pueden traer nulos.
 export function parseDate(value: unknown, fallback = new Date(0)): Date {
