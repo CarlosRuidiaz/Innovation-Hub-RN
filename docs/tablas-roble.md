@@ -56,3 +56,28 @@ Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador �
 - `update` hace falta para dejar de apoyar y volver a apoyar.
 
 Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.
+
+## `notification_reads` · «Marcar todo como leído» (T13, pendiente de crear)
+
+Una fila por usuario con la última vez que marcó todo como leído. Un aviso es nuevo si pasó después de esa fecha; así el estado se ve igual en cualquier dispositivo. Los avisos no tienen tabla: se calculan de postulaciones, comentarios y avances.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `user_id` | texto (`varchar`) | no | `userId` de quien leyó |
+| `last_read_at` | texto (`varchar`) | no | fecha en hora local sin zona: `2026-11-29T10:30:00.000` |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | sí | no |
+
+- Propiedad de las filas: **Leer**, **Actualizar** y **Eliminar sólo lo propio** encendidos. Nadie necesita leer la fecha de otro.
+
+## Columnas nuevas de `applications` (T13, pendientes de crear)
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `created_at` | texto (`varchar`) | sí | cuándo se postuló, en hora local sin zona. Nula en las filas de antes |
+| `decided_at` | texto (`varchar`) | sí | cuándo el líder aceptó, rechazó o removió. Nula mientras está pendiente y en las filas de antes |
+
+Sirven para los avisos «Aceptaron tu postulación», «No aceptaron tu postulación» y «… se postuló a …» con «hace 2 horas». Sin fecha, el aviso sale al final y cuenta como leído.

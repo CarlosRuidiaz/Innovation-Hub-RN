@@ -52,7 +52,7 @@ npm run start:local         # sin servidor, datos en memoria
                             # usuario: carlos.ruidiaz@uninorte.edu.co · clave: Clave!2026
 ```
 
-**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient` y T09, `expo-image-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient`; T09, `expo-image-picker`, y T13, `expo-network`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
 
 **En el celular (Expo Go):** el proyecto usa **Expo SDK 57**, y la Expo Go de Play Store es la más nueva (SDK 58): con ella sale «Project is incompatible with this version of Expo Go». Hay que instalar la APK de Expo Go para SDK 57 desde <https://expo.dev/go?sdkVersion=57&platform=android&device=true> (permite instalar apps de origen desconocido). Después, con el celular y el computador en la misma Wi-Fi, corre `npm run start:local` (o `npm start` para Roble) y escanea el QR con Expo Go. Si la red no deja conectar (pasa en la de la universidad), conecta el celular por USB con la depuración activada, instala las *Android SDK Platform-Tools* (`adb`), corre `adb reverse tcp:8081 tcp:8081`, arranca con `npx expo start --localhost` y pulsa `a`; o usa `npx expo start --tunnel`. Para ver cambios después de un `git pull`, basta con pulsar `r` en la terminal de Expo; si reinicias Metro, vuelve a abrir el proyecto desde el QR o desde «Recently opened» en Expo Go.
 
@@ -133,6 +133,11 @@ Formato:
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
 
+#### T13 · Notificaciones y estados del sistema (Carlos Ruidiaz, `feat/kora-notificaciones`, 2026-11-29)
+- Hecho: pestaña **Notificaciones** con su cabecera, avisos calculados (aceptaron o no tu postulación, alguien se postuló a tu proyecto, comentaron tu proyecto, respondieron tu comentario, avance de un proyecto que sigues), sin leer con borde de 2 y sombra dura, leídos con borde de 1, «Marcar todo como leído» ↔ «Todo leído», tocar un aviso lleva a donde pasó. `EmptyState` con el diseño de Figma, `ErrorState` y `OfflineBanner` nuevos en `core/components`. En el Inicio: «No pudimos cargar los proyectos» con «Reintentar», y sin conexión la franja lila con la última lista guardada en el dispositivo. Pruebas nuevas y `typecheck`, `lint` y `test:ci` en verde. Revisado en web frente a Figma («Notificaciones» y «todo leído»).
+- Falta: crear en Roble la tabla `notification_reads` y las columnas `created_at` y `decided_at` de `applications` ([`docs/tablas-roble.md`](docs/tablas-roble.md)) y probar contra Roble; probar «Sin conexión» en un teléfono (modo avión); PR.
+- Para retomar: los avisos salen de `buildNotifications` en `src/features/notifications/domain/entities/AppNotification.ts`; el viewmodel es `useNotificationsViewModel`. Lo guardado de los proyectos está en `ProjectCacheDataSource` y `getSavedProjects` de `ProjectRepository`; la conexión, en `src/core/network/useIsOffline.ts`.
+
 ### 6.2 Pendientes entre tareas
 
 Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
@@ -152,6 +157,7 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 
 | Para | Aviso | De |
 | --- | --- | --- |
+| Todos | T13 cambia `EmptyState` (ícono en un cuadro, título en Fraunces) y agrega `ErrorState`, `OfflineBanner` y `useIsOffline`; `ProjectRepository` tiene `getSavedProjects` (los falsos de las pruebas lo necesitan si `getProjects` falla) y `Application` tiene `createdAt` y `decidedAt`. Hay que correr `npm install` (`expo-network`) | T13 |
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
 | T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
@@ -163,6 +169,13 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-29 | Los avisos de Notificaciones **no tienen tabla**: se calculan de postulaciones, comentarios y avances. Lo leído es una fecha por usuario en la tabla nueva **`notification_reads`** de Roble: es nuevo lo que pasó después. «Marcar todo como leído» la cambia; no hay «leído» de a uno | Así se ve igual en cualquier dispositivo sin guardar cada aviso, y Figma solo pide «Marcar todo como leído» | Carlos Ruidiaz (T13) |
+| 2026-11-29 | `applications` gana `created_at` y `decided_at` (nulas en las filas de antes). Un aviso sin fecha sale al final y cuenta como leído | Los avisos dicen «hace 2 horas»; sin fecha no se sabe si son nuevos | Carlos Ruidiaz (T13) |
+| 2026-11-29 | Avisos que hay: aceptaron o no tu postulación, alguien se postuló a tu proyecto, comentaron tu proyecto, respondieron tu comentario y avance de un proyecto que sigues. Nunca avisa de lo que hizo uno mismo. Tocar uno lleva a Postulantes, Comentarios del proyecto, Comentarios de la idea o el detalle | Son los cinco de Figma | Carlos Ruidiaz (T13) |
+| 2026-11-29 | Sin conexión se detecta con **`expo-network`** y el Inicio muestra la última lista de proyectos que llegó bien, guardada en el dispositivo (AsyncStorage), con la franja «Sin conexión · estás viendo proyectos guardados». Al volver la conexión se recarga sola. Con `start:local` no se guarda nada (no hace falta) | Es lo que dibuja Figma; sin la lista guardada la franja no tendría nada que mostrar | Carlos Ruidiaz (T13) |
+| 2026-11-29 | Si la lista no llega y no hay nada guardado: «No pudimos cargar los proyectos» con «Reintentar»; sin conexión, el mismo estado dice «Sin conexión» | Figma tiene el error de carga; sin conexión y sin nada guardado no hay lista que mostrar | Carlos Ruidiaz (T13) |
+| 2026-11-29 | `EmptyState` (todas las pantallas) pasa al diseño de Figma: ícono en un cuadro de 56 con borde fino, título en Fraunces y el botón secundario. `ErrorState` es el mismo con el cuadro naranja y «Reintentar» | Un solo estado vacío y de error para toda la app (T13 incluye `core/components`) | Carlos Ruidiaz (T13) |
+| 2026-11-29 | Notificaciones pinta su propia cabecera (sin la barra de navegación) | Como Mis proyectos y Mi Perfil | Carlos Ruidiaz (T13) |
 | 2026-11-28 | Las fotos de **Publicar avance** (T09) y **Publicar prototipo** (T10) usan un solo componente, `src/core/components/PhotoPickerField.tsx`: vacío es el recuadro punteado que abre la galería; con fotos, las miniaturas van dentro del recuadro, cada una con su **✕** para quitarla, y al lado el «+» lavanda. Ya no se quita una foto tocándola. La Galería no cambia | Figma («Publicar avance · fotos añadidas») pone las fotos dentro del recuadro con el «+», y quitar tocando la foto no se descubría. Tokens nuevos `photoRadius`, `photoGap` y `photoRemoveSize`; sale `uploadThumbSize` | Carlos Ruidiaz |
 | 2026-11-28 | El selector de fotos se probó en un teléfono Android con Expo Go: Publicar prototipo, Publicar avance y la Galería abren la galería y guardan las fotos | Cierra las dos filas de la sección 6.2 que pedían probarlo en un teléfono | Carlos Ruidiaz |
 | 2026-11-28 | **Apoyar** se guarda en la tabla nueva `project_supports` de Roble (`project_id`, `user_id`, `active`), creada y probada el mismo día | Apoyar ≠ Seguir, y las tablas existentes no se cambian | Teffx410 (T07) |
