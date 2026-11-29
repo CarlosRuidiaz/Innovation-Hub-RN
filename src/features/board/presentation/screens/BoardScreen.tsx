@@ -14,6 +14,7 @@ import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { BoardItem } from "../../domain/entities/BoardItem";
 import { pickFiles, recordVideo } from "../boardPickers";
+import { openFile } from "../openFile";
 import { AudioRecorderSheet } from "../components/AudioRecorderSheet";
 import { BoardItemView } from "../components/BoardItemView";
 import { KoraPenSheet } from "../components/KoraPenSheet";
@@ -61,6 +62,14 @@ export default function BoardScreen() {
       return;
     }
     if (video) vm.add({ kind: "video", title: video.name, uri: video.uri, durationSec: video.durationSec });
+  }
+
+  async function openItem(item: BoardItem) {
+    try {
+      await openFile(item.uri);
+    } catch {
+      snackbar("No pudimos abrirlo. Puede que ya no esté en este dispositivo o que no haya una app para verlo.");
+    }
   }
 
   async function save() {
@@ -130,6 +139,7 @@ export default function BoardScreen() {
                       testID={`BoardItem-${i}`}
                       item={item}
                       onLongPress={() => setToRemove(item)}
+                      onOpen={() => openItem(item)}
                     />
                   ))}
                 </View>
