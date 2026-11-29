@@ -52,7 +52,7 @@ npm run start:local         # sin servidor, datos en memoria
                             # usuario: carlos.ruidiaz@uninorte.edu.co · clave: Clave!2026
 ```
 
-**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient` y T09, `expo-image-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
+**Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient`, T09 `expo-image-picker` y T11 `expo-audio` y `expo-document-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
 
 **En el celular (Expo Go):** el proyecto usa **Expo SDK 57**, y la Expo Go de Play Store es la más nueva (SDK 58): con ella sale «Project is incompatible with this version of Expo Go». Hay que instalar la APK de Expo Go para SDK 57 desde <https://expo.dev/go?sdkVersion=57&platform=android&device=true> (permite instalar apps de origen desconocido). Después, con el celular y el computador en la misma Wi-Fi, corre `npm run start:local` (o `npm start` para Roble) y escanea el QR con Expo Go. Si la red no deja conectar (pasa en la de la universidad), conecta el celular por USB con la depuración activada, instala las *Android SDK Platform-Tools* (`adb`), corre `adb reverse tcp:8081 tcp:8081`, arranca con `npx expo start --localhost` y pulsa `a`; o usa `npx expo start --tunnel`. Para ver cambios después de un `git pull`, basta con pulsar `r` en la terminal de Expo; si reinicias Metro, vuelve a abrir el proyecto desde el QR o desde «Recently opened» en Expo Go.
 
@@ -92,7 +92,7 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 ### Siguiente paso recomendado
 
-T03 a T07, T09, T10 y T12 ya están en `main`. Solo queda libre **T13**; T08 y T11 están en curso, y T14 espera a todas. T11 conecta su pantalla en `src/features/workspace/presentation/components/TeamTools.tsx`. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
+T03 a T07, T09, T10 y T12 ya están en `main`. T08 y T11 están en revisión, T13 está en curso y T14 espera a todas. Antes de empezar, corre `npm install` y mira los pendientes (6.2) y los avisos (6.3).
 
 ## 6. Tablero de tareas
 
@@ -135,10 +135,10 @@ Formato:
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
 - Para retomar (T03): los nombres de «Cartelera» (`paper`, `card`, `secondary`, `persimmon`, `petrol`, `gold`, `hatch`, `paperMuted` y `AppTokens.radius`) siguen en `tokens.ts` como alias de transición que apuntan al color KORA equivalente. Al pasar cada componente al estilo nuevo, cámbialo a los nombres KORA; cuando ya nadie use un alias, bórralo.
 
-#### T11 · Tablero del equipo (Juan Diego Rojas, `feat/kora-tablero`, 2026-11-28)
-- Hecho: `src/features/board` completa (dominio `BoardItem`, repositorio, fuente en el dispositivo y en memoria, `BoardScreen`, `AudioRecorderSheet`, `NoteSheet`, `BoardItemView`), ruta `Board` y el botón de `TeamTools`. `LocalRows` aprendió a borrar. `jest.setup.ts` simula `expo-audio`. Pruebas en `__tests__/component/board/TableroEquipo.test.tsx`. `typecheck`, `lint` y `test:ci` en verde.
-- Falta: revisión y merge con capturas; probar la grabación de audio y de video en un teléfono (en el navegador, «Grabar video» abre el selector de videos).
-- Para retomar: las notas del Kora Pen (pantallas «Notas importadas» y «Kora Pen insertado») son de T12; cuando existan, se agregan como notas con `useBoardViewModel().add`. La grabadora está aislada en `board/presentation/voiceRecorder.ts`.
+#### T11 · Tablero del equipo (Juan Diego Rojas, `feat/kora-tablero`, 2026-11-29)
+- Hecho: `src/features/board` completa (dominio `BoardItem`, repositorio, fuente en el dispositivo y en memoria, `BoardScreen`, `AudioRecorderSheet`, `NoteSheet`, `BoardItemView`), ruta `Board` y el botón de `TeamTools`. `LocalRows` aprendió a borrar. `jest.setup.ts` simula `expo-audio`. Pruebas en `__tests__/component/board/TableroEquipo.test.tsx`. Integrada con `main` el 2026-11-29 (ya con T07, T10 y T12): `pickImages` se importa de `src/core/media` y se quitó la prueba de «Kora Touch… pronto», porque esa herramienta ya tiene pantalla. `typecheck` y `lint` en verde; `test:ci` en verde salvo `KoraPostulacion.test.tsx` (de `main`), que a veces falla en paralelo y pasa sola.
+- Falta: revisión y merge con capturas; probar la grabación de audio y de video en un teléfono (en el navegador, «Grabar video» abre el selector de videos); importar las notas del Kora Pen al tablero.
+- Para retomar: el documento Kora Pen (T12) ya dice «Las notas del Kora Pen se importan desde el tablero del equipo», pero el tablero todavía no tiene ese botón. Para hacerlo: pedir el Pen conectado con `KoraRepository.getDevices("pen")` y agregar sus notas con `useBoardViewModel().add` (pantallas «Notas importadas» y «Kora Pen insertado» de Figma). La grabadora está aislada en `board/presentation/voiceRecorder.ts`.
 
 ### 6.2 Pendientes entre tareas
 
@@ -161,7 +161,7 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 | --- | --- | --- |
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
-| T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
+| Todos | T11 agrega `expo-audio` y `expo-document-picker` (corran `npm install`), `LocalRows.delete`, el token `BoardRepo`, la ruta `Board` y el simulacro de `expo-audio` en `jest.setup.ts` | T11 |
 | T02 | Ya está en `main` y su fila sigue «En revisión» | T12 |
 
 ## 7. Decisiones tomadas durante la implementación
