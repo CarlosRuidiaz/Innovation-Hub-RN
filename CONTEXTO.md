@@ -1,6 +1,6 @@
 # CONTEXTO DEL PROYECTO
 
-> **Última actualización:** 2026-11-28 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
+> **Última actualización:** 2026-11-29 · **Fase actual:** migración al diseño KORA (Figma «Prototipo integrado 2», zona NEGRO)
 >
 > Este archivo es el **único lugar donde vive el estado del proyecto**. Cualquier persona o IA que haga `git pull` y lo lea debe poder saber qué es el proyecto, en qué va, qué hizo cada quien y cuál es el siguiente paso. No dupliques el estado en otros archivos: enlaza aquí.
 
@@ -133,7 +133,7 @@ Formato:
 
 #### Fix · Detalle y nombre del líder (Claudia Elias, `fix/detalle-y-lider`, 2026-11-28)
 - Hecho: nombre del líder con «(Líder)», portada del detalle como en Figma y prueba de que el nombre del proyecto sale una sola vez. Revisado en web con datos en memoria; `typecheck` y `lint` en verde; `test:ci` con 535 de 536 pruebas (la que falla también falla en `main`, ver 6.2).
-- Falta: crear `project_leaders` en Roble, probarlo con dos cuentas y en un teléfono; pull request y merge.
+- Falta: probar `project_leaders` (ya creada en Roble) con dos cuentas y en un teléfono; pull request y merge.
 - Para retomar: `LeaderRepositoryImpl`, `useProjectCover` y `DetailHeader`.
 
 #### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
@@ -148,7 +148,6 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
 | «marca las que coinciden…» de `KoraPostulacion.test.tsx` falla en local con toda la suite en paralelo, también en `main` (`7dd0854`); sola pasa | T07 (Teffx410) | Probable: se toca «Postularme» antes de que el perfil y la postulación terminen de cargar. Esperar a que estén listos antes de tocar |
-| Falta crear en Roble la tabla `project_leaders` (nombre del líder). Sin ella el nombre solo aparece si el líder ya escribió algo en la app | Claudia Elias | Crearla con [`docs/tablas-roble.md`](docs/tablas-roble.md) y que cada líder abra la app una vez |
 | La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
 | Hay dos pestañas en píldora: `TabButton` de la cartelera (38 de alto) y `PillTabs` de `core/components` (35) | T06 | Usar `PillTabs` en el inicio |
 | `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |

@@ -57,7 +57,7 @@ Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador �
 
 Probado contra Roble el 2026-11-28 con dos cuentas: apoyar crea la fila con `active` en `true`, el ♡ sube en la otra cuenta, y quitar el apoyo lo deja en `false` y el ♡ baja.
 
-## `project_leaders` · nombre del líder (falta crearla)
+## `project_leaders` · nombre del líder (creada el 2026-11-29)
 
 `projects` solo guarda el id de quien lidera, y la cuenta de otra persona no se puede leer. Cada líder guarda su nombre al abrir la app, una fila por proyecto. Mientras no exista su fila, la app busca el nombre en lo que el líder ya escribió (postulaciones, avances, chat y comentarios); si no encuentra nada, muestra «Líder del proyecto».
 
