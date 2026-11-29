@@ -49,6 +49,8 @@ export type RootStackParamList = {
   // Se abren desde el espacio de trabajo.
   TeamChat: { project: Project };
   ProjectComments: { project: Project };
+  // T07: «Comentar la idea», la conversacion publica de un proyecto.
+  IdeaComments: { project: Project };
   ReplyComment: { project: Project; comment: ProjectComment };
   // Se abren desde la gestion de postulantes.
   ApplicantProfile: { project: Project; application: Application };
