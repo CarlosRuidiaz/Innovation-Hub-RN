@@ -2,6 +2,7 @@ import { registerApplication } from "@/src/features/application/di";
 import { registerAuth } from "@/src/features/auth/di";
 import { registerFollow } from "@/src/features/follow/di";
 import { registerKora } from "@/src/features/kora/di";
+import { registerNotifications } from "@/src/features/notifications/di";
 import { registerPoll } from "@/src/features/poll/di";
 import { registerProfile } from "@/src/features/profile/di";
 import { registerProject } from "@/src/features/project/di";
@@ -33,6 +34,7 @@ export function createAppContainer(): Container {
   registerPoll(c, client);
   registerKora(c);
   registerShowcase(c, client);
+  registerNotifications(c, client);
 
   return c;
 }
