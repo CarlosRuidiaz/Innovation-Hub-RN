@@ -241,4 +241,18 @@ describe("tablero del equipo", () => {
     act(() => onEnd());
     expect(await screen.findByLabelText("Reproducir audio")).toBeTruthy();
   });
+
+  it("no ofrece quitar la nota que guardó otra persona", async () => {
+    await open("1", async (c) => {
+      const real = c.resolve<BoardRepository>(TOKENS.BoardRepo);
+      c.register<BoardRepository>(TOKENS.BoardRepo, {
+        getItems: async (id) => (await real.getItems(id)).map((i) => ({ ...i, ownerId: "u5", authorName: "Laura" })),
+        removeItem: (id) => real.removeItem(id),
+        addItems: (items) => real.addItems(items),
+      });
+    });
+    fireEvent(await screen.findByTestId("BoardItem-0"), "longPress");
+    expect(await screen.findByText("Solo Laura puede quitar esta nota.")).toBeTruthy();
+    expect(await saved()).toHaveLength(1);
+  });
 });

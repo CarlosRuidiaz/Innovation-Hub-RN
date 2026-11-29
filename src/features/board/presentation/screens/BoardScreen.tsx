@@ -81,6 +81,11 @@ export default function BoardScreen() {
     }
   }
 
+  function askRemove(item: BoardItem) {
+    if (vm.canRemove(item)) setToRemove(item);
+    else snackbar(`Solo ${item.authorName || "quien la agregó"} puede quitar esta nota.`);
+  }
+
   async function remove() {
     const item = toRemove;
     setToRemove(null);
@@ -138,7 +143,7 @@ export default function BoardScreen() {
                       key={item.id ?? `pendiente-${i}`}
                       testID={`BoardItem-${i}`}
                       item={item}
-                      onLongPress={() => setToRemove(item)}
+                      onLongPress={() => askRemove(item)}
                       onOpen={() => openItem(item)}
                     />
                   ))}

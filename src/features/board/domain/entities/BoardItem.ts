@@ -18,10 +18,17 @@ export type BoardItem = {
   // Quien lo agrego, para mostrarlo en el tablero.
   authorName: string;
   createdAt: Date;
+  // La cuenta que lo guardo, o `null` si no se sabe (lo del dispositivo).
+  ownerId: string | null;
 };
 
 export function newBoardItem(
   fields: Pick<BoardItem, "projectId" | "kind" | "title"> & Partial<Omit<BoardItem, "projectId" | "kind" | "title">>,
 ): BoardItem {
-  return { id: null, text: "", uri: "", durationSec: 0, authorName: "", createdAt: new Date(), ...fields };
+  return { id: null, text: "", uri: "", durationSec: 0, authorName: "", createdAt: new Date(), ownerId: null, ...fields };
 }
+
+// Roble solo deja borrar lo propio. Lo pendiente y lo del dispositivo no tienen
+// dueño: se puede quitar siempre.
+export const canRemoveBoardItem = (item: BoardItem, userId: string | null | undefined) =>
+  item.ownerId == null || item.ownerId === userId;

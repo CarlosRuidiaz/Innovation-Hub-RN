@@ -4,7 +4,7 @@ import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { useTeamAccess } from "@/src/features/workspace/presentation/viewmodels/useTeamAccess";
-import { BoardItem, BoardItemKind, newBoardItem } from "../../domain/entities/BoardItem";
+import { BoardItem, BoardItemKind, canRemoveBoardItem, newBoardItem } from "../../domain/entities/BoardItem";
 import { BoardRepository } from "../../domain/repositories/BoardRepository";
 
 export type NewBoardContent = { kind: BoardItemKind; title: string; text?: string; uri?: string; durationSec?: number };
@@ -101,6 +101,7 @@ export function useBoardViewModel(project: Project) {
     undo,
     save,
     remove,
+    canRemove: (item: BoardItem) => canRemoveBoardItem(item, team.profile?.id),
     reload: () => {
       setLoading(true);
       setAttempt((n) => n + 1);
