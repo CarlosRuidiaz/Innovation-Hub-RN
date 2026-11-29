@@ -2,18 +2,27 @@ import { guardRoble, Row } from "@/src/core/roble/guard";
 import { idOf } from "@/src/core/roble/rowFormat";
 import { ProjectComment } from "../../domain/entities/ProjectComment";
 import { ProjectFeedback } from "../../domain/entities/ProjectFeedback";
+import { Prototype } from "../../domain/entities/Prototype";
 import { ShowcaseRepository } from "../../domain/repositories/ShowcaseRepository";
 import { ShowcaseFailure } from "../../domain/ShowcaseFailure";
+import { PrototypeDataSource } from "../datasources/PrototypeDataSource";
+import { PrototypeInMemoryDataSource } from "../datasources/PrototypeInMemoryDataSource";
 import { ShowcaseDataSource } from "../datasources/ShowcaseDataSource";
 import { ProjectCommentMapper } from "../mappers/ProjectCommentMapper";
 import { ProjectFeedbackMapper } from "../mappers/ProjectFeedbackMapper";
+import { PrototypeMapper } from "../mappers/PrototypeMapper";
 
 const failure = (m: string) => new ShowcaseFailure(m);
 
 // La vitrina: decide y traduce, no habla. El orden de los hilos de comentarios
 // lo pone la pantalla, como `ShowcaseController` en Flutter.
 export class ShowcaseRepositoryImpl implements ShowcaseRepository {
-  constructor(private readonly source: ShowcaseDataSource) {}
+  constructor(
+    private readonly source: ShowcaseDataSource,
+    // Sin fuente propia, una vacia en memoria: asi la crean las pruebas que
+    // solo miran comentarios y retroalimentacion.
+    private readonly prototypes: PrototypeDataSource = PrototypeInMemoryDataSource.empty(),
+  ) {}
 
   getComments(projectId: string) {
     return guardRoble(async () => {
@@ -50,6 +59,17 @@ export class ShowcaseRepositoryImpl implements ShowcaseRepository {
 
       return ProjectFeedbackMapper.fromRow(await this.source.createFeedback(row));
     }, failure);
+  }
+
+  getPrototypes() {
+    return guardRoble(async () => (await this.prototypes.readPrototypes()).map(PrototypeMapper.fromRow), failure);
+  }
+
+  publishPrototype(prototype: Prototype) {
+    return guardRoble(
+      async () => PrototypeMapper.fromRow(await this.prototypes.createPrototype(PrototypeMapper.toNewRow(prototype))),
+      failure,
+    );
   }
 
   // Si el servidor no devuelve la fila cambiada, vale la que se mando con su id.

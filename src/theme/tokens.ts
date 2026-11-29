@@ -201,6 +201,36 @@ export const AppTokens = {
   teamBadgePaddingV: 2,
   closeIconSize: 16,
   sectionLetterSpacing: 1,
+
+  // T10 · Vitrina KORA (Figma, «NEGRO · Tarea 7»): la miniatura de 68 con
+  // radio 14 de la tarjeta de la vitrina y el relleno de 14 de esa tarjeta;
+  // las barras de retroalimentacion de 9 de alto con separacion de 4; el
+  // avatar de 30 de los comentarios; la raya de 1 de las respuestas; y el
+  // campo de comentar de 48 de alto.
+  prototypeThumbSize: 68,
+  prototypeThumbRadius: 14,
+  prototypeCardPadding: 14,
+  ratingSegmentHeight: 9,
+  ratingSegmentGap: 4,
+  commentAvatarSizeKora: 30,
+  commentInputHeight: 48,
+  // «Colores propuestos»: los 4 circulos de 18 a la vista y, con «Ver más», la
+  // paleta completa en circulos de 20 dentro de un recuadro de radio 14.
+  colorSwatchSize: 18,
+  colorSwatchSizeLarge: 20,
+  colorPaletteRadius: 14,
+  colorPreviewCount: 4,
+  // El maximo de la opinion escrita: «0/ 500».
+  opinionMaxLength: 500,
+  // Encuestas: cada opcion de responder mide 54 con un circulo de 20, y la
+  // barra de cada opcion en los resultados mide 22.
+  pollOptionHeight: 54,
+  pollRadioSize: 20,
+  pollResultBarHeight: 22,
+  // «Publicar prototipo»: el recuadro punteado para subir capturas mide 88 de
+  // alto con radio 15, y cada captura elegida se ve en un cuadro de 64.
+  uploadBoxHeight: 88,
+  uploadThumbSize: 64,
   // Mis proyectos, workspace y gestion de postulantes (T09): las pestañas en
   // pildora, los botones de «Herramientas del equipo», las miniaturas de las
   // fotos, la burbuja del chat, los botones de enviar, el circulo de «¡Se ha

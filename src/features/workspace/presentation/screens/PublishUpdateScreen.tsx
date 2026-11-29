@@ -15,7 +15,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { ProgressUpdate } from "../../domain/entities/ProgressUpdate";
 import { Thumbnail } from "../components/Thumbnail";
 import { dateOf } from "../format";
-import { pickImages } from "../pickImages";
+import { pickImages } from "@/src/core/media/pickImages";
 import { useSaveImages } from "../viewmodels/useGalleryViewModel";
 import { useWorkspaceViewModel } from "../viewmodels/useWorkspaceViewModel";
 

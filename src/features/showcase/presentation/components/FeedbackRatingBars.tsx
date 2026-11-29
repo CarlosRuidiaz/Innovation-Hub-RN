@@ -1,14 +1,17 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { FeedbackSummary, isEmptySummary } from "../../domain/entities/FeedbackSummary";
 
-// Los cuatro promedios de un prototipo en barras de cinco: `feedback_rating_bars.dart`.
+// Los cuatro promedios de un prototipo en barras de cinco (Figma, «Prototipo
+// con retroalimentación»): cada segmento lleno en naranja, los vacios en
+// blanco, todos con borde fino `divider`. El naranja va en relleno, nunca en
+// bordes.
 export function FeedbackRatingBars({ summary }: { summary: FeedbackSummary }) {
   const empty = isEmptySummary(summary);
   return (
-    <View>
+    <View style={styles.list}>
       <BarRow label="Usabilidad" score={summary.usabilityAverage} empty={empty} />
       <BarRow label="Innovación" score={summary.innovationAverage} empty={empty} />
       <BarRow label="Diseño visual" score={summary.visualDesignAverage} empty={empty} />
@@ -26,7 +29,7 @@ export function scoreLabel(score: number, empty: boolean) {
 function BarRow({ label, score, empty }: { label: string; score: number; empty: boolean }) {
   const filled = Math.round(score);
   return (
-    <View style={styles.row}>
+    <View accessible accessibilityLabel={`${label}: ${scoreLabel(score, empty)}`}>
       <View style={styles.header}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.score}>{scoreLabel(score, empty)}</Text>
@@ -41,18 +44,18 @@ function BarRow({ label, score, empty }: { label: string; score: number; empty: 
 }
 
 const styles = StyleSheet.create({
-  row: { marginBottom: AppTokens.gapM },
+  list: { gap: AppTokens.gapM },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  label: { ...AppTypography.bodyMedium, fontFamily: AppFonts.bodyBold },
-  score: AppTypography.bodySmall,
-  bars: { flexDirection: "row", gap: AppTokens.gapXs, marginTop: AppTokens.gapXs + AppTokens.hairGap },
+  label: AppTypography.labelLarge,
+  score: { ...AppTypography.small, fontFamily: AppTypography.bodySmall.fontFamily },
+  bars: { flexDirection: "row", gap: AppTokens.ratingSegmentGap, marginTop: AppTokens.gapS },
   bar: {
     flex: 1,
-    height: AppTokens.ratingBarHeight,
-    backgroundColor: AppColors.card,
-    borderColor: AppColors.ink,
-    borderWidth: AppTokens.ratingBarBorder,
+    height: AppTokens.ratingSegmentHeight,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.divider,
+    borderWidth: AppTokens.hairline,
     borderRadius: AppTokens.ratingBarRadius,
   },
-  filled: { backgroundColor: AppColors.persimmon },
+  filled: { backgroundColor: AppColors.orange },
 });

@@ -79,14 +79,14 @@ describe("CreatePollScreen", () => {
   it("muestra el formulario con sus campos principales", async () => {
     abrirCrearEncuesta();
 
-    // El titulo "Crear Encuesta" es de la barra de arriba, que pone la
-    // navegacion de la app: aqui se mira la pantalla.
+    // KORA: la pantalla pinta su propia cabecera, «Nueva encuesta».
+    expect(await screen.findByText("Nueva encuesta")).toBeTruthy();
     expect(await screen.findByTestId(CreatePollScreen.key)).toBeTruthy();
     expect(screen.getByTestId(CreatePollScreen.titleFieldKey)).toBeTruthy();
     expect(screen.getByTestId(CreatePollScreen.descriptionFieldKey)).toBeTruthy();
     expect(screen.getByText("Fecha de cierre")).toBeTruthy();
     expect(screen.getByTestId(CreatePollScreen.questionFieldKey(0))).toBeTruthy();
-    expect(screen.getByText("Publicar")).toBeTruthy();
+    expect(screen.getByText("Publicar encuesta")).toBeTruthy();
   });
 
   it("sin titulo la validacion impide publicar", async () => {
@@ -145,7 +145,8 @@ describe("RespondPollScreen", () => {
   it("muestra las preguntas y opciones de la encuesta", async () => {
     abrirResponder(encuestaActiva());
 
-    // El titulo va en la barra de arriba, que pone la navegacion de la app.
+    // KORA: el titulo va en la cabecera de la pantalla.
+    expect(await screen.findByText("Encuesta de prueba")).toBeTruthy();
     expect(await screen.findByText("Descripción de prueba")).toBeTruthy();
     expect(screen.getByText("1. ¿Pregunta 1?")).toBeTruthy();
     expect(screen.getByText("2. ¿Pregunta 2?")).toBeTruthy();
@@ -158,7 +159,7 @@ describe("RespondPollScreen", () => {
     abrirResponder(encuestaActiva());
 
     expect(await screen.findByTestId(RespondPollScreen.submitKey)).toBeTruthy();
-    expect(screen.getByText("Enviar")).toBeTruthy();
+    expect(screen.getByText("Enviar respuesta")).toBeTruthy();
   });
 
   it("propiedad: el boton Enviar responde antes de responder", async () => {
@@ -195,7 +196,7 @@ describe("RespondPollScreen", () => {
     abrirResponder(encuestaActiva());
 
     expect(await screen.findByTestId(RespondPollScreen.commentFieldKey)).toBeTruthy();
-    expect(screen.getAllByText("¿Por qué elegiste estas opciones? (Opcional)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("¿Por qué elegiste esa opción?").length).toBeGreaterThan(0);
   });
 
   // ─── No responder dos veces ───────────────────────────────────────────────
@@ -280,45 +281,48 @@ describe("PollResultsScreen", () => {
     expect(screen.getByText("Opción B")).toBeTruthy();
   });
 
-  it("sin respuestas muestra 0 (0.0%) para cada opcion", async () => {
+  it("sin respuestas muestra 0% · 0 votos para cada opcion", async () => {
     await abrirResultados(encuestaActiva());
 
-    // Con cero respuestas todas las opciones muestran "0 (0.0%)".
-    expect(screen.getAllByText("0 (0.0%)")).toHaveLength(5);
+    // Con cero respuestas todas las opciones muestran «0% · 0 votos», como en Figma.
+    expect(screen.getAllByText("0% · 0 votos")).toHaveLength(5);
   });
 
   it("con respuestas calcula el conteo y el porcentaje correctamente", async () => {
     // 2 eligen A (indice 0) en la pregunta 1, 1 elige B (indice 1).
     await abrirResultados(encuestaActiva(), [respuesta("u2", [0, 0]), respuesta("u3", [0, 1]), respuesta("u4", [1, 0])]);
 
-    // Opcion A: 2 de 3 = 66.7%. En la pregunta 2, "Sí" tambien recibe 2 de 3
+    // Opcion A: 2 de 3 = 67%. En la pregunta 2, "Sí" tambien recibe 2 de 3
     // (las respuestas [0, 1, 0]), asi que el mismo texto sale dos veces.
-    expect(await screen.findAllByText("2 (66.7%)")).toHaveLength(2);
-    // Opcion B: 1 de 3 = 33.3%.
-    expect(screen.getAllByText("1 (33.3%)").length).toBeGreaterThan(0);
+    expect(await screen.findAllByText("67% · 2 votos")).toHaveLength(2);
+    // Opcion B: 1 de 3 = 33%.
+    expect(screen.getAllByText("33% · 1 voto").length).toBeGreaterThan(0);
   });
 
-  it("con respuestas con ceros el calculo es 0 (0.0%) para opciones no elegidas", async () => {
+  it("con respuestas con ceros el calculo es 0% para opciones no elegidas", async () => {
     // Todos eligen A en la pregunta 1, ninguno elige C.
     await abrirResultados(encuestaActiva(), [respuesta("u2", [0, 0])]);
 
-    // Solo hay 1 respuesta: A = 1 (100%), C = 0 (0.0%). La pregunta 2 tambien
-    // recibe su unica respuesta en "Sí": 1 (100.0%) sale dos veces.
-    expect(await screen.findAllByText("1 (100.0%)")).toHaveLength(2);
-    expect(screen.getAllByText("0 (0.0%)").length).toBeGreaterThan(0);
+    // Solo hay 1 respuesta: A = 100%, C = 0%. La pregunta 2 tambien
+    // recibe su unica respuesta en "Sí": «100% · 1 voto» sale dos veces.
+    expect(await screen.findAllByText("100% · 1 voto")).toHaveLength(2);
+    expect(screen.getAllByText("0% · 0 votos").length).toBeGreaterThan(0);
   });
 
   it("encuesta activa muestra el texto de fecha de cierre", async () => {
     await abrirResultados(encuestaActiva());
 
-    expect(screen.getAllByText(/Abierta hasta/)).toHaveLength(1);
+    // Como en Figma: «0 respuestas · cierra el …».
+    expect(screen.getByText(/^0 respuestas · cierra el /)).toBeTruthy();
+    expect(screen.queryByText(/cerró el/)).toBeNull();
   });
 
   it("encuesta cerrada no muestra la fecha de cierre como activa", async () => {
     await abrirResultados(encuestaCerrada());
 
-    // Una encuesta cerrada no tiene el "Abierta hasta...".
-    expect(screen.queryByText(/Abierta hasta/)).toBeNull();
+    // Una encuesta cerrada dice «cerró el …», no «cierra el …».
+    expect(screen.getByText(/· cerró el /)).toBeTruthy();
+    expect(screen.queryByText(/cierra el/)).toBeNull();
   });
 
   it("sin comentarios muestra el texto de estado vacío", async () => {

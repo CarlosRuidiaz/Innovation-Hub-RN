@@ -2,10 +2,11 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Button, Card, Menu } from "react-native-paper";
 
 import { PrimaryButton, SecondaryButton } from "@/src/core/components/Buttons";
 import { DatePickerDialog } from "@/src/core/components/DatePickerDialog";
+import { HardShadow } from "@/src/core/components/HardShadow";
+import { Pill, SelectableChip } from "@/src/core/components/Pill";
 import { TextField } from "@/src/core/components/TextField";
 import { academicPrograms } from "@/src/core/catalogs";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
@@ -13,19 +14,20 @@ import { useSession } from "@/src/features/auth/presentation/context/SessionCont
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { newPoll } from "../../domain/entities/Poll";
+import { longDateOf, PollFooter, PollHeader } from "../components/PollChrome";
 import { usePollViewModel } from "../viewmodels/usePollViewModel";
 
 type QuestionData = { text: string; options: string[] };
 
 const DAY = 24 * 3600_000;
 const REQUIRED = "Requerido";
-const EVERYONE = "Toda la comunidad";
 
 const newQuestion = (): QuestionData => ({ text: "", options: ["", ""] });
 
-// Crear una encuesta: `create_poll_page.dart`. Titulo, descripcion, fecha de
-// cierre, audiencia opcional (un programa del catalogo) y preguntas de opcion
-// unica, cada una con dos opciones o mas.
+// Crear una encuesta (Figma, «NEGRO · Tarea 7 · Crear encuesta»): titulo,
+// descripcion, preguntas de opcion unica (cada una con dos opciones o mas, en
+// un recuadro con sombra dura), fecha de cierre, audiencia opcional con los
+// chips de los programas y «Publicar encuesta» fijo abajo.
 export default function CreatePollScreen() {
   const { project } = useRoute<RouteProp<RootStackParamList, "CreatePoll">>().params;
   const navigation = useNavigation();
@@ -40,7 +42,6 @@ export default function CreatePollScreen() {
   const [questions, setQuestions] = useState<QuestionData[]>([newQuestion()]);
   const [publishing, setPublishing] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [audienceOpen, setAudienceOpen] = useState(false);
   // El rango del calendario: desde hoy hasta dentro de un año.
   const [now] = useState(() => Date.now());
   // Los mensajes de los `validator` de Flutter: aparecen al intentar publicar.
@@ -112,153 +113,134 @@ export default function CreatePollScreen() {
   };
 
   return (
-    <ScrollView testID={CreatePollScreen.key} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={AppTypography.titleMedium}>Detalles</Text>
-      <View style={styles.gapM} />
-      <TextField
-        testID={CreatePollScreen.titleFieldKey}
-        label="Título"
-        value={title}
-        onChangeText={setTitle}
-        error={errors.title}
-      />
-      <View style={styles.gapM} />
-      <TextField
-        testID={CreatePollScreen.descriptionFieldKey}
-        label="Descripción"
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        numberOfLines={3}
-        error={errors.description}
-      />
-      <View style={styles.gapM} />
-
-      {/* El `ListTile` de la fecha de cierre. */}
-      <Pressable
-        testID={CreatePollScreen.closesAtKey}
-        accessibilityRole="button"
-        onPress={() => setPicking(true)}
-        style={styles.tile}
-      >
-        <View style={styles.flex}>
-          <Text style={AppTypography.bodyLarge}>Fecha de cierre</Text>
-          <Text style={AppTypography.bodySmall}>
-            {closesAt == null
-              ? "Seleccionar fecha futura"
-              : `${closesAt.getDate()}/${closesAt.getMonth() + 1}/${closesAt.getFullYear()}`}
-          </Text>
-        </View>
-        <MaterialIcons name="calendar-today" size={AppTokens.iconSize} color={AppColors.secondary} />
-      </Pressable>
-      <View style={styles.gapM} />
-
-      {/* El `DropdownButtonFormField` de la audiencia. */}
-      <Menu
-        visible={audienceOpen}
-        onDismiss={() => setAudienceOpen(false)}
-        anchorPosition="bottom"
-        contentStyle={styles.menu}
-        anchor={
-          <Pressable
-            testID={CreatePollScreen.audienceKey}
-            accessibilityRole="button"
-            onPress={() => setAudienceOpen(true)}
-          >
-            <View pointerEvents="none">
-              <TextField label="Audiencia (Opcional)" value={audience ?? EVERYONE} onChangeText={() => {}} />
-            </View>
-            <View pointerEvents="none" style={styles.dropdownIcon}>
-              <MaterialIcons name="arrow-drop-down" size={AppTokens.iconSize} color={AppColors.ink} />
-            </View>
-          </Pressable>
-        }
-      >
-        {[null, ...academicPrograms].map((program) => (
-          <Menu.Item
-            key={program ?? EVERYONE}
-            testID={CreatePollScreen.audienceOptionKey(program)}
-            title={program ?? EVERYONE}
-            titleStyle={AppTypography.bodyLarge}
-            onPress={() => {
-              setAudience(program);
-              setAudienceOpen(false);
-            }}
+    <View style={styles.screen} testID={CreatePollScreen.key}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <PollHeader title="Nueva encuesta" />
+        <View style={styles.body}>
+          <TextField
+            testID={CreatePollScreen.titleFieldKey}
+            label="Título de la encuesta"
+            placeholder="¿Qué rutas usarías con más frecuencia?"
+            value={title}
+            onChangeText={setTitle}
+            error={errors.title}
           />
-        ))}
-      </Menu>
+          <TextField
+            testID={CreatePollScreen.descriptionFieldKey}
+            label="Descripción"
+            placeholder="Cuéntale a la comunidad para qué te sirve esta respuesta."
+            value={description}
+            onChangeText={setDescription}
+            multiline
+            numberOfLines={3}
+            error={errors.description}
+          />
 
-      <View style={styles.gapXl} />
-      <Text style={AppTypography.titleMedium}>Preguntas</Text>
-      <View style={styles.gapM} />
-
-      {questions.map((q, i) => (
-        <Card key={i} testID={CreatePollScreen.questionKey(i)} style={styles.card}>
-          <View style={styles.cardBody}>
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <TextField
-                  testID={CreatePollScreen.questionFieldKey(i)}
-                  label={`Pregunta ${i + 1}`}
-                  value={q.text}
-                  onChangeText={(text) => editQuestion(i, (old) => ({ ...old, text }))}
-                  error={errors.questions[i]}
-                />
-              </View>
-              {questions.length > 1 ? (
-                <Pressable
-                  testID={CreatePollScreen.removeQuestionKey(i)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Eliminar pregunta"
-                  onPress={() => removeQuestion(i)}
-                  style={styles.iconButton}
-                >
-                  <MaterialIcons name="delete" size={AppTokens.iconSize} color={AppColors.persimmon} />
-                </Pressable>
-              ) : null}
-            </View>
-            <View style={styles.gapM} />
-            {q.options.map((option, j) => (
-              <View key={j} style={[styles.row, styles.option]}>
-                <View style={styles.flex}>
-                  <TextField
-                    testID={CreatePollScreen.optionFieldKey(i, j)}
-                    label={`Opción ${j + 1}`}
-                    value={option}
-                    onChangeText={(text) =>
-                      editQuestion(i, (old) => ({ ...old, options: old.options.map((o, k) => (k === j ? text : o)) }))
-                    }
-                  />
+          <Text style={styles.groupLabel}>Preguntas</Text>
+          {questions.map((q, i) => (
+            <HardShadow key={i} radius={AppTokens.cardRadius} style={styles.questionShadow}>
+              <View testID={CreatePollScreen.questionKey(i)} style={styles.questionBox}>
+                <View style={styles.row}>
+                  <View style={styles.flex}>
+                    <TextField
+                      testID={CreatePollScreen.questionFieldKey(i)}
+                      label={`Pregunta ${i + 1}`}
+                      placeholder="¿Qué quieres preguntar?"
+                      value={q.text}
+                      onChangeText={(text) => editQuestion(i, (old) => ({ ...old, text }))}
+                      error={errors.questions[i]}
+                    />
+                  </View>
+                  {questions.length > 1 ? (
+                    <Pressable
+                      testID={CreatePollScreen.removeQuestionKey(i)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Eliminar pregunta"
+                      onPress={() => removeQuestion(i)}
+                      hitSlop={AppTokens.gapS}
+                    >
+                      <MaterialIcons name="delete-outline" size={AppTokens.iconSize} color={AppColors.muted} />
+                    </Pressable>
+                  ) : null}
                 </View>
-                {q.options.length > 2 ? (
-                  <Pressable
-                    testID={CreatePollScreen.removeOptionKey(i, j)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Quitar opción"
-                    onPress={() => removeOption(i, j)}
-                    style={styles.iconButton}
-                  >
-                    <MaterialIcons name="remove-circle-outline" size={AppTokens.iconSize} color={AppColors.ink} />
-                  </Pressable>
-                ) : null}
+                {q.options.map((option, j) => (
+                  <View key={j} style={styles.row}>
+                    <View style={styles.flex}>
+                      <TextField
+                        testID={CreatePollScreen.optionFieldKey(i, j)}
+                        label=""
+                        placeholder={`Opción ${j + 1}`}
+                        value={option}
+                        onChangeText={(text) =>
+                          editQuestion(i, (old) => ({ ...old, options: old.options.map((o, k) => (k === j ? text : o)) }))
+                        }
+                      />
+                    </View>
+                    {q.options.length > 2 ? (
+                      <Pressable
+                        testID={CreatePollScreen.removeOptionKey(i, j)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Quitar opción"
+                        onPress={() => removeOption(i, j)}
+                        hitSlop={AppTokens.gapS}
+                      >
+                        <MaterialIcons name="remove-circle-outline" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ))}
+                <Pressable
+                  testID={CreatePollScreen.addOptionKey(i)}
+                  accessibilityRole="button"
+                  onPress={() => addOption(i)}
+                  hitSlop={AppTokens.gapS}
+                  style={styles.addOption}
+                >
+                  <Text style={styles.link}>+ Añadir opción</Text>
+                </Pressable>
               </View>
-            ))}
-            <Button
-              testID={CreatePollScreen.addOptionKey(i)}
-              mode="text"
-              style={styles.startAligned}
-              icon={({ size, color }) => <MaterialIcons name="add" size={size} color={color} />}
-              onPress={() => addOption(i)}
-            >
-              Añadir opción
-            </Button>
-          </View>
-        </Card>
-      ))}
+            </HardShadow>
+          ))}
+          <SecondaryButton testID={CreatePollScreen.addQuestionKey} label="Añadir pregunta" onPress={addQuestion} />
 
-      <SecondaryButton testID={CreatePollScreen.addQuestionKey} icon="add" label="Añadir pregunta" onPress={addQuestion} />
-      <View style={styles.gapXxl} />
-      <PrimaryButton testID={CreatePollScreen.submitKey} label="Publicar" loading={publishing} onPress={publish} />
+          <View style={styles.group}>
+            <Text style={styles.fieldLabel}>Fecha de cierre</Text>
+            <Pressable
+              testID={CreatePollScreen.closesAtKey}
+              accessibilityRole="button"
+              onPress={() => setPicking(true)}
+              style={styles.dateField}
+            >
+              <Text style={closesAt == null ? styles.datePlaceholder : styles.dateText}>
+                {closesAt == null ? "Elige una fecha futura" : longDateOf(closesAt)}
+              </Text>
+              <MaterialIcons name="calendar-today" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
+            </Pressable>
+          </View>
+
+          <View style={styles.group}>
+            <View style={styles.audienceTitle}>
+              <Text style={styles.fieldLabel}>Audiencia objetivo</Text>
+              <Pill label="opcional" />
+            </View>
+            {/* Un programa o ninguno (toda la comunidad): tocar el elegido lo quita. */}
+            <View style={styles.chips}>
+              {academicPrograms.map((program) => (
+                <SelectableChip
+                  key={program}
+                  label={program}
+                  selected={audience === program}
+                  onPress={() => setAudience((current) => (current === program ? null : program))}
+                  testID={CreatePollScreen.audienceOptionKey(program)}
+                />
+              ))}
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+      <PollFooter>
+        <PrimaryButton testID={CreatePollScreen.submitKey} label="Publicar encuesta" loading={publishing} onPress={publish} />
+      </PollFooter>
 
       <DatePickerDialog
         visible={picking}
@@ -271,7 +253,7 @@ export default function CreatePollScreen() {
         }}
         onDismiss={() => setPicking(false)}
       />
-    </ScrollView>
+    </View>
   );
 }
 
@@ -280,7 +262,7 @@ CreatePollScreen.titleFieldKey = "CreatePollPage.title";
 CreatePollScreen.descriptionFieldKey = "CreatePollPage.description";
 CreatePollScreen.closesAtKey = "CreatePollPage.closesAt";
 CreatePollScreen.audienceKey = "CreatePollPage.audience";
-CreatePollScreen.audienceOptionKey = (program: string | null) => `CreatePollPage.audience.${program ?? "all"}`;
+CreatePollScreen.audienceOptionKey = (program: string) => `CreatePollPage.audience.${program}`;
 CreatePollScreen.questionKey = (i: number) => `CreatePollPage.question.${i}`;
 CreatePollScreen.questionFieldKey = (i: number) => `CreatePollPage.question.${i}.text`;
 CreatePollScreen.removeQuestionKey = (i: number) => `CreatePollPage.question.${i}.remove`;
@@ -291,24 +273,38 @@ CreatePollScreen.addQuestionKey = "CreatePollPage.addQuestion";
 CreatePollScreen.submitKey = "CreatePollPage.submit";
 
 const styles = StyleSheet.create({
-  container: { padding: AppTokens.gapL },
+  screen: { flex: 1, backgroundColor: AppColors.background },
+  scroll: { paddingBottom: AppTokens.gapXl },
+  body: { paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapM, gap: AppTokens.gapL },
   flex: { flex: 1 },
-  gapM: { height: AppTokens.gapM },
-  gapXl: { height: AppTokens.gapXl },
-  gapXxl: { height: AppTokens.gapXl * 2 },
-  tile: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapL, paddingVertical: AppTokens.gapS },
-  menu: { backgroundColor: AppColors.card },
-  dropdownIcon: {
-    position: "absolute",
-    right: AppTokens.gapM,
-    top: 0,
-    bottom: 0,
-    justifyContent: "center",
+  row: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
+  groupLabel: AppTypography.small,
+  questionShadow: { marginRight: AppTokens.shadowOffset, marginBottom: AppTokens.shadowOffset },
+  questionBox: {
+    gap: AppTokens.gapS,
+    padding: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.cardRadius,
   },
-  card: { marginBottom: AppTokens.gapL, backgroundColor: AppColors.card },
-  cardBody: { padding: AppTokens.gapM },
-  row: { flexDirection: "row", alignItems: "center" },
-  option: { marginBottom: AppTokens.gapS },
-  iconButton: { padding: AppTokens.gapS },
-  startAligned: { alignSelf: "flex-start" },
+  addOption: { alignSelf: "flex-start", paddingVertical: AppTokens.gapXs },
+  link: { ...AppTypography.labelLarge, color: AppColors.accent },
+  group: { gap: AppTokens.gapS },
+  fieldLabel: AppTypography.labelLarge,
+  dateField: {
+    height: AppTokens.fieldHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: AppTokens.fieldPadding,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.fieldRadius,
+  },
+  dateText: AppTypography.bodyLarge,
+  datePlaceholder: AppTypography.field,
+  audienceTitle: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.chipGap },
 });
