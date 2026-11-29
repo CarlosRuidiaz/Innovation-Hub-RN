@@ -40,6 +40,9 @@ export class DummyData {
   projectTypes: Row[] = [];
   applicationMessages: Row[] = [];
 
+  // Los apoyos del detalle (`project_supports`).
+  projectSupports: Row[] = [];
+
   // El chat del equipo y las fotos, que no van a Roble.
   teamMessages: Row[] = [];
   projectImages: Row[] = [];
@@ -277,6 +280,14 @@ export class DummyData {
 
     // `local_follow_source.dart`.
     this.follows.push({ _id: "f1", project_id: "2", user_id: "u8", active: true });
+
+    // Kora: unos apoyos para que «Más apoyadas» y el ♡ de las tarjetas tengan
+    // algo que mostrar. La cuenta de la demo ("1") no apoya ninguno.
+    this.projectSupports.push(
+      { _id: "s1", project_id: "1", user_id: "u2", active: true },
+      { _id: "s2", project_id: "1", user_id: "u4", active: true },
+      { _id: "s3", project_id: "3", user_id: "u2", active: true },
+    );
 
     // En Flutter el espacio de trabajo, las encuestas y la vitrina arrancan
     // vacios. Aqui llevan unas filas sobre el proyecto 3, el prototipo donde la

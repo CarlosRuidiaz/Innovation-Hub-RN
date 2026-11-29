@@ -36,3 +36,23 @@ Probada con dos cuentas del mismo equipo. Un mensaje tarda hasta 5 segundos en a
 | Falla al abrir con otro mensaje | El nombre de la tabla o de una columna (`project_id`) |
 | Lee pero no envía | Falta `create`, o falta o sobra una columna obligatoria |
 | Cada quien ve solo lo suyo | La lectura está limitada a las filas propias |
+
+## `project_supports` · «Apoyar» (T07, pendiente de crear)
+
+Un apoyo es un respaldo público a un proyecto, sin dinero, y suma al contador ♡ de las tarjetas. Es distinto de seguir (`follows`): por eso va en una tabla aparte. Dejar de apoyar no borra la fila: pone `active` en falso, como `follows`.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `project_id` | texto (`varchar`) | no | `_id` del proyecto |
+| `user_id` | texto (`varchar`) | no | `userId` de quien apoya |
+| `active` | booleano | no | `true` mientras apoya |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | sí | no |
+
+- La lectura no se limita a las filas propias: el ♡ cuenta los apoyos de todos.
+- `update` hace falta para dejar de apoyar y volver a apoyar.
+
+**Mientras la tabla no exista**, la app guarda los apoyos solo en el dispositivo (`SupportDeviceDataSource`): cada quien ve los suyos y el ♡ no cuenta los de los demás. Para usar la tabla: créala con sus permisos, agrega `EXPO_PUBLIC_SUPPORTS=roble` al `.env` y arranca con `npx expo start --clear`. Apoya un proyecto con una cuenta y mira el ♡ con otra. Cuando funcione, en `src/features/support/di.ts` deja solo `SupportRemoteDataSource` y quita la variable.

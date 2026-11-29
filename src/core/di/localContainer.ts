@@ -5,6 +5,7 @@ import { registerPollLocal } from "@/src/features/poll/di";
 import { registerProfileLocal } from "@/src/features/profile/di";
 import { registerProjectLocal } from "@/src/features/project/di";
 import { registerShowcaseLocal } from "@/src/features/showcase/di";
+import { registerSupportLocal } from "@/src/features/support/di";
 import { registerWorkspaceLocal } from "@/src/features/workspace/di";
 import { DummyData } from "../data/dummyData";
 import { Container } from "./container";
@@ -21,6 +22,7 @@ export function createLocalContainer(data: DummyData = new DummyData()): Contain
   registerProjectLocal(c, data);
   registerApplicationLocal(c, data);
   registerFollowLocal(c, data);
+  registerSupportLocal(c, data);
   registerWorkspaceLocal(c, data);
   registerPollLocal(c, data);
   registerShowcaseLocal(c, data);
