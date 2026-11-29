@@ -1,7 +1,6 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "@/src/core/components/Buttons";
@@ -13,8 +12,8 @@ import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { ProgressUpdate } from "../../domain/entities/ProgressUpdate";
-import { Thumbnail } from "../components/Thumbnail";
 import { dateOf } from "../format";
+import { PhotoPickerField } from "@/src/core/components/PhotoPickerField";
 import { pickImages } from "@/src/core/media/pickImages";
 import { useSaveImages } from "../viewmodels/useGalleryViewModel";
 import { useWorkspaceViewModel } from "../viewmodels/useWorkspaceViewModel";
@@ -108,33 +107,16 @@ export default function PublishUpdateScreen() {
           />
           <View style={styles.group}>
             <Text style={AppTypography.labelLarge}>Imágenes</Text>
-            <View style={styles.dropzone}>
-              {images.map((uri, i) => (
-                <Pressable
-                  key={uri}
-                  testID={PublishUpdateScreen.imageKey(i)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Quitar la foto"
-                  onPress={() => setImages((prev) => prev.filter((u) => u !== uri))}
-                >
-                  <Thumbnail uri={uri} />
-                </Pressable>
-              ))}
-              <Pressable
-                testID={PublishUpdateScreen.addImagesKey}
-                accessibilityRole="button"
-                accessibilityLabel="Agregar fotos"
-                onPress={addImages}
-                style={styles.addPhoto}
-              >
-                <MaterialIcons name="add" size={AppTokens.iconSizeSmall} color={AppColors.accent} />
-              </Pressable>
-            </View>
-            <Text style={AppTypography.bodySmall}>
-              {images.length === 0
-                ? "Por ahora las fotos se guardan solo en este dispositivo."
-                : "Toca una foto para quitarla. Se guardan solo en este dispositivo."}
-            </Text>
+            <PhotoPickerField
+              emptyLabel="Añadir fotos del avance"
+              images={images}
+              onAdd={addImages}
+              onRemove={(uri) => setImages((prev) => prev.filter((u) => u !== uri))}
+              removeLabel="Quitar la foto"
+              addTestID={PublishUpdateScreen.addImagesKey}
+              removeTestID={PublishUpdateScreen.imageKey}
+            />
+            <Text style={AppTypography.bodySmall}>Por ahora las fotos se guardan solo en este dispositivo.</Text>
           </View>
           <TextField
             testID={PublishUpdateScreen.videoFieldKey}
@@ -198,30 +180,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: AppColors.background },
   form: { paddingHorizontal: AppTokens.screenPadding, paddingBottom: AppTokens.gapXl, gap: AppTokens.gapL },
   group: { gap: AppTokens.gapS },
-  dropzone: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "flex-start",
-    gap: AppTokens.gapM,
-    minHeight: AppTokens.textAreaHeight,
-    padding: AppTokens.gapS,
-    backgroundColor: AppColors.surface,
-    borderColor: AppColors.muted,
-    borderWidth: AppTokens.borderWidth,
-    borderStyle: "dashed",
-    borderRadius: AppTokens.dashedRadius,
-  },
-  addPhoto: {
-    width: AppTokens.thumbnailSize,
-    height: AppTokens.addPhotoHeight,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: AppColors.lavender,
-    borderColor: AppColors.muted,
-    borderWidth: AppTokens.borderWidth,
-    borderStyle: "dashed",
-    borderRadius: AppTokens.dashedRadius,
-  },
   loading: { alignSelf: "flex-start", marginTop: AppTokens.gapM },
   none: { ...AppTypography.bodySmall, marginTop: AppTokens.gapS },
   milestone: {

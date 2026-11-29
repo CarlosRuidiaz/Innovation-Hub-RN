@@ -1,13 +1,12 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, StackActions, useNavigation, useRoute } from "@react-navigation/native";
-import { Image } from "expo-image";
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackButton } from "@/src/core/components/BackButton";
 import { PrimaryButton } from "@/src/core/components/Buttons";
 import { Checkbox } from "@/src/core/components/Checkbox";
+import { PhotoPickerField } from "@/src/core/components/PhotoPickerField";
 import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { pickImages } from "@/src/core/media/pickImages";
@@ -86,32 +85,14 @@ export default function PublishPrototypeScreen() {
 
         <View style={styles.group}>
           <Text style={styles.label}>Imágenes</Text>
-          {vm.imageUris.length > 0 ? (
-            <View style={styles.thumbs}>
-              {vm.imageUris.map((uri) => (
-                <View key={uri} style={styles.thumb}>
-                  <Image source={{ uri }} contentFit="cover" style={StyleSheet.absoluteFill} />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Quitar captura"
-                    onPress={() => vm.removeImage(uri)}
-                    style={styles.remove}
-                  >
-                    <MaterialIcons name="close" size={AppTokens.closeIconSize} color={AppColors.ink} />
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          ) : null}
-          <Pressable
-            testID={PublishPrototypeScreen.imagesKey}
-            accessibilityRole="button"
-            onPress={addImages}
-            style={styles.upload}
-          >
-            <MaterialIcons name="image" size={AppTokens.iconSizeSmall} color={AppColors.muted} />
-            <Text style={styles.uploadText}>Añadir capturas del prototipo</Text>
-          </Pressable>
+          <PhotoPickerField
+            emptyLabel="Añadir capturas del prototipo"
+            images={vm.imageUris}
+            onAdd={addImages}
+            onRemove={vm.removeImage}
+            removeLabel="Quitar captura"
+            addTestID={PublishPrototypeScreen.imagesKey}
+          />
         </View>
 
         <View style={styles.group}>
@@ -182,35 +163,6 @@ const styles = StyleSheet.create({
   group: { gap: AppTokens.gapS },
   label: AppTypography.labelLarge,
   hint: { ...AppTypography.small, fontFamily: AppFonts.body },
-  thumbs: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
-  thumb: {
-    width: AppTokens.uploadThumbSize,
-    height: AppTokens.uploadThumbSize,
-    overflow: "hidden",
-    borderColor: AppColors.ink,
-    borderWidth: AppTokens.chipBorderWidth,
-    borderRadius: AppTokens.prototypeThumbRadius,
-  },
-  remove: {
-    position: "absolute",
-    top: AppTokens.gapXs,
-    right: AppTokens.gapXs,
-    backgroundColor: AppColors.surface,
-    borderRadius: AppTokens.pillRadius,
-  },
-  upload: {
-    height: AppTokens.uploadBoxHeight,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: AppTokens.gapS,
-    backgroundColor: AppColors.surface,
-    borderColor: AppColors.muted,
-    borderWidth: AppTokens.borderWidth,
-    borderStyle: "dashed",
-    borderRadius: AppTokens.fieldRadius,
-  },
-  uploadText: AppTypography.bodySmall,
   criterion: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapM, paddingVertical: AppTokens.gapM },
   criterionDivider: { borderTopWidth: AppTokens.hairline, borderTopColor: AppColors.divider },
   criterionTexts: { flex: 1, gap: AppTokens.hairGap },
