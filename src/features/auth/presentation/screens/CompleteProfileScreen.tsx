@@ -442,6 +442,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: "row", gap: AppTokens.gapS },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: AppTokens.chipGap },
   bio: {
+    outlineColor: AppColors.transparent,
     ...AppTypography.bodyLarge,
     minHeight: AppTokens.bioAreaHeight,
     padding: AppTokens.fieldPadding,

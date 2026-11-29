@@ -11,7 +11,7 @@ import { OfflineBanner } from "@/src/core/components/OfflineBanner";
 import { useIsOffline } from "@/src/core/network/useIsOffline";
 import { useMyApplicationStatuses } from "@/src/features/application/presentation/hooks/useMyApplicationStatuses";
 import { ProfileSkillsLine } from "@/src/features/profile/presentation/components/ProfileSkillsLine";
-import { Project } from "@/src/features/project/domain/entities/Project";
+import { acceptsApplications, Project } from "@/src/features/project/domain/entities/Project";
 import { CommunityBanner } from "@/src/features/project/presentation/components/CommunityBanner";
 import { CommunityStats } from "@/src/features/project/presentation/components/CommunityStats";
 import { ExploreSearchRow } from "@/src/features/project/presentation/components/ExploreSearchRow";
@@ -84,6 +84,14 @@ export default function CarteleraScreen() {
     await Promise.all([refresh(), reloadFollows(), reloadSupports(), reloadStatuses()]);
   }, [refresh, reloadFollows, reloadSupports, reloadStatuses]);
 
+  // «Para tus habilidades» recomienda donde todavia se puede entrar: sin los
+  // de equipo completo, terminados o sin reclutamiento, salvo que ya te hayas
+  // postulado (la tarjeta dice como va). Los demas siguen en Explorar.
+  const forYou = useMemo(
+    () => projectsForMySkills.filter((p) => acceptsApplications(p) || (p.id != null && statuses[p.id] != null)),
+    [projectsForMySkills, statuses],
+  );
+
   // «Más apoyadas»: por el contador ♡ de la tarjeta, de mayor a menor. El
   // orden del repositorio desempata.
   const explore = useMemo(() => {
@@ -155,7 +163,7 @@ export default function CarteleraScreen() {
             errorState
           ) : (
             list(
-              projectsForMySkills,
+              forYou,
               CarteleraScreen.skillsListKey,
               <EmptyState
                 testID={CarteleraScreen.skillsEmptyKey}
@@ -172,7 +180,7 @@ export default function CarteleraScreen() {
                     ? "Sé de los primeros: publica tu idea y arma tu equipo."
                     : sinHabilidades
                       ? "Sin habilidades en tu perfil no podemos saber qué proyectos te sirven. Mientras tanto, puedes mirarlos todos."
-                      : "Ninguno de los proyectos publicados busca alguna de tus habilidades. Prueba a mirar la cartelera completa."
+                      : "Ninguno de los proyectos que buscan equipo pide alguna de tus habilidades. Prueba a mirar la cartelera completa."
                 }
                 actionLabel={sinProyectos ? "Publicar una idea" : "Explorar proyectos"}
                 onAction={() => (sinProyectos ? navigation.navigate("CreateIdea") : setActiveTab(1))}

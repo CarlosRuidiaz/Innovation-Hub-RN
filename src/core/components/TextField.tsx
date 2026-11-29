@@ -74,6 +74,9 @@ const styles = StyleSheet.create({
     color: AppColors.ink,
     backgroundColor: AppColors.surface,
     borderRadius: AppTokens.fieldRadius,
+    // En el navegador, sin el contorno del sistema: el foco ya lo dice el
+    // borde `primary` de 2.
+    outlineColor: AppColors.transparent,
   },
   singleLine: { height: AppTokens.fieldHeight, paddingVertical: 0 },
   multiline: { minHeight: AppTokens.textAreaHeight, paddingVertical: AppTokens.gapM },

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   // Sin el contorno de foco del navegador: el campo ya tiene su borde, y el
   // contorno naranja parecia un error.
-  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink, outlineWidth: 0 },
+  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink, outlineColor: AppColors.transparent },
   filters: {
     height: AppTokens.fieldHeight,
     flexDirection: "row",

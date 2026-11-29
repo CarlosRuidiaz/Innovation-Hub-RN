@@ -8,6 +8,9 @@ export const AppColors = {
   background: "#FAF8FD",
   // Tarjetas, hojas, campos y botones secundarios.
   surface: "#FFFFFF",
+  // Sin color: el contorno de foco del navegador en los campos de texto (el
+  // foco ya lo marca su borde). `outlineWidth: 0` no lo quita en Chrome.
+  transparent: "transparent",
   // Texto principal, bordes y sombras.
   ink: "#1E1630",
   // Texto secundario, ayudas y línea de los recuadros punteados.

@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
     paddingTop: AppTokens.gapM,
   },
   input: {
+    outlineColor: AppColors.transparent,
     ...AppTypography.field,
     color: AppColors.ink,
     flex: 1,

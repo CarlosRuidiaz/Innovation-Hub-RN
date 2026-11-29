@@ -35,6 +35,8 @@ export type AppNotification = {
   actorName: string | null;
   // `null` cuando el dato no tiene fecha (postulaciones de antes de T13).
   at: Date | null;
+  // Lo que hace falta nombrar, si aplica: el titulo de la tarea asignada.
+  detail?: string | null;
 };
 
 // Todo lo que hace falta para calcular los avisos de `userId`.
@@ -63,7 +65,7 @@ export function buildNotifications(src: NotificationSources): AppNotification[] 
   const push = (n: Omit<AppNotification, "project"> & { projectId: string }) => {
     const project = byId.get(n.projectId);
     if (project == null) return;
-    out.push({ id: n.id, kind: n.kind, project, actorName: n.actorName, at: n.at });
+    out.push({ id: n.id, kind: n.kind, project, actorName: n.actorName, at: n.at, detail: n.detail ?? null });
   };
 
   for (const a of src.myApplications) {
@@ -104,7 +106,7 @@ export function buildNotifications(src: NotificationSources): AppNotification[] 
   // Las tareas de antes no dicen a quien se asignaron: no avisan.
   for (const t of src.teamTasks ?? []) {
     if (t.id == null || t.assigneeId !== src.userId || t.authorId === src.userId) continue;
-    push({ id: `task:${t.id}`, kind: "task", projectId: t.projectId, actorName: t.authorName || null, at: t.createdAt });
+    push({ id: `task:${t.id}`, kind: "task", projectId: t.projectId, actorName: t.authorName || null, at: t.createdAt, detail: t.title || null });
   }
 
   return out.sort((a, b) => (b.at?.getTime() ?? -Infinity) - (a.at?.getTime() ?? -Infinity));

@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.fieldRadius,
   },
-  input: { ...AppTypography.bodyMedium, flex: 1, textAlignVertical: "top" },
+  input: { ...AppTypography.bodyMedium, flex: 1, textAlignVertical: "top", outlineColor: AppColors.transparent },
   counter: { ...AppTypography.small, textAlign: "right" },
 });
