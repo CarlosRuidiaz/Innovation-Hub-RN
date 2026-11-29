@@ -27,9 +27,9 @@ const TABS = ["Resumen", "Avances", "Tareas", "Galería"] as const;
 // Las pestañas van dentro de la pantalla, sin otra libreria de navegacion: se
 // cambian tocando su pildora.
 export default function WorkspaceScreen() {
-  const { project } = useRoute<RouteProp<RootStackParamList, "Workspace">>().params;
+  const { project, tab: initialTab } = useRoute<RouteProp<RootStackParamList, "Workspace">>().params;
   const vm = useWorkspaceViewModel();
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(initialTab === "tasks" ? TABS.indexOf("Tareas") : 0);
 
   // Una sola vez por pantalla: el perfil se pide cada vez que se abre, para
   // que otra cuenta no herede los permisos de la anterior.

@@ -70,7 +70,7 @@ describe("WorkspaceRepository con una fuente falsa", () => {
     expect(m.id).toBe("m_nuevo");
     expect(t.id).toBe("t_nuevo");
     expect(calls[0]).toEqual(["createMilestone", { project_id: "p1", title: "Hito", due_date: "2026-01-02T00:00:00.000", done: false }]);
-    expect(calls[1]).toEqual(["createTask", { project_id: "p1", title: "Tarea", assignee_name: "Luis", done: false }]);
+    expect(calls[1]).toEqual(["createTask", expect.objectContaining({ project_id: "p1", title: "Tarea", assignee_name: "Luis", done: false })]);
   });
 
   it("setMilestoneDone y setTaskDone actualizan la columna done", async () => {

@@ -18,6 +18,7 @@ const ICONS: Record<NotificationKind, IconName> = {
   update: "outlined-flag",
   left: "logout",
   feedback: "star-outline",
+  task: "assignment-turned-in",
 };
 
 // El texto antes del nombre del proyecto, que va en negrita.
@@ -39,6 +40,8 @@ function leadOf(n: AppNotification): string {
       return `${n.actorName ?? "Alguien"} salió del equipo de `;
     case "feedback":
       return `${n.actorName ?? "Alguien"} calificó el prototipo de `;
+    case "task":
+      return `${n.actorName ?? "Alguien"} te asignó una tarea en `;
   }
 }
 

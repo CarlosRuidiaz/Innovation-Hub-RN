@@ -47,6 +47,8 @@ export default function NotificationsScreen() {
         return navigation.navigate("IdeaComments", { project });
       case "left":
         return navigation.navigate("Workspace", { project });
+      case "task":
+        return navigation.navigate("Workspace", { project, tab: "tasks" });
       case "feedback":
         return navigation.navigate("PrototypeDetail", { project });
       default:

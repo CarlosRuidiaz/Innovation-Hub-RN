@@ -93,11 +93,25 @@ describe("ProgressUpdateMapper", () => {
 });
 
 describe("ProjectTaskMapper", () => {
-  it("toNewRow escribe exactamente lo que toJsonNoId de Flutter", () => {
-    expect(ProjectTaskMapper.toNewRow(newProjectTask({ projectId: "p1", title: "Diseñar logo", assigneeName: "Luis", done: true }))).toStrictEqual({
+  it("toNewRow escribe lo de Flutter y las columnas del aviso", () => {
+    const t = newProjectTask({
+      projectId: "p1",
+      title: "Diseñar logo",
+      assigneeName: "Luis",
+      assigneeId: "u1",
+      authorId: "u2",
+      authorName: "Claudia",
+      createdAt: new Date(2026, 10, 29, 10, 30),
+      done: true,
+    });
+    expect(ProjectTaskMapper.toNewRow(t)).toStrictEqual({
       project_id: "p1",
       title: "Diseñar logo",
       assignee_name: "Luis",
+      assignee_id: "u1",
+      author_id: "u2",
+      author_name: "Claudia",
+      created_at: "2026-11-29T10:30:00.000",
       done: true,
     });
   });
@@ -108,6 +122,10 @@ describe("ProjectTaskMapper", () => {
       projectId: "",
       title: "",
       assigneeName: "",
+      assigneeId: "",
+      authorId: "",
+      authorName: "",
+      createdAt: null,
       done: false,
     });
   });
