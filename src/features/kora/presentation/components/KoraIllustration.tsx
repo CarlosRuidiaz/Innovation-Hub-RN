@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   light: { height: AppTokens.koraLightHeight, backgroundColor: AppColors.surface },
   base: {
-    height: AppTokens.koraBaseHeight,
+    height: AppTokens.gapS,
     borderBottomLeftRadius: AppTokens.gapS,
     borderBottomRightRadius: AppTokens.gapS,
     backgroundColor: AppColors.ink,
