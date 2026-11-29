@@ -1,6 +1,7 @@
 import { newApplication } from "@/src/features/application/domain/entities/Application";
 import { buildNotifications, isUnread, NotificationSources } from "@/src/features/notifications/domain/entities/AppNotification";
 import { newProject } from "@/src/features/project/domain/entities/Project";
+import { newProjectFeedback } from "@/src/features/showcase/domain/entities/ProjectFeedback";
 import { newProjectComment } from "@/src/features/showcase/domain/entities/ProjectComment";
 import { newProgressUpdate } from "@/src/features/workspace/domain/entities/ProgressUpdate";
 
@@ -114,5 +115,28 @@ describe("isUnread", () => {
 
   it("un aviso sin fecha cuenta como leído", () => {
     expect(isUnread({ ...n, at: null }, null)).toBe(false);
+  });
+});
+
+// Pruebas contra Roble (2026-11-29): el líder no se enteraba de que alguien
+// salía del equipo ni de que calificaban su prototipo.
+describe("avisos nuevos para el líder", () => {
+  it("avisa cuando alguien sale del equipo y cuando califican su prototipo", () => {
+    const list = buildNotifications(
+      sources({
+        applicationsToMine: [
+          app({ id: "s1", projectId: "mio", applicantId: "u9", applicantName: "Daniela", status: "left", decidedAt: at(9) }),
+          app({ id: "s2", projectId: "mio", applicantId: "u8", applicantName: "Felipe", status: "removed", decidedAt: at(10) }),
+        ],
+        feedbackOnMine: [
+          newProjectFeedback({ id: "f1", projectId: "mio", authorId: "u7", authorName: "Ana", usability: 4, innovation: 3, visualDesign: 4, feasibility: 3, createdAt: at(11) }),
+          newProjectFeedback({ id: "f2", projectId: "otro", authorId: "u7", authorName: "Ana", usability: 4, innovation: 3, visualDesign: 4, feasibility: 3, createdAt: at(12) }),
+        ],
+      }),
+    );
+    expect(list.map((n) => [n.kind, n.actorName])).toEqual([
+      ["feedback", "Ana"],
+      ["left", "Daniela"],
+    ]);
   });
 });

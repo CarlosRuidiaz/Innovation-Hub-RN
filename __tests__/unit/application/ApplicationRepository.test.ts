@@ -99,7 +99,8 @@ describe("ApplicationRepository con una fuente falsa", () => {
   });
 
   // T13: decide tambien escribe cuando se decidio (`decided_at`), para el aviso.
-  it("withdraw y leave actualizan unicamente status; decide, status y decided_at", async () => {
+  // Leave tambien guarda la fecha: el lider recibe el aviso de que alguien salio.
+  it("withdraw actualiza unicamente status; leave y decide, status y decided_at", async () => {
     const { repo, updates } = sourceWith([]);
     await repo.withdraw("a1");
     await repo.leave("a2");
@@ -107,7 +108,7 @@ describe("ApplicationRepository con una fuente falsa", () => {
     await repo.decide("a4", "removed");
     expect(updates).toEqual([
       ["a1", { status: "withdrawn" }],
-      ["a2", { status: "left" }],
+      ["a2", { status: "left", decided_at: expect.any(String) }],
       ["a3", { status: "accepted", decided_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}$/) }],
       ["a4", { status: "removed", decided_at: expect.any(String) }],
     ]);

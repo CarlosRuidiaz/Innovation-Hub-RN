@@ -16,6 +16,8 @@ const ICONS: Record<NotificationKind, IconName> = {
   comment: "chat-bubble-outline",
   reply: "chat-bubble-outline",
   update: "outlined-flag",
+  left: "logout",
+  feedback: "star-outline",
 };
 
 // El texto antes del nombre del proyecto, que va en negrita.
@@ -28,11 +30,15 @@ function leadOf(n: AppNotification): string {
     case "newApplicant":
       return `${n.actorName ?? "Alguien"} se postuló a `;
     case "comment":
-      return "Nuevo comentario en ";
+      return `${n.actorName ?? "Alguien"} comentó en `;
     case "reply":
       return `${n.actorName ?? "Alguien"} respondió tu comentario en `;
     case "update":
-      return "Publicó un avance el proyecto que sigues ";
+      return `${n.actorName ?? "Alguien"} publicó un avance en `;
+    case "left":
+      return `${n.actorName ?? "Alguien"} salió del equipo de `;
+    case "feedback":
+      return `${n.actorName ?? "Alguien"} calificó el prototipo de `;
   }
 }
 
