@@ -136,7 +136,8 @@ export const organizationSectors: readonly string[] = [
   "Social",
   "Otro",
 ];
-export const organizationTypes: readonly string[] = ["Empresa privada", "Entidad pública", "Organización sin ánimo de lucro"];
+// En el orden de Figma («Perfil · 3 Organización»).
+export const organizationTypes: readonly string[] = ["Organización sin ánimo de lucro", "Empresa privada", "Entidad pública"];
 
 // «¿En qué año te graduaste?» (Egresado): de este año hacia atrás, 30 años.
 export function graduationYears(now: Date = new Date()): string[] {

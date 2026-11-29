@@ -1,4 +1,3 @@
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useCallback, useState } from "react";
@@ -6,8 +5,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } f
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/src/core/components/BackButton";
-import { PrimaryButton } from "@/src/core/components/Buttons";
-import { EmptyState } from "@/src/core/components/EmptyState";
+import { EmptyState, ErrorState } from "@/src/core/components/EmptyState";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { ShowcaseProjectCard } from "../components/ShowcaseProjectCard";
@@ -83,7 +81,7 @@ export default function ShowcaseScreen() {
           }}
           ListEmptyComponent={
             error.length > 0 ? (
-              <ErrorState message={error} onRetry={load} />
+              <ErrorState title="No pudimos cargar la vitrina" onRetry={load} testID={ShowcaseKeys.error} />
             ) : (
               <EmptyState
                 icon="science"
@@ -110,17 +108,6 @@ export const ShowcaseKeys = {
   retry: "ButtonShowcaseRetry",
 };
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <View style={styles.error} testID={ShowcaseKeys.error}>
-      <MaterialIcons name="error-outline" size={AppTokens.emptyIconSize} color={AppColors.primary} />
-      <Text style={styles.errorTitle}>Ocurrió un error al cargar</Text>
-      <Text style={styles.errorMessage}>{message.length > 0 ? message : "No se pudo conectar con el servidor."}</Text>
-      <PrimaryButton label="Reintentar" onPress={onRetry} testID={ShowcaseKeys.retry} style={styles.retry} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: AppColors.background },
   header: {
@@ -139,8 +126,4 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   listContent: { paddingTop: AppTokens.gapXs, paddingBottom: AppTokens.gapXl },
   emptyContent: { flexGrow: 1 },
-  error: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.gapXl },
-  errorTitle: { ...AppTypography.titleMedium, textAlign: "center", marginTop: AppTokens.gapM },
-  errorMessage: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center", marginTop: AppTokens.gapS },
-  retry: { marginTop: AppTokens.gapL },
 });

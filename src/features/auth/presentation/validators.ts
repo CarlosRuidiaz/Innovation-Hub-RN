@@ -12,4 +12,7 @@ export function passwordError(value: string): string | null {
   return value.length < 7 ? "Debe tener al menos 7 caracteres" : null;
 }
 
-export const EMAIL_HINT = `tunombre${INSTITUTIONAL_DOMAIN}`;
+// El ejemplo del campo de correo al entrar, como en Figma («Iniciar sesión»).
+// Crear cuenta y Recuperar contraseña dicen «Escribe tu correo».
+export const EMAIL_HINT = `nombre${INSTITUTIONAL_DOMAIN}`;
+export const EMAIL_PROMPT = "Escribe tu correo";

@@ -12,15 +12,16 @@ import { useSession } from "../context/SessionContext";
 type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
 
 // Lo que se puede hacer en la app, con el color de su círculo.
-const FEATURES: { icon: IconName; label: string; color: string }[] = [
-  { icon: "search", label: "Descubre proyectos", color: AppColors.accent },
-  { icon: "edit", label: "Publica tu idea", color: AppColors.orange },
-  { icon: "groups", label: "Arma tu equipo", color: AppColors.primary },
-  { icon: "lightbulb-outline", label: "Muestra tu prototipo", color: AppColors.lilac },
+// Los cuatro bloques de Figma, con su título y su subtítulo.
+const FEATURES: { icon: IconName; label: string; hint: string; color: string }[] = [
+  { icon: "search", label: "Explora", hint: "Descubre ideas", color: AppColors.lilac },
+  { icon: "edit", label: "Crea", hint: "Propón ideas", color: AppColors.orange },
+  { icon: "groups", label: "Conecta", hint: "Encuentra personas", color: AppColors.primary },
+  { icon: "lightbulb-outline", label: "Aporta", hint: "Comparte talento", color: AppColors.orange },
 ];
 
 // La bienvenida a la comunidad, después de «¡Todo listo!» (Figma, «Bienvenida
-// a la comunidad»). Al tocar «Conecta para crear» se cierra la bienvenida y la
+// a la comunidad»). Al tocar «Explorar la comunidad» se cierra la bienvenida y la
 // app abre la cartelera.
 //
 // Figma pone una foto de estudiantes en el bloque morado; no hay foto propia en
@@ -53,11 +54,13 @@ export default function CommunityWelcomeScreen() {
               <MaterialIcons name={f.icon} size={AppTokens.iconSize} color={AppColors.white} />
             </View>
             <Text style={styles.featureLabel}>{f.label}</Text>
+            <Text style={styles.featureHint}>{f.hint}</Text>
           </View>
         ))}
       </View>
 
-      <PrimaryButton testID={CommunityWelcomeScreen.continueKey} label="Conecta para crear →" onPress={finishOnboarding} />
+      <Text style={styles.closing}>Una comunidad que impulsa ideas reales</Text>
+      <PrimaryButton testID={CommunityWelcomeScreen.continueKey} label="Explorar la comunidad" onPress={finishOnboarding} />
     </AuthScaffold>
   );
 }
@@ -84,5 +87,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  featureLabel: { ...AppTypography.small, color: AppColors.ink, textAlign: "center" },
+  featureLabel: { ...AppTypography.labelLarge, textAlign: "center" },
+  featureHint: { ...AppTypography.small, textAlign: "center" },
+  closing: { ...AppTypography.bodySmall, textAlign: "center", marginBottom: AppTokens.gapL },
 });
