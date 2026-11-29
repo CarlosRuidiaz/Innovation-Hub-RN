@@ -1,5 +1,6 @@
 import { registerApplicationLocal } from "@/src/features/application/di";
 import { registerAuthLocal } from "@/src/features/auth/di";
+import { registerBoardLocal } from "@/src/features/board/di";
 import { registerFollowLocal } from "@/src/features/follow/di";
 import { registerKoraLocal } from "@/src/features/kora/di";
 import { registerNotificationsLocal } from "@/src/features/notifications/di";
@@ -29,6 +30,7 @@ export function createLocalContainer(data: DummyData = new DummyData()): Contain
   registerPollLocal(c, data);
   registerKoraLocal(c, data);
   registerShowcaseLocal(c, data);
+  registerBoardLocal(c, data);
   registerNotificationsLocal(c, data);
 
   return c;

@@ -1,5 +1,6 @@
 import { registerApplication } from "@/src/features/application/di";
 import { registerAuth } from "@/src/features/auth/di";
+import { registerBoard } from "@/src/features/board/di";
 import { registerFollow } from "@/src/features/follow/di";
 import { registerKora } from "@/src/features/kora/di";
 import { registerNotifications } from "@/src/features/notifications/di";
@@ -34,6 +35,7 @@ export function createAppContainer(): Container {
   registerPoll(c, client);
   registerKora(c);
   registerShowcase(c, client);
+  registerBoard(c);
   registerNotifications(c, client);
 
   return c;

@@ -1,0 +1,149 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { Image } from "expo-image";
+import React, { useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { BoardItem } from "../../domain/entities/BoardItem";
+import { playAudio } from "../boardPickers";
+import { clock } from "./AudioRecorderSheet";
+
+type Props = {
+  item: BoardItem;
+  // Mantener presionado ofrece quitarlo.
+  onLongPress: () => void;
+  testID?: string;
+};
+
+// Una pieza del tablero: la nota con su titulo en una pildora y las lineas
+// como vinetas (Figma, «Notas importadas»), la imagen, o una fila con el
+// archivo, el audio (con su boton de reproducir) o el video.
+export function BoardItemView({ item, onLongPress, testID }: Props) {
+  const pending = item.id == null;
+  return (
+    <Pressable
+      testID={testID}
+      onLongPress={onLongPress}
+      accessibilityHint="Mantén presionado para quitarlo"
+      style={[styles.item, pending ? styles.pending : null]}
+    >
+      {item.kind === "note" ? (
+        <Note item={item} />
+      ) : item.kind === "image" ? (
+        <Image source={{ uri: item.uri }} contentFit="cover" style={styles.image} accessibilityLabel={item.title} />
+      ) : item.kind === "audio" ? (
+        <AudioRow item={item} />
+      ) : (
+        <FileRow item={item} />
+      )}
+      {pending ? <Text style={styles.pendingLabel}>Sin guardar</Text> : null}
+    </Pressable>
+  );
+}
+
+function Note({ item }: { item: BoardItem }) {
+  const lines = item.text.split("\n").filter((l) => l.trim().length > 0);
+  return (
+    <View style={styles.note}>
+      <View style={styles.noteTitle}>
+        <Text style={AppTypography.labelLarge}>{item.title}</Text>
+      </View>
+      {lines.map((line, i) => (
+        <Text key={i} style={styles.noteLine}>
+          • {line.trim()}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+function FileRow({ item }: { item: BoardItem }) {
+  const video = item.kind === "video";
+  return (
+    <View style={styles.row}>
+      <MaterialIcons name={video ? "videocam" : "description"} size={AppTokens.iconSizeSmall} color={AppColors.primary} />
+      <Text style={styles.rowText} numberOfLines={1}>
+        {item.title}
+      </Text>
+      {video && item.durationSec > 0 ? <Text style={AppTypography.counter}>{clock(item.durationSec)}</Text> : null}
+    </View>
+  );
+}
+
+function AudioRow({ item }: { item: BoardItem }) {
+  const [playing, setPlaying] = useState(false);
+  const stopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => stopRef.current?.(), []);
+
+  const toggle = () => {
+    if (playing) {
+      stopRef.current?.();
+      stopRef.current = null;
+      setPlaying(false);
+      return;
+    }
+    try {
+      stopRef.current = playAudio(item.uri);
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={playing ? "Detener audio" : "Reproducir audio"}
+        onPress={toggle}
+        style={styles.play}
+      >
+        <MaterialIcons name={playing ? "stop" : "play-arrow"} size={AppTokens.iconSizeSmall} color={AppColors.white} />
+      </Pressable>
+      <Text style={styles.rowText} numberOfLines={1}>
+        {item.title}
+      </Text>
+      <Text style={AppTypography.counter}>{clock(item.durationSec)}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  item: { marginBottom: AppTokens.gapM },
+  pending: { opacity: 0.85 },
+  pendingLabel: { ...AppTypography.small, color: AppColors.orange, marginTop: AppTokens.gapXs },
+  note: { gap: AppTokens.gapXs },
+  noteTitle: {
+    alignSelf: "flex-start",
+    paddingHorizontal: AppTokens.gapM,
+    paddingVertical: AppTokens.gapXs,
+    borderRadius: AppTokens.pillRadius,
+    borderWidth: AppTokens.borderWidth,
+    borderColor: AppColors.ink,
+    backgroundColor: AppColors.surface,
+    marginBottom: AppTokens.gapXs,
+  },
+  noteLine: { ...AppTypography.bodyLarge, lineHeight: 20 },
+  image: { width: "100%", aspectRatio: 4 / 3, borderRadius: AppTokens.dashedRadius, backgroundColor: AppColors.lavender },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: AppTokens.gapS,
+    paddingVertical: AppTokens.gapS,
+    paddingHorizontal: AppTokens.gapM,
+    borderRadius: AppTokens.fieldRadius,
+    borderWidth: AppTokens.hairline,
+    borderColor: AppColors.divider,
+    backgroundColor: AppColors.background,
+  },
+  rowText: { ...AppTypography.labelLarge, flex: 1, textDecorationLine: "underline" },
+  play: {
+    width: AppTokens.iconSize + AppTokens.gapS,
+    height: AppTokens.iconSize + AppTokens.gapS,
+    borderRadius: AppTokens.pillRadius,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColors.primary,
+  },
+});

@@ -40,6 +40,7 @@ import ProjectCommentsScreen from "../features/workspace/presentation/screens/Pr
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
 import ReplyCommentScreen from "../features/workspace/presentation/screens/ReplyCommentScreen";
 import TeamChatScreen from "../features/workspace/presentation/screens/TeamChatScreen";
+import BoardScreen from "../features/board/presentation/screens/BoardScreen";
 import WorkspaceScreen from "../features/workspace/presentation/screens/WorkspaceScreen";
 import { AppColors, AppTypography } from "../theme/tokens";
 import { BottomBar, HomeTabKeys } from "./BottomBar";
@@ -127,6 +128,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
           <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance", headerShown: false }} />
           <Stack.Screen name="TeamChat" component={TeamChatScreen} options={{ title: "Chat del equipo", headerShown: false }} />
+          <Stack.Screen name="Board" component={BoardScreen} options={{ title: "Tablero del equipo", headerShown: false }} />
           <Stack.Screen name="ProjectComments" component={ProjectCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
           <Stack.Screen name="ReplyComment" component={ReplyCommentScreen} options={{ title: "Responder", headerShown: false }} />
           <Stack.Screen name="ApplicantProfile" component={ApplicantProfileScreen} options={{ title: "Solicitante", headerShown: false }} />

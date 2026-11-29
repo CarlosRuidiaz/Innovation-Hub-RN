@@ -49,6 +49,8 @@ export type RootStackParamList = {
   PublishUpdate: { project: Project };
   // Se abren desde el espacio de trabajo.
   TeamChat: { project: Project };
+  // El tablero del equipo (T11), desde «Herramientas del equipo».
+  Board: { project: Project };
   ProjectComments: { project: Project };
   // T07: «Comentar la idea», la conversacion publica de un proyecto.
   IdeaComments: { project: Project };

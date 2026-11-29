@@ -28,6 +28,16 @@ export class LocalRows {
     return write;
   }
 
+  // Borra la fila con ese `_id`; si no existe, no pasa nada.
+  delete(id: string): Promise<void> {
+    const write = this.pending.catch(() => undefined).then(async () => {
+      const rows = await this.all();
+      await AsyncStorage.setItem(this.key, JSON.stringify(rows.filter((r) => r._id !== id)));
+    });
+    this.pending = write;
+    return write;
+  }
+
   private async all(): Promise<Row[]> {
     const text = await AsyncStorage.getItem(this.key);
     if (text == null) return [];
