@@ -277,10 +277,10 @@ export function useWorkspaceViewModel() {
       description: string;
       videoUrl?: string | null;
       milestoneId?: string | null;
-    }) => {
+    }): Promise<ProgressUpdate | null> => {
       const s = stateRef.current;
       const projectId = s.project?.id;
-      if (projectId == null || !canEnterOf(s)) return;
+      if (projectId == null || !canEnterOf(s)) return null;
 
       // Primero se marca el hito y despues se calcula el porcentaje, para que la
       // foto que se guarda en el avance ya lo incluya. Se llama al repositorio
@@ -292,7 +292,7 @@ export function useWorkspaceViewModel() {
       }
 
       const profile = stateRef.current.profile;
-      await repository.publishUpdate(
+      const created = await repository.publishUpdate(
         newProgressUpdate({
           projectId,
           authorId: profile?.id ?? "",
@@ -306,6 +306,7 @@ export function useWorkspaceViewModel() {
         }),
       );
       commit({ updates: await repository.getUpdates(projectId) });
+      return created;
     },
     [commit, repository],
   );

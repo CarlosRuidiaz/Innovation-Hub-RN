@@ -12,8 +12,35 @@ import { listOf } from "@/src/core/roble/rowFormat";
 describe("catalogos", () => {
   const data = new DummyData({ latencyMs: 0 });
 
-  it("tiene los mismos valores que Flutter, en el mismo orden", () => {
-    expect(skills).toEqual(["Diseño UX", "Desarrollo web", "Python", "Investigación", "Marketing", "Análisis de datos", "Gestión"]);
+  it("tiene la lista única de 17 habilidades de KORA, en el orden de la guía", () => {
+    expect(skills).toEqual([
+      "Diseño UX",
+      "Desarrollo web",
+      "Python",
+      "Análisis de datos",
+      "Investigación",
+      "Programación",
+      "Diseño",
+      "Tecnología",
+      "Innovación",
+      "Creatividad",
+      "Marketing",
+      "Comunicación",
+      "Liderazgo",
+      "Trabajo en equipo",
+      "Emprendimiento",
+      "Gestión",
+      "Gestión de proyectos",
+    ]);
+  });
+
+  it("conserva las siete habilidades de Flutter escritas igual", () => {
+    for (const s of ["Diseño UX", "Desarrollo web", "Python", "Investigación", "Marketing", "Análisis de datos", "Gestión"]) {
+      expect(skills).toContain(s);
+    }
+  });
+
+  it("tags y programas tienen los mismos valores que Flutter, en el mismo orden", () => {
     expect(tags).toEqual(["Educación", "Tutorías", "Sostenibilidad", "Social", "Comunidad", "Tecnología"]);
     expect(academicPrograms).toEqual(["Ing. de Sistemas", "Diseño Industrial", "Administración", "Arquitectura", "Psicología"]);
   });

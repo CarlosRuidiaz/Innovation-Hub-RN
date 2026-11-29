@@ -1,155 +1,487 @@
-import { RouteProp, useRoute } from "@react-navigation/native";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import * as ImagePicker from "expo-image-picker";
 import React, { useState } from "react";
-import { Keyboard, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { BackButton } from "@/src/core/components/BackButton";
 import { PrimaryButton } from "@/src/core/components/Buttons";
+import { SelectableChip } from "@/src/core/components/Pill";
 import { TextField } from "@/src/core/components/TextField";
-import { academicPrograms, skills as skillCatalog } from "@/src/core/catalogs";
+import {
+  academicPrograms,
+  departments,
+  graduationYears,
+  organizationSectors,
+  organizationTypes,
+  ProfileRoleKey,
+  profileRoles,
+  skills as skillCatalog,
+  workTenures,
+} from "@/src/core/catalogs";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
-import { ChoiceChip } from "../components/ChoiceChip";
-import { MIN_SEMESTER, SemesterStepper } from "../components/SemesterStepper";
-import { useSession } from "../context/SessionContext";
+import { AuthHeader } from "../components/AuthHeader";
+import { AuthScaffold, TextLink } from "../components/AuthScaffold";
+import { OptionButton } from "../components/OptionButton";
+import { SelectField } from "../components/SelectField";
+import { SignUpProfile, useSession } from "../context/SessionContext";
 
 const BIO_MAX_LENGTH = 200;
+const SEMESTERS = Array.from({ length: 12 }, (_, i) => i + 1);
+const LAST_STEP = 6;
 
-// Paso 2 de 2 del registro: el perfil del estudiante (`complete_profile_page.dart`).
+// Las respuestas del paso 3, según el rol. Cada clave es un campo de Figma.
+type Details = Record<string, string>;
+
+// El perfil por pasos (Figma, «Tarea 2 · Completar el perfil según el rol»):
+// 1 nombre, 2 rol, 3 lo que corresponde al rol, 4 habilidades, 5 información
+// adicional y 6 foto. Al terminar el paso 6 se crea la cuenta con todo junto,
+// credenciales incluidas: el perfil viaja en el `extra`, y `extra` solo se
+// manda al crearla. «¡Todo listo!» y la bienvenida a la comunidad ya son de la
+// app con sesión.
 //
-// Aqui se crea la cuenta con todo junto, credenciales incluidas: el perfil
-// viaja en el `extra`, y `extra` solo se manda al crearla.
-//
-// Programa y habilidades salen de los catalogos y no de texto libre: si cada
-// quien escribe su variante, el emparejamiento con los proyectos se rompe.
+// Las habilidades y la carrera salen de los catálogos y no de texto libre: si
+// cada quien escribe su variante, el emparejamiento con los proyectos se rompe.
 export default function CompleteProfileScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, "CompleteProfile">>();
+  const navigation = useNavigation();
   const session = useSession();
   const snackbar = useSnackbar();
 
+  const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [program, setProgram] = useState<string | null>(null);
-  const [semester, setSemester] = useState(MIN_SEMESTER);
-  const [bio, setBio] = useState("");
+  const [role, setRole] = useState<ProfileRoleKey | null>(null);
+  const [details, setDetails] = useState<Details>({});
+  const [semester, setSemester] = useState<number | null>(null);
   const [chosenSkills, setChosenSkills] = useState<string[]>([]);
+  const [bio, setBio] = useState("");
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
 
-  const profileComplete = program != null && chosenSkills.length > 0;
+  const setDetail = (key: string, value: string) => setDetails((d) => ({ ...d, [key]: value }));
+  const filled = (...keys: string[]) => keys.every((k) => (details[k] ?? "").trim().length > 0);
+
+  // Lo que pide cada rol en el paso 3 para poder seguir.
+  const roleStepDone = (() => {
+    switch (role) {
+      case "student":
+        return filled("program") && semester != null;
+      case "teacher":
+        return filled("department", "subjects");
+      case "worker":
+        return filled("company", "position", "tenure");
+      case "organization":
+        return filled("organization", "sector", "organizationType", "position");
+      case "graduate":
+        return filled("program", "graduationYear", "position");
+      default:
+        return false;
+    }
+  })();
+
+  const canContinue =
+    (step === 1 && name.trim().length > 0) ||
+    (step === 2 && role != null) ||
+    (step === 3 && roleStepDone) ||
+    (step === 4 && chosenSkills.length > 0) ||
+    step === 5 ||
+    step === LAST_STEP;
 
   const toggleSkill = (skill: string) =>
     setChosenSkills((current) => (current.includes(skill) ? current.filter((s) => s !== skill) : [...current, skill]));
 
-  const createAccount = async () => {
-    Keyboard.dismiss();
-    const problem = name.trim() ? null : "Escribe tu nombre";
-    setNameError(problem);
-    if (problem || program == null) return;
-    const created = await session.signUp(params.email, params.password, {
+  const back = () => (step === 1 ? navigation.goBack() : setStep(step - 1));
+
+  // Programa y semestre son los campos que ya lee Flutter: cada rol pone ahí
+  // lo que más se le parece (la carrera, el departamento, la empresa o la
+  // organización). El resto va en `roleDetails`.
+  const buildProfile = (): SignUpProfile => {
+    const program = (() => {
+      switch (role) {
+        case "teacher":
+          return details.department;
+        case "worker":
+          return details.company;
+        case "organization":
+          return details.organization;
+        default:
+          return details.program;
+      }
+    })();
+    const { program: _p, ...rest } = details;
+    return {
       name,
-      academicProgram: program,
-      semester,
+      academicProgram: (program ?? "").trim(),
+      semester: role === "student" && semester != null ? semester : 0,
       skills: [...chosenSkills],
       bio,
-    });
-    // Si se creo, la sesion queda abierta y la puerta de sesion cambia sola a
-    // la app, como el `Get.until` de Flutter.
+      role,
+      roleDetails: rest,
+      photoUri,
+    };
+  };
+
+  const createAccount = async () => {
+    Keyboard.dismiss();
+    const created = await session.signUp(params.email, params.password, buildProfile());
+    // Si se creo, la puerta de sesion abre la app en «¡Todo listo!».
     if (!created) snackbar(session.lastError(), { title: "Crear cuenta" });
   };
 
+  const next = () => {
+    if (!canContinue) return;
+    if (step === LAST_STEP) createAccount();
+    else setStep(step + 1);
+  };
+
+  const pickPhoto = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
+    if (!result.canceled && result.assets.length > 0) setPhotoUri(result.assets[0].uri);
+  };
+
   return (
-    <ScrollView testID={CompleteProfileScreen.key} style={styles.screen} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.step}>Paso 2 de 2</Text>
-      <Text style={styles.body}>Esto es lo que ven los demás de ti, y con esto te recomendamos proyectos.</Text>
-
-      <View style={styles.name}>
-        <TextField
-          testID={CompleteProfileScreen.nameFieldKey}
-          label="Nombre completo"
-          placeholder="Ej: Ana García"
-          autoCapitalize="words"
-          value={name}
-          onChangeText={setName}
-          error={nameError}
-        />
-      </View>
-
-      <View testID={CompleteProfileScreen.programFieldKey} style={styles.group}>
-        <Text style={styles.groupTitle}>Programa académico</Text>
-        <View style={styles.chips}>
-          {academicPrograms.map((p) => (
-            <ChoiceChip key={p} label={p} selected={program === p} selectedColor={AppColors.petrol} onPress={() => setProgram(p)} />
-          ))}
-        </View>
-      </View>
-
-      <View style={styles.semesterRow}>
-        <Text style={[styles.groupTitle, styles.semesterLabel]}>Semestre</Text>
-        <SemesterStepper testID={CompleteProfileScreen.semesterFieldKey} value={semester} onChange={setSemester} />
-      </View>
-
-      <View style={styles.bio}>
-        <TextField
-          testID={CompleteProfileScreen.bioFieldKey}
-          label="Sobre ti (opcional)"
-          placeholder="Una o dos líneas: qué te interesa, qué buscas."
-          multiline
-          numberOfLines={3}
-          maxLength={BIO_MAX_LENGTH}
-          value={bio}
-          onChangeText={setBio}
-        />
-      </View>
-
-      <View style={styles.group}>
-        <Text style={styles.groupTitle}>Tus habilidades</Text>
-        <View style={styles.chips}>
-          {skillCatalog.map((s) => (
-            <ChoiceChip
-              key={s}
-              testID={CompleteProfileScreen.skillChipKey(s)}
-              label={s}
-              selected={chosenSkills.includes(s)}
-              selectedColor={AppColors.persimmon}
-              onPress={() => toggleSkill(s)}
-            />
-          ))}
-        </View>
-      </View>
-
-      {!profileComplete ? (
-        <Text style={styles.hint}>
-          Elige tu programa y al menos una habilidad: sin eso no podemos mostrarte proyectos que te sirvan.
+    <AuthScaffold testID={CompleteProfileScreen.key} contentStyle={styles.content}>
+      <View style={styles.top}>
+        <BackButton round onPress={back} testID={CompleteProfileScreen.backButtonKey} />
+        <Text testID={CompleteProfileScreen.stepKey} style={styles.counter}>
+          Paso {step} de {LAST_STEP}
         </Text>
-      ) : null}
+      </View>
+
+      <View style={styles.body}>
+        {step === 1 ? (
+          <>
+            <AuthHeader centered title="¿Cómo te llamas?" subtitle="Ingresa tu nombre completo para comenzar" />
+            <TextField
+              testID={CompleteProfileScreen.nameFieldKey}
+              label="Nombre completo"
+              placeholder="Ej: Ana García"
+              autoCapitalize="words"
+              value={name}
+              onChangeText={setName}
+              onSubmitEditing={next}
+            />
+          </>
+        ) : null}
+
+        {step === 2 ? (
+          <>
+            <AuthHeader centered title="¿Cuál es tu rol?" subtitle="Selecciona la opción que mejor te describa" />
+            <View style={styles.options}>
+              {profileRoles.map((r) => (
+                <OptionButton
+                  key={r.key}
+                  testID={CompleteProfileScreen.roleKey(r.key)}
+                  label={r.label}
+                  selected={role === r.key}
+                  onPress={() => {
+                    if (role !== r.key) {
+                      setDetails({});
+                      setSemester(null);
+                    }
+                    setRole(r.key);
+                  }}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {step === 3 ? <RoleStep role={role} details={details} setDetail={setDetail} semester={semester} setSemester={setSemester} /> : null}
+
+        {step === 4 ? (
+          <>
+            <AuthHeader
+              centered
+              title="¿Cuáles son tus habilidades?"
+              subtitle="Selecciona las opciones que mejor te describen. Así te mostramos proyectos que buscan lo que sabes hacer."
+            />
+            <View style={styles.chips}>
+              {skillCatalog.map((s) => (
+                <SelectableChip
+                  key={s}
+                  testID={CompleteProfileScreen.skillChipKey(s)}
+                  label={s}
+                  selected={chosenSkills.includes(s)}
+                  onPress={() => toggleSkill(s)}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {step === 5 ? (
+          <>
+            <AuthHeader centered title="Información adicional" subtitle="Esto nos ayudará a personalizar tu experiencia" />
+            <TextInput
+              testID={CompleteProfileScreen.bioFieldKey}
+              accessibilityLabel="Información adicional"
+              placeholder="Cuéntanos algo más sobre ti (intereses, metas, etc...)"
+              placeholderTextColor={AppColors.muted}
+              selectionColor={AppColors.primary}
+              multiline
+              maxLength={BIO_MAX_LENGTH}
+              value={bio}
+              onChangeText={setBio}
+              textAlignVertical="top"
+              style={styles.bio}
+            />
+            <Text style={styles.bioCounter}>
+              {bio.length}/{BIO_MAX_LENGTH}
+            </Text>
+          </>
+        ) : null}
+
+        {step === 6 ? (
+          <>
+            <AuthHeader centered title="Agrega una foto de perfil" subtitle="Una foto hará que la comunidad te reconozca" />
+            <View style={styles.photoBlock}>
+              <Pressable
+                testID={CompleteProfileScreen.photoKey}
+                accessibilityRole="button"
+                accessibilityLabel={photoUri ? "Cambiar foto" : "Elegir foto"}
+                onPress={pickPhoto}
+                style={styles.photo}
+              >
+                {photoUri ? (
+                  <Image source={{ uri: photoUri }} style={styles.photoImage} />
+                ) : (
+                  <MaterialIcons name="person-outline" size={AppTokens.emptyIconSize} color={AppColors.primary} />
+                )}
+                <View style={styles.photoButton}>
+                  <MaterialIcons name={photoUri ? "check" : "photo-camera"} size={AppTokens.iconSizeSmall} color={AppColors.white} />
+                </View>
+              </Pressable>
+              <Pressable
+                testID={CompleteProfileScreen.uploadPhotoKey}
+                accessibilityRole="button"
+                onPress={pickPhoto}
+                style={styles.upload}
+              >
+                <Text style={styles.uploadLabel}>{photoUri ? "Cambiar foto" : "Subir foto"}</Text>
+              </Pressable>
+              {!photoUri ? (
+                <TextLink
+                  testID={CompleteProfileScreen.skipPhotoKey}
+                  label="Omitir por ahora"
+                  underline={false}
+                  onPress={createAccount}
+                  style={styles.skip}
+                />
+              ) : null}
+            </View>
+          </>
+        ) : null}
+      </View>
 
       <PrimaryButton
-        testID={CompleteProfileScreen.submitButtonKey}
-        label={session.isLoading ? "Creando cuenta..." : "Crear cuenta"}
-        onPress={session.isLoading || !profileComplete ? undefined : createAccount}
+        testID={step === LAST_STEP ? CompleteProfileScreen.submitButtonKey : CompleteProfileScreen.continueButtonKey}
+        label={step === LAST_STEP ? "Crear cuenta →" : "Continuar →"}
+        loading={session.isLoading}
+        onPress={canContinue ? next : undefined}
       />
-    </ScrollView>
+    </AuthScaffold>
   );
 }
 
+// El paso 3: lo que se pregunta depende del rol (Figma, «Perfil · 3 …»).
+function RoleStep({
+  role,
+  details,
+  setDetail,
+  semester,
+  setSemester,
+}: {
+  role: ProfileRoleKey | null;
+  details: Details;
+  setDetail: (key: string, value: string) => void;
+  semester: number | null;
+  setSemester: (s: number) => void;
+}) {
+  const subtitle = "Esta información nos permitirá personalizar tu experiencia";
+  const text = (key: string, label: string, placeholder: string) => (
+    <TextField
+      testID={CompleteProfileScreen.detailKey(key)}
+      label={label}
+      placeholder={placeholder}
+      value={details[key] ?? ""}
+      onChangeText={(v) => setDetail(key, v)}
+    />
+  );
+  const select = (key: string, label: string, placeholder: string, options: readonly string[]) => (
+    <SelectField
+      testID={CompleteProfileScreen.detailKey(key)}
+      label={label}
+      placeholder={placeholder}
+      value={details[key] || null}
+      options={options}
+      onChange={(v) => setDetail(key, v)}
+    />
+  );
+  const tiles = (key: string, label: string, options: readonly string[]) => (
+    <View style={styles.group}>
+      <Text style={AppTypography.labelLarge}>{label}</Text>
+      <View style={styles.tiles}>
+        {options.map((o) => (
+          <OptionButton
+            key={o}
+            shape="tile"
+            testID={CompleteProfileScreen.detailKey(`${key}-${o}`)}
+            label={o}
+            selected={details[key] === o}
+            onPress={() => setDetail(key, o)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+
+  switch (role) {
+    case "student":
+      return (
+        <>
+          <AuthHeader centered title="Conozcamos tu formación" subtitle={subtitle} />
+          <View style={styles.fields}>
+            {select("program", "¿Qué carrera estudias?", "Selecciona tu carrera", academicPrograms)}
+            <View style={styles.group}>
+              <Text style={AppTypography.labelLarge}>¿En qué semestre estás?</Text>
+              <View style={styles.semesters}>
+                {SEMESTERS.map((n) => (
+                  <OptionButton
+                    key={n}
+                    shape="cell"
+                    testID={CompleteProfileScreen.semesterKey(n)}
+                    label={String(n)}
+                    selected={semester === n}
+                    onPress={() => setSemester(n)}
+                  />
+                ))}
+              </View>
+            </View>
+          </View>
+        </>
+      );
+    case "teacher":
+      return (
+        <>
+          <AuthHeader centered title="Conozcamos tu perfil docente" subtitle={subtitle} />
+          <View style={styles.fields}>
+            {select("department", "¿En qué departamento impartes clases?", "Selecciona tu departamento", departments)}
+            {text("subjects", "¿Qué materias impartes o cuáles estás a cargo?", "Ej: Tipografía, Taller básico I, Portafolio...")}
+          </View>
+        </>
+      );
+    case "worker":
+      return (
+        <>
+          <AuthHeader centered title="Conozcamos tu experiencia laboral" subtitle={subtitle} />
+          <View style={styles.fields}>
+            {text("company", "¿Cuál es el nombre de tu empresa?", "Escribe el nombre de la empresa")}
+            {text("position", "¿Cuál es tu cargo?", "Escribe el nombre de tu cargo")}
+            {tiles("tenure", "¿Cuánto tiempo llevas en esta empresa?", workTenures)}
+          </View>
+        </>
+      );
+    case "organization":
+      return (
+        <>
+          <AuthHeader centered title="Conozcamos tu organización" subtitle={subtitle} />
+          <View style={styles.fields}>
+            {text("organization", "¿Cuál es el nombre de tu organización?", "Escribe el nombre de la empresa")}
+            {select("sector", "¿En qué sector se encuentra?", "Selecciona un sector", organizationSectors)}
+            {tiles("organizationType", "¿Cuál es el tipo de organización?", organizationTypes)}
+            {text("position", "¿Cuál es tu cargo?", "Escribe tu cargo")}
+          </View>
+        </>
+      );
+    case "graduate":
+      return (
+        <>
+          <AuthHeader centered title="Conozcamos tu trayectoria" subtitle={subtitle} />
+          <View style={styles.fields}>
+            {select("program", "¿Qué carrera estudiaste?", "Selecciona tu carrera", academicPrograms)}
+            {select("graduationYear", "¿En qué año te graduaste?", "Selecciona el año", graduationYears())}
+            {text("position", "¿Cuál es tu cargo?", "Escribe tu cargo")}
+          </View>
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
 CompleteProfileScreen.key = "CompleteProfilePage";
+CompleteProfileScreen.stepKey = "TextProfileStep";
+CompleteProfileScreen.backButtonKey = "ButtonProfileBack";
 CompleteProfileScreen.nameFieldKey = "TextFormFieldProfileName";
-CompleteProfileScreen.programFieldKey = "FieldProfileProgram";
-// El "-" y el "+" llevan `-remove` y `-add` detras de esta clave.
-CompleteProfileScreen.semesterFieldKey = "FieldProfileSemester";
+CompleteProfileScreen.roleKey = (role: string) => `OptionProfileRole-${role}`;
+CompleteProfileScreen.detailKey = (key: string) => `FieldProfileDetail-${key}`;
+CompleteProfileScreen.semesterKey = (n: number) => `OptionProfileSemester-${n}`;
 CompleteProfileScreen.bioFieldKey = "TextFormFieldProfileBio";
 CompleteProfileScreen.skillChipKey = (skill: string) => `ChipProfileSkill-${skill}`;
+CompleteProfileScreen.photoKey = "ButtonProfilePhoto";
+CompleteProfileScreen.uploadPhotoKey = "ButtonProfileUploadPhoto";
+CompleteProfileScreen.skipPhotoKey = "ButtonProfileSkipPhoto";
+CompleteProfileScreen.continueButtonKey = "ButtonProfileContinue";
 CompleteProfileScreen.submitButtonKey = "ButtonProfileSubmit";
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: AppColors.paper },
-  container: { padding: AppTokens.gapL },
-  step: { ...AppTypography.bodySmall },
-  body: { ...AppTypography.bodyMedium, marginTop: AppTokens.gapXs },
-  name: { marginTop: AppTokens.gapXl, marginBottom: AppTokens.gapL },
-  group: { marginBottom: AppTokens.gapL },
-  groupTitle: { ...AppTypography.bodyLarge, marginBottom: AppTokens.gapS },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
-  semesterRow: { flexDirection: "row", alignItems: "center", marginBottom: AppTokens.gapL },
-  semesterLabel: { flex: 1, marginBottom: 0 },
-  bio: { marginBottom: AppTokens.gapM },
-  hint: { ...AppTypography.bodySmall, marginBottom: AppTokens.gapM },
+  content: { justifyContent: "space-between" },
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  counter: AppTypography.small,
+  body: { flex: 1, paddingTop: AppTokens.gapL, paddingBottom: AppTokens.gapXl },
+  options: { gap: AppTokens.gapM },
+  fields: { gap: AppTokens.gapL },
+  group: { gap: AppTokens.gapS },
+  semesters: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.gapS },
+  tiles: { flexDirection: "row", gap: AppTokens.gapS },
+  chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: AppTokens.chipGap },
+  bio: {
+    ...AppTypography.bodyLarge,
+    minHeight: AppTokens.bioAreaHeight,
+    padding: AppTokens.fieldPadding,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    borderRadius: AppTokens.cardRadius,
+  },
+  bioCounter: { ...AppTypography.bodySmall, textAlign: "right", marginTop: AppTokens.gapXs },
+  photoBlock: { alignItems: "center", gap: AppTokens.gapL },
+  photo: {
+    width: AppTokens.photoSize,
+    height: AppTokens.photoSize,
+    borderRadius: AppTokens.photoSize / 2,
+    backgroundColor: AppColors.surface,
+    borderColor: AppColors.primary,
+    borderWidth: AppTokens.borderWidth,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  photoImage: { width: "100%", height: "100%", borderRadius: AppTokens.photoSize / 2 },
+  photoButton: {
+    position: "absolute",
+    bottom: 0,
+    alignSelf: "center",
+    width: AppTokens.photoButtonSize,
+    height: AppTokens.photoButtonSize,
+    borderRadius: AppTokens.photoButtonSize / 2,
+    backgroundColor: AppColors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ translateY: AppTokens.photoButtonSize / 2 }],
+  },
+  upload: {
+    alignSelf: "stretch",
+    height: AppTokens.fieldHeight,
+    marginTop: AppTokens.gapL,
+    borderRadius: AppTokens.pillRadius,
+    backgroundColor: AppColors.lavender,
+    borderColor: AppColors.ink,
+    borderWidth: AppTokens.borderWidth,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  uploadLabel: { ...AppTypography.labelLarge, color: AppColors.primary },
+  skip: { ...AppTypography.small, color: AppColors.accent },
 });

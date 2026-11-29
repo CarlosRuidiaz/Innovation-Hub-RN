@@ -15,6 +15,10 @@ export type SignUpProfile = {
   semester: number;
   skills: string[];
   bio?: string | null;
+  // KORA: el rol, las respuestas del paso 3 y la foto (opcionales).
+  role?: string | null;
+  roleDetails?: Record<string, string>;
+  photoUri?: string | null;
 };
 
 export type SessionViewModel = {
@@ -31,6 +35,14 @@ export type SessionViewModel = {
   clearError: () => void;
   login: (email: string, password: string) => Promise<boolean>;
   signUp: (email: string, password: string, profile: SignUpProfile) => Promise<boolean>;
+  // KORA: verdadero desde que se crea la cuenta hasta que se cierra la
+  // bienvenida a la comunidad. Mientras tanto la app abre «¡Todo listo!» en
+  // vez de la cartelera.
+  onboarding: boolean;
+  finishOnboarding: () => void;
+  // «Recuperar contraseña»: `true` si Roble aceptó mandar el enlace; si no,
+  // el motivo queda en `lastError()`.
+  requestPasswordReset: (email: string) => Promise<boolean>;
   logout: () => Promise<boolean>;
   currentUser: () => AppUser | null;
 };
@@ -51,6 +63,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<AppUser | null>(null);
   const [isLoading, setLoading] = useState(false);
   const [error, setErrorState] = useState("");
+  const [onboarding, setOnboarding] = useState(false);
 
   // Las acciones leen de aqui y no del estado: asi no se quedan con un valor
   // viejo entre renders.
@@ -139,6 +152,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return Promise.resolve(false);
       }
       const name = profile.name.trim();
+      // Antes de que llegue el usuario: la puerta de sesion abre la app ya
+      // sabiendo que toca la bienvenida.
+      setOnboarding(true);
       return run(() =>
         auth.signUp({
           email,
@@ -148,8 +164,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           semester: profile.semester,
           skills: profile.skills,
           bio: profile.bio,
+          role: profile.role,
+          roleDetails: profile.roleDetails,
+          photoUri: profile.photoUri,
         }),
-      );
+      ).then((created) => {
+        if (!created) setOnboarding(false);
+        return created;
+      });
     },
     [auth, invalid, run, setError],
   );
@@ -166,8 +188,32 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return false;
     } finally {
       setUser(null);
+      setOnboarding(false);
     }
   }, [auth, setError, setUser]);
+
+  const finishOnboarding = useCallback(() => setOnboarding(false), []);
+
+  const requestPasswordReset = useCallback(
+    async (email: string) => {
+      setError("");
+      if (!isInstitutionalEmail(email)) {
+        setError(NOT_INSTITUTIONAL);
+        return false;
+      }
+      setLoading(true);
+      try {
+        await auth.requestPasswordReset(email);
+        return true;
+      } catch (e) {
+        setError(e instanceof AuthFailure ? e.message : errorMessage(e));
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [auth, setError],
+  );
 
   // Estable: las pantallas la llaman en un efecto al montarse.
   const clearError = useCallback(() => setError(""), [setError]);
@@ -183,10 +229,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       clearError,
       login,
       signUp,
+      onboarding: onboarding && user != null,
+      finishOnboarding,
+      requestPasswordReset,
       logout,
       currentUser: () => userRef.current,
     }),
-    [ready, user, isLoading, error, clearError, login, signUp, logout],
+    [ready, user, isLoading, error, clearError, login, signUp, onboarding, finishOnboarding, requestPasswordReset, logout],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

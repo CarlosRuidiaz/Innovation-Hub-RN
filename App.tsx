@@ -17,6 +17,7 @@ import { SnackbarProvider } from "./src/core/feedback/SnackbarProvider";
 import { MissingConfigScreen } from "./src/core/roble/MissingConfigScreen";
 import { missingRobleConfig, useLocalData } from "./src/core/roble/robleConfig";
 import { SessionProvider, useSession } from "./src/features/auth/presentation/context/SessionContext";
+import KoraSplashScreen from "./src/features/auth/presentation/screens/SplashScreen";
 import { FollowsProvider } from "./src/features/follow/presentation/context/FollowsContext";
 import { ProfileProvider } from "./src/features/profile/presentation/context/ProfileContext";
 import { ProjectsProvider } from "./src/features/project/presentation/context/ProjectsContext";
@@ -135,12 +136,13 @@ export function AppRoot({ container }: { container?: Container }) {
   );
 }
 
-// El splash sigue hasta que se recupera la sesion guardada: asi la primera
-// pantalla ya sabe si va el login o la app.
+// El splash nativo se va con las fuentes listas; mientras se recupera la
+// sesion guardada se ve la carga de KORA. Asi la primera pantalla ya sabe si
+// va la bienvenida o la app.
 function Shell() {
   const { ready } = useSession();
   useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
-  return ready ? <RootNavigator /> : null;
+    SplashScreen.hide();
+  }, []);
+  return ready ? <RootNavigator /> : <KoraSplashScreen />;
 }

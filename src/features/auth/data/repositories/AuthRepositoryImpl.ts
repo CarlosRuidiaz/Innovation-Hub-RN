@@ -44,6 +44,10 @@ export class AuthRepositoryImpl implements AuthRepository {
     return this.guard(() => this.source.logout());
   }
 
+  requestPasswordReset(email: string) {
+    return this.guard(() => this.source.forgotPassword(email.trim()));
+  }
+
   private async guard<T>(action: () => Promise<T>): Promise<T> {
     try {
       return await action();

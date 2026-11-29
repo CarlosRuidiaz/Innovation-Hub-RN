@@ -1,11 +1,16 @@
 import { RouteProp, useFocusEffect, useRoute } from "@react-navigation/native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { BackButton } from "@/src/core/components/BackButton";
 import { PrimaryButton } from "@/src/core/components/Buttons";
+import { PillTabs } from "@/src/core/components/PillTabs";
+import { ScreenHeader } from "@/src/core/components/ScreenHeader";
 import { StageChip } from "@/src/core/components/StageChip";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { GalleryTab } from "../components/GalleryTab";
 import { ProgressBar } from "../components/ProgressBar";
 import { ProgressTab } from "../components/ProgressTab";
 import { SummaryTab } from "../components/SummaryTab";
@@ -13,14 +18,14 @@ import { TasksTab } from "../components/TasksTab";
 import { useWorkspaceViewModel } from "../viewmodels/useWorkspaceViewModel";
 import { WorkspaceViewModelProvider } from "../viewmodels/WorkspaceViewModelContext";
 
-const TABS = ["Resumen", "Avances", "Tareas"] as const;
+const TABS = ["Resumen", "Avances", "Tareas", "Galería"] as const;
 
 // El espacio de trabajo del proyecto: `workspace_page.dart`. El lugar privado
 // del equipo, distinto del detalle publico. Solo entran el lider y los
 // miembros aceptados.
 //
 // Las pestañas van dentro de la pantalla, sin otra libreria de navegacion: se
-// cambian tocando su titulo (en Flutter tambien se podia deslizar de lado).
+// cambian tocando su pildora.
 export default function WorkspaceScreen() {
   const { project } = useRoute<RouteProp<RootStackParamList, "Workspace">>().params;
   const vm = useWorkspaceViewModel();
@@ -52,26 +57,26 @@ export default function WorkspaceScreen() {
   if (!vm.hasData) {
     if (vm.failed) {
       return (
-        <View testID={WorkspaceScreen.key} style={styles.center}>
+        <Notice>
           <Text style={[AppTypography.bodyMedium, styles.centerText]}>No pudimos cargar el espacio de trabajo.</Text>
           <PrimaryButton testID={WorkspaceScreen.retryKey} label="Reintentar" onPress={() => open(project)} />
-        </View>
+        </Notice>
       );
     }
     return (
-      <View testID={WorkspaceScreen.key} style={styles.center}>
-        <ActivityIndicator testID={WorkspaceScreen.loadingKey} size="large" color={AppColors.persimmon} />
-      </View>
+      <Notice>
+        <ActivityIndicator testID={WorkspaceScreen.loadingKey} size="large" color={AppColors.primary} />
+      </Notice>
     );
   }
 
   if (!vm.canEnter) {
     return (
-      <View testID={WorkspaceScreen.key} style={styles.center}>
+      <Notice>
         <Text style={[AppTypography.bodyMedium, styles.centerText]}>
           No tienes acceso a este espacio de trabajo: es solo para el líder y los miembros aceptados.
         </Text>
-      </View>
+      </Notice>
     );
   }
 
@@ -81,44 +86,44 @@ export default function WorkspaceScreen() {
 
   return (
     <WorkspaceViewModelProvider value={vm}>
-      <View testID={WorkspaceScreen.key} style={styles.flex}>
-        <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <Text style={[AppTypography.headlineMedium, styles.flex]}>{current.title}</Text>
-            <StageChip stage={current.stage} />
-          </View>
+      <SafeAreaView edges={["top"]} testID={WorkspaceScreen.key} style={styles.screen}>
+        {/* En el Resumen la etapa ya sale en «Estado actual». */}
+        <ScreenHeader title={current.title} right={tab === 0 ? null : <StageChip stage={current.stage} filled />}>
           <View style={styles.progressRow}>
-            <Text style={AppTypography.bodyMedium}>
+            <Text style={AppTypography.blockLabel}>
               {total === 0 ? "Sin hitos todavía" : `Avance · ${vm.completedMilestones} de ${total} hitos`}
             </Text>
-            <Text style={AppTypography.titleMedium}>{`${vm.progressPercent} %`}</Text>
+            <Text style={AppTypography.itemTitle}>{`${vm.progressPercent}%`}</Text>
           </View>
           <ProgressBar percent={vm.progressPercent} />
-        </View>
+        </ScreenHeader>
 
-        <View style={styles.tabBar} accessibilityRole="tablist">
-          {TABS.map((label, i) => (
-            <Pressable
-              key={label}
-              testID={WorkspaceScreen.tabKey(i)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === i }}
-              onPress={() => setTab(i)}
-              style={styles.tab}
-            >
-              <Text style={tab === i ? AppTypography.tab : AppTypography.tabUnselected}>{label}</Text>
-              {tab === i ? <View style={styles.indicator} /> : null}
-            </Pressable>
-          ))}
-        </View>
+        <PillTabs
+          tabs={TABS.map((label, i) => ({ label, testID: WorkspaceScreen.tabKey(i) }))}
+          selected={tab}
+          onSelect={setTab}
+        />
 
         <View style={styles.flex}>
           {tab === 0 ? <SummaryTab /> : null}
           {tab === 1 ? <ProgressTab /> : null}
           {tab === 2 ? <TasksTab /> : null}
+          {tab === 3 ? <GalleryTab /> : null}
         </View>
-      </View>
+      </SafeAreaView>
     </WorkspaceViewModelProvider>
+  );
+}
+
+// La pantalla sin equipo que mostrar: cargando, fallo o sin permiso.
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <SafeAreaView edges={["top"]} testID={WorkspaceScreen.key} style={styles.screen}>
+      <View style={styles.back}>
+        <BackButton round />
+      </View>
+      <View style={styles.center}>{children}</View>
+    </SafeAreaView>
   );
 }
 
@@ -129,29 +134,9 @@ WorkspaceScreen.tabKey = (index: number) => `WorkspacePage.tab.${index}`;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.gapL, gap: AppTokens.gapM },
+  screen: { flex: 1, backgroundColor: AppColors.background },
+  back: { alignSelf: "flex-start", paddingHorizontal: AppTokens.screenPadding, paddingTop: AppTokens.gapL },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: AppTokens.screenPadding, gap: AppTokens.gapM },
   centerText: { textAlign: "center" },
-  header: { paddingHorizontal: AppTokens.gapL, paddingTop: AppTokens.gapL, paddingBottom: AppTokens.gapS },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
-  progressRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: AppTokens.gapM,
-    marginBottom: AppTokens.gapS,
-  },
-  tabBar: {
-    flexDirection: "row",
-    borderBottomWidth: AppTokens.tabDividerHeight,
-    borderBottomColor: AppColors.ink,
-  },
-  tab: { flex: 1, height: AppTokens.tabHeight, alignItems: "center", justifyContent: "center" },
-  indicator: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: AppTokens.tabIndicatorHeight,
-    backgroundColor: AppColors.persimmon,
-  },
+  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 });

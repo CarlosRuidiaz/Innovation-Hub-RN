@@ -19,6 +19,13 @@ export type SignUpData = {
   skills: string[];
   // Opcional: el perfil vale sin ella.
   bio?: string | null;
+  // KORA: el rol del paso 2 (`ProfileRoleKey`) y las respuestas del paso 3
+  // que no caben en programa y semestre (cargo, empresa, materias…). Opcionales:
+  // una cuenta de Flutter no los trae.
+  role?: string | null;
+  roleDetails?: Record<string, string>;
+  // La foto del paso 6, si se eligió una.
+  photoUri?: string | null;
 };
 
 // El enunciado pide credenciales institucionales: solo correos de la

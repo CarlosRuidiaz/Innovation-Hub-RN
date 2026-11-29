@@ -6,10 +6,16 @@ import { StyleSheet, View } from "react-native";
 import { BackButton } from "../core/components/BackButton";
 import ApplicationStatusScreen from "../features/application/presentation/screens/ApplicationStatusScreen";
 import { useSession } from "../features/auth/presentation/context/SessionContext";
+import CommunityWelcomeScreen from "../features/auth/presentation/screens/CommunityWelcomeScreen";
 import CompleteProfileScreen from "../features/auth/presentation/screens/CompleteProfileScreen";
 import LoginScreen from "../features/auth/presentation/screens/LoginScreen";
+import ProfileReadyScreen from "../features/auth/presentation/screens/ProfileReadyScreen";
+import RecoverPasswordScreen from "../features/auth/presentation/screens/RecoverPasswordScreen";
 import SignupScreen from "../features/auth/presentation/screens/SignupScreen";
+import WelcomeScreen from "../features/auth/presentation/screens/WelcomeScreen";
+import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
+import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
 import NotificationsScreen from "../features/notifications/presentation/screens/NotificationsScreen";
 import CreatePollScreen from "../features/poll/presentation/screens/CreatePollScreen";
@@ -24,7 +30,10 @@ import ProjectDetailScreen from "../features/project/presentation/screens/Projec
 import ProjectFiltersScreen from "../features/project/presentation/screens/ProjectFiltersScreen";
 import PrototypeFeedbackScreen from "../features/showcase/presentation/screens/PrototypeFeedbackScreen";
 import ShowcaseScreen from "../features/showcase/presentation/screens/ShowcaseScreen";
+import ProjectCommentsScreen from "../features/workspace/presentation/screens/ProjectCommentsScreen";
 import PublishUpdateScreen from "../features/workspace/presentation/screens/PublishUpdateScreen";
+import ReplyCommentScreen from "../features/workspace/presentation/screens/ReplyCommentScreen";
+import TeamChatScreen from "../features/workspace/presentation/screens/TeamChatScreen";
 import WorkspaceScreen from "../features/workspace/presentation/screens/WorkspaceScreen";
 import { AppColors, AppTypography } from "../theme/tokens";
 import { BottomBar, HomeTabKeys } from "./BottomBar";
@@ -67,8 +76,9 @@ function Tabs() {
         tabBar={(props) => <BottomBar {...props} />}
         screenOptions={{ ...headerLook, sceneStyle: { backgroundColor: AppColors.paper } }}
       >
-        <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Innovation Hub" }} />
-        <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos" }} />
+        {/* El inicio pinta su propia cabecera: la K de KORA y las pestañas en píldora. */}
+        <Tab.Screen name="Home" component={CarteleraScreen} options={{ title: "Inicio", headerShown: false }} />
+        <Tab.Screen name="MyProjects" component={MyProjectsScreen} options={{ title: "Mis proyectos", headerShown: false }} />
         <Tab.Screen name="Create" component={NoScreen} />
         <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: "Notificaciones" }} />
         {/* Mi Perfil pinta su propia cabecera: el titulo y el engranaje de Ajustes. */}
@@ -86,20 +96,33 @@ function Tabs() {
 // pagina en Flutter; la vitrina y el prototipo pintan su propia cabecera, como
 // alla.
 export default function RootNavigator() {
-  const { isLogged } = useSession();
+  const { isLogged, onboarding } = useSession();
   return (
     <Stack.Navigator screenOptions={stackOptions}>
       {isLogged ? (
         <>
+          {/* Recien creada la cuenta, la app abre en «¡Todo listo!». Al cerrar
+              la bienvenida, `onboarding` se apaga y las dos rutas se van. */}
+          {onboarding ? (
+            <>
+              <Stack.Screen name="ProfileReady" component={ProfileReadyScreen} options={{ headerShown: false }} />
+              <Stack.Screen name="CommunityWelcome" component={CommunityWelcomeScreen} options={{ headerShown: false }} />
+            </>
+          ) : null}
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={({ route }) => ({ title: route.params.project.title })} />
           <Stack.Screen name="CreateIdea" component={CreateIdeaScreen} options={{ title: "Nueva idea de proyecto" }} />
           <Stack.Screen name="IdeaPublished" component={IdeaPublishedScreen} options={{ title: "Idea publicada" }} />
           <Stack.Screen name="ApplicationStatus" component={ApplicationStatusScreen} options={{ title: "Mi postulación" }} />
-          <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes" }} />
-          <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros" }} />
-          <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title })} />
-          <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance" }} />
+          <Stack.Screen name="Applicants" component={ApplicantsScreen} options={{ title: "Gestión de postulantes", headerShown: false }} />
+          <Stack.Screen name="ProjectFilters" component={ProjectFiltersScreen} options={{ title: "Filtros", headerShown: false }} />
+          <Stack.Screen name="Workspace" component={WorkspaceScreen} options={({ route }) => ({ title: route.params.project.title, headerShown: false })} />
+          <Stack.Screen name="PublishUpdate" component={PublishUpdateScreen} options={{ title: "Publicar avance", headerShown: false }} />
+          <Stack.Screen name="TeamChat" component={TeamChatScreen} options={{ title: "Chat del equipo", headerShown: false }} />
+          <Stack.Screen name="ProjectComments" component={ProjectCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
+          <Stack.Screen name="ReplyComment" component={ReplyCommentScreen} options={{ title: "Responder", headerShown: false }} />
+          <Stack.Screen name="ApplicantProfile" component={ApplicantProfileScreen} options={{ title: "Solicitante", headerShown: false }} />
+          <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
           <Stack.Screen name="CreatePoll" component={CreatePollScreen} options={{ title: "Crear Encuesta" }} />
@@ -109,9 +132,11 @@ export default function RootNavigator() {
         </>
       ) : (
         <>
+          <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Signup" component={SignupScreen} options={{ title: "Crear cuenta" }} />
-          <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} options={{ title: "Completa tu perfil" }} />
+          <Stack.Screen name="Signup" component={SignupScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="RecoverPassword" component={RecoverPasswordScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} options={{ headerShown: false }} />
         </>
       )}
     </Stack.Navigator>

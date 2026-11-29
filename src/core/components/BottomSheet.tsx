@@ -23,9 +23,11 @@ type Props = {
   message?: string;
   children?: React.ReactNode;
   testID?: string;
+  // La confirmacion de KORA: la barrita arriba y el texto a la izquierda.
+  confirmation?: boolean;
 };
 
-export function BottomSheet({ visible, onDismiss, title, message, children, testID }: Props) {
+export function BottomSheet({ visible, onDismiss, title, message, children, testID, confirmation = false }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onDismiss}>
@@ -33,8 +35,9 @@ export function BottomSheet({ visible, onDismiss, title, message, children, test
         <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onDismiss} accessibilityLabel="Cerrar" />
         <View testID={testID} style={[styles.sheet, { paddingBottom: AppTokens.gapXl + insets.bottom }]}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            {title ? <Text style={styles.title}>{title}</Text> : null}
-            {message ? <Text style={styles.message}>{message}</Text> : null}
+            {confirmation ? <View style={styles.handle} /> : null}
+            {title ? <Text style={[styles.title, confirmation ? styles.left : null]}>{title}</Text> : null}
+            {message ? <Text style={[styles.message, confirmation ? styles.left : null]}>{message}</Text> : null}
             {children}
           </ScrollView>
         </View>
@@ -56,7 +59,16 @@ const styles = StyleSheet.create({
     paddingTop: AppTokens.gapXl,
     maxHeight: "90%",
   },
-  content: { gap: AppTokens.gapS },
+  // La lista recorta lo que se sale: se deja lugar para la sombra dura.
+  content: { gap: AppTokens.gapS, paddingRight: AppTokens.shadowOffset, paddingBottom: AppTokens.shadowOffset },
+  handle: {
+    width: AppTokens.sheetHandleWidth,
+    height: AppTokens.sheetHandleHeight,
+    marginBottom: AppTokens.gapS,
+    backgroundColor: AppColors.muted,
+    borderRadius: AppTokens.pillRadius,
+  },
+  left: { textAlign: "left" },
   title: { ...AppTypography.titleLarge, textAlign: "center", marginBottom: AppTokens.gapXs },
   message: { ...AppTypography.bodyMedium, textAlign: "center", marginBottom: AppTokens.gapL },
 });

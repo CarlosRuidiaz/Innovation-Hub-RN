@@ -12,6 +12,7 @@ export function LeaveProjectSheet({ visible, onDismiss }: { visible: boolean; on
   const vm = useWorkspace();
   const navigation = useNavigation();
   const { refresh: refreshProjects } = useProjects();
+  const members = vm.project == null ? 0 : Math.max(vm.project.currentMembers - 1, 0);
 
   const confirm = async () => {
     let left: boolean;
@@ -35,10 +36,11 @@ export function LeaveProjectSheet({ visible, onDismiss }: { visible: boolean; on
       visible={visible}
       onDismiss={onDismiss}
       title="¿Salir del proyecto?"
-      message="Dejarás el equipo y ya no verás su espacio de trabajo. Podrás volver a postularte mientras el reclutamiento siga abierto."
+      message={`Dejarás de ver el espacio de trabajo y el equipo quedará en ${members} de ${vm.project?.maxMembers ?? 0} miembros. Puedes volver a postularte si el reclutamiento sigue abierto.`}
+      confirmation
     >
       <PrimaryButton testID={LeaveProjectSheet.confirmKey} label="Sí, salir del proyecto" onPress={confirm} />
-      <SecondaryButton testID={LeaveProjectSheet.stayKey} label="Quedarme" onPress={onDismiss} />
+      <SecondaryButton testID={LeaveProjectSheet.stayKey} label="Volver" onPress={onDismiss} />
     </BottomSheet>
   );
 }

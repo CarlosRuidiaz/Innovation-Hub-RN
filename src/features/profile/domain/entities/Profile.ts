@@ -12,7 +12,15 @@ export type Profile = {
   skills: string[];
   // Presentacion corta. Opcional: no cuenta para `isComplete`.
   bio: string | null;
+  // KORA: el rol del registro («student», «teacher»…). `null` en las cuentas
+  // de Flutter, que son de estudiantes.
+  role?: string | null;
+  // KORA: la foto elegida en el registro, si hay.
+  photoUri?: string | null;
 };
 
+// Solo un estudiante tiene semestre: los demás roles cuentan sin él.
+export const isStudent = (p: Profile) => p.role == null || p.role === "student";
+
 export const isComplete = (p: Profile) =>
-  p.fullName.length > 0 && p.academicProgram.length > 0 && p.semester > 0 && p.skills.length > 0;
+  p.fullName.length > 0 && p.academicProgram.length > 0 && (!isStudent(p) || p.semester > 0) && p.skills.length > 0;

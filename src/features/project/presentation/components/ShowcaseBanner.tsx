@@ -8,7 +8,7 @@ import { useProjects } from "@/src/features/project/presentation/context/Project
 import { AppColors, AppFonts, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // El banner que lleva a la vitrina de prototipos. Reemplaza a
-// `showcase_banner.dart`: la tarjeta de papel en petrol, con su borde y su
+// `showcase_banner.dart`: la tarjeta `primary` de KORA, con su borde y su
 // sombra dura. Cuenta los proyectos en etapa Prototipo, que son los de la vitrina.
 export function ShowcaseBanner() {
   const navigation = useNavigation();
@@ -19,7 +19,7 @@ export function ShowcaseBanner() {
   return (
     <PaperCard
       testID={ShowcaseBanner.key}
-      background={AppColors.petrol}
+      background={AppColors.primary}
       margin={styles.margin}
       accessibilityLabel="Ir a la vitrina de prototipos"
       onPress={() => navigation.navigate("Showcase")}

@@ -31,6 +31,7 @@ export function RemoveMemberSheet({ member, onDismiss }: { member: TeamMember | 
       testID={RemoveMemberSheet.key}
       visible={member != null}
       onDismiss={onDismiss}
+      confirmation
       title={`¿Remover a ${member?.name ?? ""}?`}
       message="Saldrá del equipo y perderá el acceso al espacio de trabajo. No podrá volver a postularse a este proyecto."
     >

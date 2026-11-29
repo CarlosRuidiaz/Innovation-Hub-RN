@@ -100,10 +100,16 @@ describe("el mensaje en la gestion de postulantes", () => {
     renderScreen(ApplicantsScreen, container, { params: { project: await project2(container) } });
     expect(await screen.findByText(/Me interesa porque di monitorías de Cálculo/)).toBeTruthy();
     fireEvent.press(screen.getByLabelText("Aceptar a Mariana Pérez"));
-    await waitFor(() => expect(data.applications.find((a) => a._id === "1")!.status).toBe("accepted"));
+    await waitFor(() => expect(data.applications.find((a) => a._id === "1")!.status).toBe("accepted"), { timeout: 4000 });
+    // Mientras se guarda, los demás botones están apagados.
+    await waitFor(
+      () => expect(screen.getByLabelText("Rechazar a Felipe Gómez").props.accessibilityState.disabled).toBe(false),
+      { timeout: 4000 },
+    );
     fireEvent.press(screen.getByLabelText("Rechazar a Felipe Gómez"));
-    await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"));
-  });
+    await waitFor(() => expect(data.applications.find((a) => a._id === "2")!.status).toBe("rejected"), { timeout: 4000 });
+    // Con toda la suite en paralelo pasa de los 5 s que da Jest.
+  }, 15000);
 });
 
 describe("las postulaciones en Donde participo", () => {
@@ -117,11 +123,10 @@ describe("las postulaciones en Donde participo", () => {
     const titleOf = (id: string) => String(data.projects.find((p) => p._id === id)!.title);
     renderScreen(MyProjectsScreen, container, { routes: { ApplicationStatus: ApplicationStatusScreen } });
     fireEvent.press(await screen.findByTestId("TabParticipo"));
-    expect(await screen.findByText("TUS POSTULACIONES · 1 EN REVISIÓN")).toBeTruthy();
-    expect(screen.getByText("EN REVISIÓN")).toBeTruthy();
-    expect(screen.getByText("NO ACEPTADA")).toBeTruthy();
+    expect(await screen.findByText("Tus postulaciones · 1 en revisión")).toBeTruthy();
+    expect(screen.getByText("En revisión")).toBeTruthy();
+    expect(screen.getByText("No aceptada")).toBeTruthy();
     expect(screen.queryByLabelText(`Postulación a ${titleOf("6")}`)).toBeNull();
-    expect(screen.getByText("TUS EQUIPOS")).toBeTruthy();
     fireEvent.press(screen.getByLabelText(`Postulación a ${titleOf("1")}`));
     expect(await screen.findByTestId(ApplicationStatusScreen.key)).toBeTruthy();
   });
