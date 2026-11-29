@@ -4,6 +4,8 @@ import { Row } from "@/src/core/roble/guard";
 // (`IAuthenticationSource` de Flutter). Devuelve el usuario tal como llega;
 // convertirlo es del repositorio.
 export interface AuthDataSource {
+  // De quien es la sesion cargada en el dispositivo, sin ir al servidor.
+  readonly currentUserId: string | null;
   restoreSession(): Promise<boolean>;
   currentUser(): Promise<Row>;
   login(email: string, password: string): Promise<Row>;

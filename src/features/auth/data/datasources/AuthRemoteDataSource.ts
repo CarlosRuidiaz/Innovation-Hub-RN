@@ -7,6 +7,10 @@ import { AuthDataSource } from "./AuthDataSource";
 export class AuthRemoteDataSource implements AuthDataSource {
   constructor(private readonly client: RobleClient) {}
 
+  get currentUserId() {
+    return this.client.currentUserId;
+  }
+
   restoreSession() {
     return this.client.db.restoreSession();
   }

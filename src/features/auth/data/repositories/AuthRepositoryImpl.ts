@@ -1,5 +1,7 @@
+import { AccountStore } from "@/src/core/data/AccountStore";
 import { ProfilePhotoStore } from "@/src/core/data/ProfilePhotoStore";
 import { errorMessage } from "@/src/core/roble/errorMessage";
+import { isOfflineError, Row } from "@/src/core/roble/guard";
 import { AuthFailure } from "../../domain/AuthFailure";
 import { AppUser, SignUpData } from "../../domain/entities/AppUser";
 import { AuthRepository } from "../../domain/repositories/AuthRepository";
@@ -12,21 +14,39 @@ export class AuthRepositoryImpl implements AuthRepository {
   constructor(
     private readonly source: AuthDataSource,
     private readonly photos: ProfilePhotoStore | null = null,
+    private readonly accounts: AccountStore | null = null,
   ) {}
 
   onSessionExpired(listener: () => void) {
     return this.source.onSessionExpired(listener);
   }
 
+  // Sin internet no se puede validar la sesion: se entra con la cuenta guardada
+  // en el dispositivo, si es la misma. Al volver la conexion, si la sesion ya
+  // no vale, Roble lo dice en la primera peticion y se vuelve a entrar.
   restoreSession(): Promise<AppUser | null> {
     return this.guard(async () => {
-      if (!(await this.source.restoreSession())) return null;
-      return AccountMapper.toUser(await this.source.currentUser());
+      try {
+        if (!(await this.source.restoreSession())) {
+          await this.accounts?.clear();
+          return null;
+        }
+        return await this.remember(await this.source.currentUser());
+      } catch (e) {
+        const saved = isOfflineError(e) ? await this.accounts?.get(this.source.currentUserId) : null;
+        if (!saved) throw e;
+        return AccountMapper.toUser(saved);
+      }
     });
   }
 
+  private async remember(row: Row): Promise<AppUser> {
+    await this.accounts?.save(row);
+    return AccountMapper.toUser(row);
+  }
+
   login(email: string, password: string) {
-    return this.guard(async () => AccountMapper.toUser(await this.source.login(email.trim(), password)));
+    return this.guard(async () => this.remember(await this.source.login(email.trim(), password)));
   }
 
   // Todo junto, credenciales y perfil: el perfil viaja en `extra`, y `extra`
@@ -40,7 +60,7 @@ export class AuthRepositoryImpl implements AuthRepository {
         name: data.name.trim(),
         extra: AccountMapper.toExtra(data),
       });
-      const created = AccountMapper.toUser(user);
+      const created = await this.remember(user);
       // La foto se queda en este dispositivo; si no se puede guardar, la cuenta
       // igual queda creada.
       if (data.photoUri && created.userId) await this.photos?.save(created.userId, data.photoUri).catch(() => undefined);
@@ -49,7 +69,11 @@ export class AuthRepositoryImpl implements AuthRepository {
   }
 
   logout() {
-    return this.guard(() => this.source.logout());
+    return this.guard(async () => {
+      // Antes de ir al servidor: aunque falle, sin internet ya no se entra.
+      await this.accounts?.clear();
+      await this.source.logout();
+    });
   }
 
   requestPasswordReset(email: string) {
