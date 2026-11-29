@@ -54,6 +54,8 @@ npm run start:local         # sin servidor, datos en memoria
 
 **Después de cada `git pull` o de cambiar de rama, corre `npm install`.** Las tareas del diseño KORA agregan paquetes: T02 cambió las fuentes (Sora en lugar de Archivo), T03 agrega `expo-linear-gradient` y T09, `expo-image-picker`. Sin `npm install`, la app no arranca o no encuentra las fuentes.
 
+**En el celular (Expo Go):** el proyecto usa **Expo SDK 57**, y la Expo Go de Play Store es la más nueva (SDK 58): con ella sale «Project is incompatible with this version of Expo Go». Hay que instalar la APK de Expo Go para SDK 57 desde <https://expo.dev/go?sdkVersion=57&platform=android&device=true> (permite instalar apps de origen desconocido). Después, con el celular y el computador en la misma Wi-Fi, corre `npm run start:local` (o `npm start` para Roble) y escanea el QR con Expo Go. Si la red no deja conectar (pasa en la de la universidad), conecta el celular por USB con la depuración activada, instala las *Android SDK Platform-Tools* (`adb`), corre `adb reverse tcp:8081 tcp:8081`, arranca con `npx expo start --localhost` y pulsa `a`; o usa `npx expo start --tunnel`. Para ver cambios después de un `git pull`, basta con pulsar `r` en la terminal de Expo; si reinicias Metro, vuelve a abrir el proyecto desde el QR o desde «Recently opened» en Expo Go.
+
 Pruebas y calidad (GitHub Actions las corre en cada push):
 
 ```bash
