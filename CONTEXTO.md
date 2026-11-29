@@ -131,6 +131,11 @@ Formato:
 - Falta: revisión del equipo, completar el nombre de Teffx410 y hacer merge.
 - Para retomar: los valores de la guía se midieron en Figma, zona NEGRO de «Prototipo integrado 2». Si Figma cambia, actualiza la guía en la misma rama del cambio.
 
+#### Fix · Detalle y nombre del líder (Claudia Elias, `fix/detalle-y-lider`, 2026-11-28)
+- Hecho: nombre del líder con «(Líder)», portada del detalle como en Figma y prueba de que el nombre del proyecto sale una sola vez. Revisado en web con datos en memoria; `typecheck` y `lint` en verde; `test:ci` con 535 de 536 pruebas (la que falla también falla en `main`, ver 6.2).
+- Falta: crear `project_leaders` en Roble, probarlo con dos cuentas y en un teléfono; pull request y merge.
+- Para retomar: `LeaderRepositoryImpl`, `useProjectCover` y `DetailHeader`.
+
 #### T02 · Tokens y tema KORA (Juan Diego Rojas, `feat/kora-tokens`, 2026-11-28)
 - Hecho: `src/theme/tokens.ts` con la paleta KORA (`background`, `surface`, `ink`, `muted`, `primary`, `accent`, `lilac`, `orange`, `lavender`, `divider`, velo al 35 %), los seis colores de etapa, los radios (`cardRadius` 20, `fieldRadius` 15, `sheetRadius` 24, `dialogRadius` 18, `dashedRadius` 14, `coverRadius` 24), bordes, medidas de la sección 4 de la guía y la tabla de tipografía (nuevos `screenTitle`, `sectionTitle` y `small`). `src/theme/theme.ts` arma el tema de Paper con esos colores. `App.tsx` carga Sora (400 a 800) y Fraunces; se quitó Archivo. `typecheck`, `lint` y `test:ci` en verde.
 - Falta: revisión y merge. No hay capturas contra Figma porque los componentes todavía tienen la forma vieja.
@@ -142,6 +147,8 @@ Cosas que se encontraron al juntar el trabajo de varias tareas y que le correspo
 
 | Qué pasa | Le toca a | Solución propuesta |
 | --- | --- | --- |
+| «marca las que coinciden…» de `KoraPostulacion.test.tsx` falla en local con toda la suite en paralelo, también en `main` (`7dd0854`); sola pasa | T07 (Teffx410) | Probable: se toca «Postularme» antes de que el perfil y la postulación terminen de cargar. Esperar a que estén listos antes de tocar |
+| Falta crear en Roble la tabla `project_leaders` (nombre del líder). Sin ella el nombre solo aparece si el líder ya escribió algo en la app | Claudia Elias | Crearla con [`docs/tablas-roble.md`](docs/tablas-roble.md) y que cada líder abra la app una vez |
 | La foto del perfil (T05) se guarda como ruta local en la cuenta de Roble: no sirve en otro dispositivo. En el navegador la ruta puede traer la imagen completa y hacer pesado el registro (deducido del código, sin probar) | T05 | Guardarla solo en el dispositivo, como las fotos de T09 (`LocalRows`), hasta conectar un bucket en Roble |
 | Hay dos pestañas en píldora: `TabButton` de la cartelera (38 de alto) y `PillTabs` de `core/components` (35) | T06 | Usar `PillTabs` en el inicio |
 | `TypeTile` sigue con el radio 4 de «Cartelera»; en Figma es redondeado | T06 o T14 | Cambiar el radio en `core/components` |
@@ -155,6 +162,8 @@ Lo que otros deben saber de un cambio ya hecho. Quien ya lo tuvo en cuenta puede
 
 | Para | Aviso | De |
 | --- | --- | --- |
+| T08 | La portada del detalle usa las fotos que `useSaveIdeaPhotos` deja en la Galería (`updateId` vacío y el título de la idea). Si cambia esa forma, cambien `useProjectCover`. Al integrar `main` en `RootNavigator.tsx`, conserven `headerShown: false` en `ProjectDetail`: sin eso el nombre sale dos veces, y `TituloDelDetalle.test.tsx` lo detecta | Fix del detalle |
+| Todos | `ProjectsContext`, el detalle y el workspace piden `TOKENS.LeaderRepo`: una prueba con un `Container` propio que los use debe registrarlo | Fix del detalle |
 | Todos | T12 cambia `RootNavigator.tsx`, `types.ts`, `tokens.ts`, `core/di`, `SettingsScreen.tsx`, `TeamTools.tsx` y la configuración de Jest (`package.json` y `jest.setupAfterEnv.ts`). Integren `main` en sus ramas | T12 |
 | Todos | Se corrigió en `useManagementViewModel` que la lista de postulantes pudiera quedar vacía. La causa: llamar a un `set…` dentro del actualizador de otro `set…`. No lo repitan en otros *viewmodels* | T12 |
 | T11 | El documento Kora Pen le dice al usuario que sus notas se importan desde el tablero del equipo. El Pen conectado se pide con `KoraRepository.getDevices("pen")` | T12 |
@@ -166,6 +175,8 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | El nombre del líder se guarda en la tabla nueva `project_leaders` ([`docs/tablas-roble.md`](docs/tablas-roble.md)), una fila por proyecto, cuando el líder abre la app. Sin su fila se busca en lo que ya escribió. El detalle y «Miembros del equipo» lo muestran como «Nombre (Líder)»; la marca es solo visual, el nombre guardado va limpio | `projects` solo guarda el id y en Roble no se lee la cuenta de otra persona, así que los miembros veían «Líder del proyecto» | Claudia Elias (fix) |
+| 2026-11-28 | La portada del detalle es la primera foto que se puso al crear la idea (la de la Galería, sin avance y con el título de la idea, como la guarda T08). Sin foto, o si no abre, el recuadro morado con el ícono del tipo. `DetailHeader` ya no lleva borde de tinta ni sombra dura | Así está en Figma («Detalle de proyecto» y «Huerta urbana»). Las fotos siguen siendo del dispositivo: los demás ven el recuadro | Claudia Elias (fix) |
 | 2026-11-28 | Las fotos de **Publicar avance** (T09) y **Publicar prototipo** (T10) usan un solo componente, `src/core/components/PhotoPickerField.tsx`: vacío es el recuadro punteado que abre la galería; con fotos, las miniaturas van dentro del recuadro, cada una con su **✕** para quitarla, y al lado el «+» lavanda. Ya no se quita una foto tocándola. La Galería no cambia | Figma («Publicar avance · fotos añadidas») pone las fotos dentro del recuadro con el «+», y quitar tocando la foto no se descubría. Tokens nuevos `photoRadius`, `photoGap` y `photoRemoveSize`; sale `uploadThumbSize` | Carlos Ruidiaz |
 | 2026-11-28 | El selector de fotos se probó en un teléfono Android con Expo Go: Publicar prototipo, Publicar avance y la Galería abren la galería y guardan las fotos | Cierra las dos filas de la sección 6.2 que pedían probarlo en un teléfono | Carlos Ruidiaz |
 | 2026-11-28 | **Apoyar** se guarda en la tabla nueva `project_supports` de Roble (`project_id`, `user_id`, `active`), creada y probada el mismo día | Apoyar ≠ Seguir, y las tablas existentes no se cambian | Teffx410 (T07) |
