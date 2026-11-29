@@ -38,7 +38,7 @@ __tests__/       unit, component, integration
 - Hay dos fuentes de datos: **Roble** (remota) y **en memoria** (`npm run start:local`), con la misma interfaz.
 - **Regla de estilo:** ninguna pantalla escribe un color, tamaño o fuente suelto; todo sale de `src/theme/tokens.ts`. El cambio de diseño empieza por ahí (tarea T02).
 
-Funcionalidades actuales: `auth`, `project` (cartelera, detalle, crear idea, filtros), `application` (postulación), `follow`, `myProjects`, `workspace`, `management` (postulantes), `poll`, `showcase` (vitrina y retroalimentación), `profile`, `notifications`.
+Funcionalidades actuales: `auth`, `project` (cartelera, detalle, crear idea, filtros), `application` (postulación), `follow`, `myProjects`, `workspace`, `management` (postulantes), `poll`, `showcase` (vitrina y retroalimentación), `profile`, `notifications`, `kora` (dispositivos y documentos simulados).
 
 ## 3. Cómo ejecutar el proyecto
 
@@ -82,6 +82,7 @@ npm run test:ci             # o test:unit, test:component, test:integration
 - **T05 (hecha, PR #6, con el PR #7):** sin sesión la app abre en la **Bienvenida** (logotipo KORA y los tres pasos), con **Iniciar sesión**, **Crear cuenta** (con términos y condiciones) y **Recuperar contraseña** (Roble manda el enlace con `forgotPassword`). El perfil se llena en **seis pasos**: nombre, rol (Estudiante, Docente, Trabajador, Organización o Egresado), lo que pide cada rol, habilidades de la **lista única de 17**, información adicional y foto (`expo-image-picker`, opcional). La cuenta se crea al terminar el paso 6 y la app abre en **¡Todo listo!** y **Bienvenida a la comunidad** antes de la cartelera. Mientras se recupera la sesión se ve la **Carga** de KORA.
 - **T06 (hecha, PR #6, con el PR #7):** el **Inicio** tiene la K de KORA y las pestañas en píldora; el bloque de la comunidad y el banner de la vitrina en `primary`. Las tarjetas dicen **«Ya te postulaste · En revisión»**, **«Postulación no aceptada»** o **«Ya eres parte del equipo»**, y tu propio proyecto ya no aparece en el inicio. **Explorar** tiene el campo de búsqueda y el botón «Filtros» con el círculo naranja. **Filtros** tiene su propia cabecera, las 17 habilidades, sin «Categoría», y un grupo nuevo **«Ordenar por»** (Más recientes, Más apoyadas, Buscan equipo). Revisado en web con `npm run start:local` frente a Figma.
 - **T09 (hecha, PR #7):** Mis proyectos con pestañas en píldora y filtros; workspace con cabecera propia y cuatro pestañas (Resumen con Comunidad y Herramientas del equipo, Avances, Tareas y Galería); Publicar avance con fotos; gestión de postulantes con filtros, perfil del solicitante y «¡Se ha unido!»; chat del equipo y comentarios del proyecto con respuestas. Las fotos se guardan solo en el dispositivo; el chat, en la tabla `team_messages` de Roble.
+- **T12 (en revisión, rama `feat/kora-ecosistema`):** Kora Touch, Kora Pen y Documentos desde Ajustes, y proyectar un documento (también desde «Proyectar en Kora Touch» del workspace), con dispositivos simulados: buscar, conectar, cancelar, desconectar y proyectar.
 
 ### Siguiente paso recomendado
 
@@ -104,7 +105,7 @@ Estados: **Pendiente**, **En curso**, **En revisión**, **Hecha**. Cada quien ed
 | T09 | Mis proyectos y Workspace: Resumen con **Herramientas del equipo**, Avances, Tareas, Galería, gestión de postulantes y chat del equipo | `src/features/myProjects/`, `src/features/workspace/`, `src/features/management/` | T03 | Hecha | Claudia Elias | `feat/kora-workspace` |
 | T10 | Vitrina, **Publicar prototipo** (pantalla nueva), página de prototipo única (opinión, colores, compartir) y encuestas | `src/features/showcase/`, `src/features/poll/` | T03 | En curso | Carlos Ruidiaz | `feat/kora-vitrina` |
 | T11 | **Tablero del equipo** (funcionalidad nueva, abierta desde el workspace): notas, subir archivos, audio y video | `src/features/board/` (nueva) | T09 | Pendiente | | |
-| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | En curso | Claudia Elias | `feat/kora-ecosistema` |
+| T12 | Ecosistema Kora: Kora Touch, Kora Pen y Documentos (interfaz con datos simulados) | `src/features/kora/` (nueva) | T04, T09 | En revisión | Claudia Elias | `feat/kora-ecosistema` |
 | T13 | Notificaciones (no leídas con borde grueso, leídas con borde fino, «Marcar todo como leído») y estados del sistema (sin resultados, error, sin conexión) | `src/features/notifications/`, `src/core/components/` | T03 | Pendiente | | |
 | T14 | Pruebas actualizadas al diseño nuevo y revisión final contra Figma | `__tests__/` | T04 a T13 | Pendiente | | |
 
@@ -139,6 +140,11 @@ Formato:
 - Falta, en orden: (1) pantalla **Publicar prototipo**, que necesita `expo-image-picker` y el botón de `TeamTools.tsx` de T09 (se espera el merge de T09, decidido el 2026-11-28); (2) «Ver todos los comentarios» debe abrir `ProjectComments` de T09 cuando se fusione (hoy baja a los comentarios); (3) probar publicar un prototipo contra Roble cuando exista la pantalla; (4) pull request con capturas. Crear encuesta ya se revisó en el navegador contra Roble (sin publicar).
 - Para retomar: la rama no se ha subido. Las capturas de un prototipo viajan como direcciones locales: Roble no recibe archivos, así que otra persona no las verá.
 
+#### T12 · Ecosistema Kora (Claudia Elias, `feat/kora-ecosistema`, 2026-11-28)
+- Hecho: funcionalidad `src/features/kora` completa, conectada a Ajustes y al workspace; `typecheck`, `lint` y `test:ci` (486 pruebas) en verde. Revisado en web con `npm run start:local`. Comparado con Figma: Kora Touch conectado y listo, y proyectar documento.
+- Falta: comparar con Figma las demás (Documentos, Kora · Documento, conectando, conectado y proyectando, Kora Touch buscar y conectando, Kora Pen y el monopatín proyectando): se hicieron con el mismo patrón. Pull request con capturas y merge.
+- Para retomar: T11 puede pedir el Kora Pen conectado con `KoraRepository.getDevices("pen")`; las notas importadas son suyas.
+
 ### 6.2 Pendientes entre tareas
 
 Cosas que se encontraron al juntar el trabajo de varias tareas y que le corresponden a otra persona. Ninguna bloquea el merge. Quien resuelva una borra su fila.
@@ -162,6 +168,11 @@ Registro de cualquier decisión que cambie o precise el diseño o el comportamie
 
 | Fecha | Decisión | Motivo | Quién |
 | --- | --- | --- | --- |
+| 2026-11-28 | Los dispositivos y documentos de Kora son simulados (`KoraSimulatedDataSource`), también con Roble. Lo conectado dura lo que dura la app abierta | No hay equipos reales; la interfaz pasa por `KoraRepository`, así que cambiar la fuente no toca las pantallas | Claudia Elias (T12) |
+| 2026-11-28 | Kora Touch y Kora Pen son la misma pantalla base (`KoraDeviceView`). El dispositivo se dibuja con vistas | En Figma solo cambian el texto y el ícono, y el repositorio no tiene esas imágenes | Claudia Elias (T12) |
+| 2026-11-28 | La portada del documento es el bloque morado con el ícono del tipo, sin foto | La misma regla de portada de las decisiones de producto; los documentos no tienen foto | Claudia Elias (T12) |
+| 2026-11-28 | «Proyectar en Kora Touch» del workspace abre el documento de ese proyecto. «Información» del dispositivo abre una hoja con «Desconectar», y la proyección tiene «Detener proyección» | Figma muestra los íconos sin decir a dónde llevan, y hace falta poder deshacer | Claudia Elias (T12) |
+| 2026-11-28 | T12 agrega tokens `kora…`, el token `KoraRepo` y las rutas `KoraTouch`, `KoraPen`, `KoraDocuments` y `KoraDocument` | Archivos compartidos | Claudia Elias (T12) |
 | 2026-11-28 | El semestre de quien se postula solo se muestra si es mayor que 0; sin él, «¡Se ha unido!» no dice «Estudiante de…» | Con los roles de T05, solo el estudiante tiene semestre | Claudia Elias (T09) |
 | 2026-11-28 | Tu propio proyecto no sale en el inicio (ni en Para tus habilidades ni en Explorar), pero sí cuenta en las cifras de la comunidad | Así lo pide `decisiones-de-producto.md`; las cifras son de toda la comunidad | Juan Diego Rojas (T06) |
 | 2026-11-28 | En Filtros, «Más recientes» y «Más apoyadas» se excluyen entre sí y no cuentan como filtro; «Buscan equipo» sí es filtro (el mismo de la cifra de Explorar). «Más apoyadas» usa el contador ♡ de hoy (seguidores) hasta que exista Apoyar | Figma los pone juntos en «Ordenar por» y cuenta «Aplicar 3 filtros» sin el orden. La categoría (tags) sale de los filtros porque Figma ya no la tiene | Juan Diego Rojas (T06) |
