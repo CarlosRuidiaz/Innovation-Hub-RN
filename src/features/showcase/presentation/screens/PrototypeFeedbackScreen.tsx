@@ -1,7 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useCallback, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HardShadow } from "@/src/core/components/HardShadow";
@@ -65,6 +65,17 @@ export default function PrototypeFeedbackScreen() {
     navigation.navigate(isTeamMember ? "ProjectComments" : "IdeaComments", { project });
   };
 
+  // El enlace que puso el equipo al publicar (Figma no lo dibuja, pero sin el
+  // no hay como abrir el prototipo). Se abre con el navegador del sistema.
+  const prototypeLink = prototype?.link?.trim() ?? "";
+  const openPrototype = () => {
+    Linking.openURL(/^https?:\/\//i.test(prototypeLink) ? prototypeLink : `https://${prototypeLink}`).catch(() => {});
+  };
+
+  // Las observaciones que dejaron al calificar: antes no se veian en ninguna
+  // parte (pruebas contra Roble, 2026-11-29).
+  const observations = vm.feedbackList.filter((f) => (f.comment ?? "").trim().length > 0);
+
   // El `Share` del sistema, como «Compartir» en Figma.
   const share = () => {
     const link = prototype?.link ? `\n${prototype.link}` : "";
@@ -90,6 +101,11 @@ export default function PrototypeFeedbackScreen() {
         <View style={styles.body}>
           {description.length > 0 ? <Text style={styles.description}>{description}</Text> : null}
           <View style={styles.links}>
+            {prototypeLink.length > 0 ? (
+              <Pressable testID={PrototypeKeys.open} accessibilityRole="link" hitSlop={AppTokens.gapXs} onPress={openPrototype}>
+                <Text style={styles.link}>Abrir prototipo</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               testID={PrototypeKeys.seeComments}
               accessibilityRole="link"
@@ -116,6 +132,17 @@ export default function PrototypeFeedbackScreen() {
               testID={PrototypeKeys.feedbackSection}
             />
             <FeedbackRatingBars summary={vm.feedbackSummary} />
+            {observations.length > 0 ? (
+              <View style={styles.observations} testID={PrototypeKeys.observations}>
+                <Text style={styles.observationsTitle}>Observaciones de quienes calificaron</Text>
+                {observations.map((f) => (
+                  <Text key={f.id ?? f.authorId} style={styles.observation}>
+                    <Text style={styles.observationAuthor}>{f.authorName}: </Text>
+                    {f.comment}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.filters}>
@@ -186,6 +213,8 @@ export const PrototypeKeys = {
   commentField: "TextFieldComment",
   seeComments: "LinkSeeComments",
   share: "LinkSharePrototype",
+  open: "LinkOpenPrototype",
+  observations: "PrototypeObservations",
   feedbackSection: "PrototypeFeedbackSection",
   filter: (key: CommentFilter) => `CommentFilter_${key}`,
 };
@@ -197,6 +226,10 @@ const styles = StyleSheet.create({
   description: AppTypography.bodyMedium,
   links: { flexDirection: "row", flexWrap: "wrap", columnGap: AppTokens.gapL, rowGap: AppTokens.gapS },
   link: { ...AppTypography.labelLarge, color: AppColors.accent },
+  observations: { gap: AppTokens.gapS },
+  observationsTitle: { ...AppTypography.small, color: AppColors.muted },
+  observation: AppTypography.bodyMedium,
+  observationAuthor: { ...AppTypography.bodyMedium, fontFamily: AppTypography.labelLarge.fontFamily },
   section: { gap: AppTokens.gapM },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: AppTokens.chipGap },
   noComments: { ...AppTypography.bodyMedium, color: AppColors.muted, textAlign: "center", paddingVertical: AppTokens.gapL },
