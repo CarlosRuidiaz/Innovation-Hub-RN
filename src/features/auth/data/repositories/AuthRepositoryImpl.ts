@@ -1,3 +1,4 @@
+import { ProfilePhotoStore } from "@/src/core/data/ProfilePhotoStore";
 import { errorMessage } from "@/src/core/roble/errorMessage";
 import { AuthFailure } from "../../domain/AuthFailure";
 import { AppUser, SignUpData } from "../../domain/entities/AppUser";
@@ -8,7 +9,10 @@ import { AccountMapper } from "../mappers/AccountMapper";
 // Sesion: decide y traduce, no habla. Cualquier fallo sale como `AuthFailure`
 // con el mensaje de `error_message.dart`.
 export class AuthRepositoryImpl implements AuthRepository {
-  constructor(private readonly source: AuthDataSource) {}
+  constructor(
+    private readonly source: AuthDataSource,
+    private readonly photos: ProfilePhotoStore | null = null,
+  ) {}
 
   onSessionExpired(listener: () => void) {
     return this.source.onSessionExpired(listener);
@@ -36,7 +40,11 @@ export class AuthRepositoryImpl implements AuthRepository {
         name: data.name.trim(),
         extra: AccountMapper.toExtra(data),
       });
-      return AccountMapper.toUser(user);
+      const created = AccountMapper.toUser(user);
+      // La foto se queda en este dispositivo; si no se puede guardar, la cuenta
+      // igual queda creada.
+      if (data.photoUri && created.userId) await this.photos?.save(created.userId, data.photoUri).catch(() => undefined);
+      return created;
     });
   }
 

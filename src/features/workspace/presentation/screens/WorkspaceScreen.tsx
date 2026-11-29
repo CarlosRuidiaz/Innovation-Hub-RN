@@ -91,7 +91,7 @@ export default function WorkspaceScreen() {
         <ScreenHeader title={current.title} right={tab === 0 ? null : <StageChip stage={current.stage} filled />}>
           <View style={styles.progressRow}>
             <Text style={AppTypography.blockLabel}>
-              {total === 0 ? "Sin hitos todavía" : `Avance · ${vm.completedMilestones} de ${total} hitos`}
+              {total === 0 ? "Sin hitos todavía" : `Hitos cumplidos · ${vm.completedMilestones} de ${total}`}
             </Text>
             <Text style={AppTypography.itemTitle}>{`${vm.progressPercent}%`}</Text>
           </View>
