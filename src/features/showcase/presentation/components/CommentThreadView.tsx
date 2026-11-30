@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { timeAgoLabel } from "@/src/core/format/timeAgo";
 import { AppColors, AppFonts, AppStageColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { ProjectComment } from "../../domain/entities/ProjectComment";
 
@@ -25,6 +26,8 @@ export function CommentThreadView({ comment, replies, canReply, onReplyPress }: 
         <View style={styles.author}>
           <Text style={styles.authorName}>{comment.authorName}</Text>
           {comment.isTeam ? <TeamBadge /> : null}
+          {/* Como en los comentarios de la idea y del proyecto: cuándo se escribió. */}
+          <Text style={styles.when}>{timeAgoLabel(comment.createdAt)}</Text>
         </View>
         {canReply ? (
           <Pressable
@@ -40,7 +43,10 @@ export function CommentThreadView({ comment, replies, canReply, onReplyPress }: 
       <Text style={styles.text}>{comment.text}</Text>
       {replies.map((reply, index) => (
         <View key={reply.id ?? `respuesta-${index}`} style={styles.reply}>
-          {reply.isTeam ? <TeamBadge /> : <Text style={styles.replyAuthor}>{reply.authorName}</Text>}
+          <View style={styles.replyHeader}>
+            {reply.isTeam ? <TeamBadge /> : <Text style={styles.replyAuthor}>{reply.authorName}</Text>}
+            <Text style={styles.when}>{timeAgoLabel(reply.createdAt)}</Text>
+          </View>
           <Text style={styles.replyText}>{reply.text}</Text>
         </View>
       ))}
@@ -107,6 +113,8 @@ const styles = StyleSheet.create({
     gap: AppTokens.gapXs,
   },
   replyAuthor: AppTypography.small,
+  replyHeader: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS },
+  when: { ...AppTypography.small, fontFamily: AppFonts.body, color: AppColors.muted },
   replyText: { ...AppTypography.bodySmall },
   badge: {
     paddingHorizontal: AppTokens.gapS,
