@@ -101,7 +101,7 @@ npm run test:ci             # o test:unit, test:component, test:integration
 
 - **Segunda prueba con dos cuentas contra Roble (rama `fix/segunda-prueba`):** el aviso de tarea dice cuál («… te asignó «Comprar semillas» en…»); las tareas terminadas van bajo «Terminadas»; las notas del tablero dicen quién las agregó y no repiten la viñeta si la línea empieza con «-»; los campos de texto ya no muestran el contorno naranja del navegador, y «Para tus habilidades» solo recomienda proyectos que reciben postulaciones (o donde ya te postulaste). La Bienvenida a la comunidad se revisó en pantalla.
 
-- **Perfil de los miembros (rama `feat/perfil-miembros`):** en el Resumen del workspace, tocar a alguien de «Miembros del equipo» abre su perfil (nombre, programa, rol, presentación y habilidades), desde la tabla nueva `public_profiles` de Roble. Probado contra Roble con las dos cuentas.
+- **Editar perfil y perfil de los miembros (hechos, rama `feat/perfil-integrado`):** el lápiz de Mi Perfil edita descripción, habilidades y semestre (tabla `profile_edits`, probado contra Roble); en el Resumen del workspace, tocar a alguien de «Miembros del equipo» abre su perfil (nombre, programa, rol, presentación y habilidades), desde la tabla nueva `public_profiles` de Roble. Probado contra Roble con las dos cuentas.
 
 ### Siguiente paso recomendado
 
