@@ -1,12 +1,33 @@
+import { RobleApiHttpException } from "roble-client";
+
 import { AccountStore } from "@/src/core/data/AccountStore";
 import { ProfilePhotoStore } from "@/src/core/data/ProfilePhotoStore";
 import { errorMessage } from "@/src/core/roble/errorMessage";
 import { isOfflineError, Row } from "@/src/core/roble/guard";
-import { AuthFailure } from "../../domain/AuthFailure";
+import { AuthFailure, AuthField } from "../../domain/AuthFailure";
 import { AppUser, SignUpData } from "../../domain/entities/AppUser";
 import { AuthRepository } from "../../domain/repositories/AuthRepository";
 import { AuthDataSource } from "../datasources/AuthDataSource";
 import { AccountMapper } from "../mappers/AccountMapper";
+
+// Que dato rechazo el servidor al crear la cuenta: un 409 es el correo
+// repetido; un 400 solo se sabe si su mensaje lo nombra.
+function rejectedField(e: unknown): AuthField | null {
+  if (!(e instanceof RobleApiHttpException)) return null;
+  if (e.statusCode === 409) return "email";
+  if (e.statusCode !== 400) return null;
+  if (/contrase|password/i.test(e.message)) return "password";
+  return /correo|e-?mail/i.test(e.message) ? "email" : null;
+}
+
+function signUpFailure(e: unknown): AuthFailure {
+  const field = rejectedField(e);
+  if (e instanceof RobleApiHttpException && e.statusCode === 400) {
+    if (field === "password") return new AuthFailure("El servidor no aceptó esta contraseña. Prueba con otra.", field);
+    if (field === "email") return new AuthFailure("El servidor no aceptó este correo. Revísalo.", field);
+  }
+  return new AuthFailure(errorMessage(e), field);
+}
 
 // Sesion: decide y traduce, no habla. Cualquier fallo sale como `AuthFailure`
 // con el mensaje de `error_message.dart`.
@@ -65,7 +86,7 @@ export class AuthRepositoryImpl implements AuthRepository {
       // igual queda creada.
       if (data.photoUri && created.userId) await this.photos?.save(created.userId, data.photoUri).catch(() => undefined);
       return created;
-    });
+    }, signUpFailure);
   }
 
   logout() {
@@ -80,11 +101,14 @@ export class AuthRepositoryImpl implements AuthRepository {
     return this.guard(() => this.source.forgotPassword(email.trim()));
   }
 
-  private async guard<T>(action: () => Promise<T>): Promise<T> {
+  private async guard<T>(
+    action: () => Promise<T>,
+    toFailure: (e: unknown) => AuthFailure = (e) => new AuthFailure(errorMessage(e)),
+  ): Promise<T> {
     try {
       return await action();
     } catch (e) {
-      throw new AuthFailure(errorMessage(e));
+      throw toFailure(e);
     }
   }
 }

@@ -132,13 +132,13 @@ describe("AuthRepository en memoria", () => {
 
   it("un correo que ya tiene cuenta es un 409, sin distinguir mayusculas", async () => {
     await expect(repo.signUp({ ...signUp, email: "Ana.Perez@uninorte.edu.co" })).rejects.toEqual(
-      new AuthFailure("Ese correo ya esta registrado. Entra con el o usa otro."),
+      new AuthFailure("Ese correo ya esta registrado. Entra con el o usa otro.", "email"),
     );
     expect(data.session).toBeNull();
   });
 
   it("una contraseña que Roble no acepta es un 400", async () => {
-    await expect(repo.signUp({ ...signUp, password: "solominusculas" })).rejects.toBeInstanceOf(AuthFailure);
+    await expect(repo.signUp({ ...signUp, password: "solominusculas" })).rejects.toMatchObject({ name: "AuthFailure", field: "password" });
     expect(robleAcceptsPassword("MiClave!1")).toBe(true);
     for (const weak of ["MiClave1", "miclave!1", "MICLAVE!1", "MiClave!", "Mi!1"]) expect(robleAcceptsPassword(weak)).toBe(false);
   });

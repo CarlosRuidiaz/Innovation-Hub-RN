@@ -7,12 +7,10 @@ import { BottomSheet } from "@/src/core/components/BottomSheet";
 import { PrimaryButton } from "@/src/core/components/Buttons";
 import { Checkbox } from "@/src/core/components/Checkbox";
 import { TextField } from "@/src/core/components/TextField";
-import { AppTokens, AppTypography } from "@/src/theme/tokens";
+import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthScaffold, TextLink } from "../components/AuthScaffold";
-import { EMAIL_PROMPT, emailError, passwordError } from "../validators";
-
-type Errors = { email: string | null; password: string | null; confirmation: string | null };
+import { EMAIL_PROMPT, confirmationError, emailError, newPasswordError } from "../validators";
 
 // Crear cuenta: solo las credenciales (Figma, «Tarea 1 · Crear cuenta»).
 //
@@ -26,17 +24,20 @@ export default function SignupScreen() {
   const [confirmation, setConfirmation] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
-  const [errors, setErrors] = useState<Errors>({ email: null, password: null, confirmation: null });
+  // Los errores salen al intentar seguir y, desde ahi, se corrigen al escribir.
+  const [attempted, setAttempted] = useState(false);
+  const problems = {
+    email: emailError(email),
+    password: newPasswordError(password),
+    confirmation: confirmationError(password, confirmation),
+    terms: accepted ? null : "Acepta los términos y condiciones para continuar",
+  };
+  const errors: Partial<typeof problems> = attempted ? problems : {};
 
   const proceed = () => {
     Keyboard.dismiss();
-    const next: Errors = {
-      email: emailError(email),
-      password: passwordError(password),
-      confirmation: confirmation !== password ? "Las contraseñas no coinciden" : null,
-    };
-    setErrors(next);
-    if (next.email || next.password || next.confirmation || !accepted) return;
+    setAttempted(true);
+    if (Object.values(problems).some(Boolean)) return;
     navigation.navigate("CompleteProfile", { email: email.trim(), password });
   };
 
@@ -61,12 +62,15 @@ export default function SignupScreen() {
         <TextField
           testID={SignupScreen.passwordFieldKey}
           label="Contraseña"
-          placeholder="Al menos 7 caracteres"
+          placeholder="Crea una contraseña"
           secureTextEntry
           value={password}
           onChangeText={setPassword}
           error={errors.password}
         />
+        {!errors.password ? (
+          <Text style={styles.hint}>Mínimo 8 caracteres, con mayúscula, minúscula, número y un símbolo (! @ # $ _ -)</Text>
+        ) : null}
         <TextField
           testID={SignupScreen.confirmationFieldKey}
           label="Confirmar contraseña"
@@ -85,8 +89,9 @@ export default function SignupScreen() {
           <TextLink testID={SignupScreen.termsLinkKey} label="términos y condiciones" onPress={() => setShowTerms(true)} />
           <Text style={styles.termsText}> de uso</Text>
         </View>
+        {errors.terms ? <Text style={styles.error}>{errors.terms}</Text> : null}
       </View>
-      <PrimaryButton testID={SignupScreen.continueButtonKey} label="Continuar →" onPress={accepted ? proceed : undefined} />
+      <PrimaryButton testID={SignupScreen.continueButtonKey} label="Continuar →" onPress={proceed} />
       <View style={styles.footer}>
         <Text style={styles.footerText}>¿Ya tienes una cuenta? </Text>
         <TextLink testID={SignupScreen.loginLinkKey} label="Inicia sesión" onPress={() => navigation.navigate("Login")} />
@@ -122,6 +127,8 @@ SignupScreen.loginLinkKey = "ButtonSignUpLogin";
 const styles = StyleSheet.create({
   header: { marginTop: AppTokens.gapL },
   fields: { gap: AppTokens.gapM, marginBottom: AppTokens.gapXl },
+  hint: AppTypography.bodySmall,
+  error: { ...AppTypography.bodySmall, color: AppColors.orange },
   terms: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", marginTop: AppTokens.gapXs },
   termsBox: { marginRight: AppTokens.gapS },
   termsText: AppTypography.labelLarge,

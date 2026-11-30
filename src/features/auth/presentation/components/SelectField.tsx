@@ -16,6 +16,7 @@ export function SelectField({
   value,
   options,
   onChange,
+  error,
   testID,
 }: {
   label: string;
@@ -23,6 +24,7 @@ export function SelectField({
   value: string | null;
   options: readonly string[];
   onChange: (value: string) => void;
+  error?: string | null;
   testID?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -34,13 +36,14 @@ export function SelectField({
         accessibilityRole="button"
         accessibilityLabel={value ? `${label}: ${value}` : label}
         onPress={() => setOpen(true)}
-        style={styles.field}
+        style={[styles.field, error ? styles.fieldError : null]}
       >
         <Text style={[styles.value, value ? null : styles.placeholder]} numberOfLines={1}>
           {value ?? placeholder}
         </Text>
         <MaterialIcons name="keyboard-arrow-down" size={AppTokens.iconSize} color={AppColors.ink} />
       </Pressable>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       <BottomSheet visible={open} onDismiss={() => setOpen(false)} title={label} testID={testID ? `${testID}-sheet` : undefined}>
         {options.map((option) => (
           <Pressable
@@ -77,6 +80,8 @@ const styles = StyleSheet.create({
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.fieldRadius,
   },
+  fieldError: { borderColor: AppColors.orange, borderWidth: AppTokens.focusedBorderWidth },
+  error: { ...AppTypography.bodySmall, color: AppColors.orange },
   value: { ...AppTypography.field, color: AppColors.ink, flex: 1 },
   placeholder: { color: AppColors.muted },
   option: {

@@ -2,18 +2,12 @@ import { RobleApiHttpException } from "roble-client";
 
 import { DummyData } from "@/src/core/data/dummyData";
 import { Row } from "@/src/core/roble/guard";
+import { missingPasswordRules } from "../../domain/passwordPolicy";
 import { AuthDataSource } from "./AuthDataSource";
 
-// Los simbolos que Roble acepta en una contraseña.
-const SYMBOL = /[!@#$_-]/;
-
-// La regla de Roble: al menos 8 caracteres, con mayuscula, minuscula, numero y
-// uno de `! @ # $ _ -`. La app no la valida (pide 7 caracteres, como Flutter):
-// es el servidor quien la exige.
+// El servidor exige la regla aunque la pantalla ya la haya comprobado.
 export function robleAcceptsPassword(password: string) {
-  return (
-    password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && SYMBOL.test(password)
-  );
+  return missingPasswordRules(password).length === 0;
 }
 
 // Cuentas en memoria. Imita lo que de Roble se nota desde la app, con los

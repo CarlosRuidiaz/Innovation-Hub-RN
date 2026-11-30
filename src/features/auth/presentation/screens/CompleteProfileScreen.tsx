@@ -27,7 +27,9 @@ import { AuthHeader } from "../components/AuthHeader";
 import { AuthScaffold, TextLink } from "../components/AuthScaffold";
 import { OptionButton } from "../components/OptionButton";
 import { SelectField } from "../components/SelectField";
+import { AuthField } from "../../domain/AuthFailure";
 import { SignUpProfile, useSession } from "../context/SessionContext";
+import { emailError, newPasswordError } from "../validators";
 
 const BIO_MAX_LENGTH = 200;
 const SEMESTERS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -35,6 +37,28 @@ const LAST_STEP = 6;
 
 // Las respuestas del paso 3, según el rol. Cada clave es un campo de Figma.
 type Details = Record<string, string>;
+
+// Lo que pide cada rol en el paso 3, con el mensaje de cada campo vacio.
+const ROLE_FIELDS: Record<ProfileRoleKey, Details> = {
+  student: { program: "Elige tu carrera", semester: "Elige tu semestre" },
+  teacher: { department: "Elige tu departamento", subjects: "Escribe las materias que impartes" },
+  worker: {
+    company: "Falta el nombre de tu empresa",
+    position: "Falta tu cargo",
+    tenure: "Elige cuánto tiempo llevas en la empresa",
+  },
+  organization: {
+    organization: "Falta el nombre de tu organización",
+    sector: "Elige el sector",
+    organizationType: "Elige el tipo de organización",
+    position: "Falta tu cargo",
+  },
+  graduate: {
+    program: "Elige tu carrera",
+    graduationYear: "Elige el año en que te graduaste",
+    position: "Falta tu cargo",
+  },
+};
 
 // El perfil por pasos (Figma, «Tarea 2 · Completar el perfil según el rol»):
 // 1 nombre, 2 rol, 3 lo que corresponde al rol, 4 habilidades, 5 información
@@ -59,40 +83,56 @@ export default function CompleteProfileScreen() {
   const [chosenSkills, setChosenSkills] = useState<string[]>([]);
   const [bio, setBio] = useState("");
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  // Se intento seguir en este paso: desde ahi se ve lo que falta.
+  const [attempted, setAttempted] = useState(false);
+  // Un dato de «Crear cuenta» que el servidor rechazo (el correo repetido solo
+  // se sabe al crearla). Se corrige aqui, sin perder los pasos ya llenos.
+  const [email, setEmail] = useState(params.email);
+  const [password, setPassword] = useState(params.password);
+  const [rejected, setRejected] = useState<{ field: AuthField; value: string; message: string } | null>(null);
 
   const setDetail = (key: string, value: string) => setDetails((d) => ({ ...d, [key]: value }));
-  const filled = (...keys: string[]) => keys.every((k) => (details[k] ?? "").trim().length > 0);
 
-  // Lo que pide cada rol en el paso 3 para poder seguir.
-  const roleStepDone = (() => {
-    switch (role) {
-      case "student":
-        return filled("program") && semester != null;
-      case "teacher":
-        return filled("department", "subjects");
-      case "worker":
-        return filled("company", "position", "tenure");
-      case "organization":
-        return filled("organization", "sector", "organizationType", "position");
-      case "graduate":
-        return filled("program", "graduationYear", "position");
+  const stepProblems = (): Details => {
+    switch (step) {
+      case 1:
+        return name.trim() ? {} : { name: "Escribe tu nombre completo" };
+      case 2:
+        return role ? {} : { role: "Elige tu rol" };
+      case 3: {
+        const answers: Details = { ...details, semester: semester == null ? "" : String(semester) };
+        const fields = role ? Object.entries(ROLE_FIELDS[role]) : [];
+        return Object.fromEntries(fields.filter(([key]) => !(answers[key] ?? "").trim()));
+      }
+      case 4:
+        return chosenSkills.length > 0 ? {} : { skills: "Elige al menos una habilidad" };
       default:
-        return false;
+        return {};
     }
-  })();
+  };
+  const problems = stepProblems();
+  const errors: Details = attempted ? problems : {};
 
-  const canContinue =
-    (step === 1 && name.trim().length > 0) ||
-    (step === 2 && role != null) ||
-    (step === 3 && roleStepDone) ||
-    (step === 4 && chosenSkills.length > 0) ||
-    step === 5 ||
-    step === LAST_STEP;
+  const goTo = (target: number) => {
+    setAttempted(false);
+    setStep(target);
+  };
+
+  const rejectedValue = rejected?.field === "email" ? email : password;
+  const rejectedError = (() => {
+    if (!rejected) return null;
+    if (rejectedValue === rejected.value) return rejected.message;
+    return rejected.field === "email" ? emailError(email) : newPasswordError(password);
+  })();
 
   const toggleSkill = (skill: string) =>
     setChosenSkills((current) => (current.includes(skill) ? current.filter((s) => s !== skill) : [...current, skill]));
 
-  const back = () => (step === 1 ? navigation.goBack() : setStep(step - 1));
+  const back = () => {
+    if (rejected) setRejected(null);
+    else if (step === 1) navigation.goBack();
+    else goTo(step - 1);
+  };
 
   // Programa y semestre son los campos que ya lee Flutter: cada rol pone ahí
   // lo que más se le parece (la carrera, el departamento, la empresa o la
@@ -125,15 +165,24 @@ export default function CompleteProfileScreen() {
 
   const createAccount = async () => {
     Keyboard.dismiss();
-    const created = await session.signUp(params.email, params.password, buildProfile());
+    const created = await session.signUp(email.trim(), password, buildProfile());
     // Si se creo, la puerta de sesion abre la app en «¡Todo listo!».
-    if (!created) snackbar(session.lastError(), { title: "Crear cuenta" });
+    if (created) return;
+    const field = session.lastErrorField();
+    if (field) setRejected({ field, value: field === "email" ? email : password, message: session.lastError() });
+    else snackbar(session.lastError(), { title: "Crear cuenta" });
   };
 
   const next = () => {
-    if (!canContinue) return;
+    Keyboard.dismiss();
+    if (rejected) {
+      if (!rejectedError) createAccount();
+      return;
+    }
+    setAttempted(true);
+    if (Object.keys(problems).length > 0) return;
     if (step === LAST_STEP) createAccount();
-    else setStep(step + 1);
+    else goTo(step + 1);
   };
 
   const pickPhoto = async () => {
@@ -155,7 +204,28 @@ export default function CompleteProfileScreen() {
       </View>
 
       <View style={styles.body}>
-        {step === 1 ? (
+        {rejected ? (
+          <>
+            <AuthHeader
+              centered
+              title={rejected.field === "email" ? "Revisa tu correo" : "Revisa tu contraseña"}
+              subtitle="Corrígelo para crear tu cuenta. Lo demás que llenaste se conserva."
+            />
+            <TextField
+              testID={CompleteProfileScreen.rejectedFieldKey}
+              label={rejected.field === "email" ? "Correo electrónico" : "Contraseña"}
+              keyboardType={rejected.field === "email" ? "email-address" : undefined}
+              autoCapitalize="none"
+              secureTextEntry={rejected.field === "password"}
+              value={rejectedValue}
+              onChangeText={rejected.field === "email" ? setEmail : setPassword}
+              onSubmitEditing={next}
+              error={rejectedError}
+            />
+          </>
+        ) : null}
+
+        {!rejected && step === 1 ? (
           <>
             <AuthHeader centered title="¿Cómo te llamas?" subtitle="Ingresa tu nombre completo para comenzar" />
             <TextField
@@ -166,11 +236,12 @@ export default function CompleteProfileScreen() {
               value={name}
               onChangeText={setName}
               onSubmitEditing={next}
+              error={errors.name}
             />
           </>
         ) : null}
 
-        {step === 2 ? (
+        {!rejected && step === 2 ? (
           <>
             <AuthHeader centered title="¿Cuál es tu rol?" subtitle="Selecciona la opción que mejor te describa" />
             <View style={styles.options}>
@@ -190,12 +261,13 @@ export default function CompleteProfileScreen() {
                 />
               ))}
             </View>
+            <FieldError message={errors.role} />
           </>
         ) : null}
 
-        {step === 3 ? <RoleStep role={role} details={details} setDetail={setDetail} semester={semester} setSemester={setSemester} /> : null}
+        {!rejected && step === 3 ? <RoleStep errors={errors} role={role} details={details} setDetail={setDetail} semester={semester} setSemester={setSemester} /> : null}
 
-        {step === 4 ? (
+        {!rejected && step === 4 ? (
           <>
             <AuthHeader
               centered
@@ -213,10 +285,11 @@ export default function CompleteProfileScreen() {
                 />
               ))}
             </View>
+            <FieldError message={errors.skills} />
           </>
         ) : null}
 
-        {step === 5 ? (
+        {!rejected && step === 5 ? (
           <>
             <AuthHeader centered title="Información adicional" subtitle="Esto nos ayudará a personalizar tu experiencia" />
             <TextInput
@@ -238,7 +311,7 @@ export default function CompleteProfileScreen() {
           </>
         ) : null}
 
-        {step === 6 ? (
+        {!rejected && step === 6 ? (
           <>
             <AuthHeader centered title="Agrega una foto de perfil" subtitle="Una foto hará que la comunidad te reconozca" />
             <View style={styles.photoBlock}>
@@ -284,20 +357,27 @@ export default function CompleteProfileScreen() {
         testID={step === LAST_STEP ? CompleteProfileScreen.submitButtonKey : CompleteProfileScreen.continueButtonKey}
         label={step === LAST_STEP ? "Crear cuenta →" : "Continuar →"}
         loading={session.isLoading}
-        onPress={canContinue ? next : undefined}
+        onPress={next}
       />
     </AuthScaffold>
   );
 }
 
+// El mensaje de un grupo de opciones, como el de los campos de texto.
+function FieldError({ message }: { message?: string }) {
+  return message ? <Text style={styles.error}>{message}</Text> : null;
+}
+
 // El paso 3: lo que se pregunta depende del rol (Figma, «Perfil · 3 …»).
 function RoleStep({
+  errors,
   role,
   details,
   setDetail,
   semester,
   setSemester,
 }: {
+  errors: Details;
   role: ProfileRoleKey | null;
   details: Details;
   setDetail: (key: string, value: string) => void;
@@ -312,6 +392,7 @@ function RoleStep({
       placeholder={placeholder}
       value={details[key] ?? ""}
       onChangeText={(v) => setDetail(key, v)}
+      error={errors[key]}
     />
   );
   const select = (key: string, label: string, placeholder: string, options: readonly string[]) => (
@@ -322,6 +403,7 @@ function RoleStep({
       value={details[key] || null}
       options={options}
       onChange={(v) => setDetail(key, v)}
+      error={errors[key]}
     />
   );
   const tiles = (key: string, label: string, options: readonly string[]) => (
@@ -339,6 +421,7 @@ function RoleStep({
           />
         ))}
       </View>
+      <FieldError message={errors[key]} />
     </View>
   );
 
@@ -363,6 +446,7 @@ function RoleStep({
                   />
                 ))}
               </View>
+              <FieldError message={errors.semester} />
             </View>
           </View>
         </>
@@ -420,6 +504,7 @@ CompleteProfileScreen.key = "CompleteProfilePage";
 CompleteProfileScreen.stepKey = "TextProfileStep";
 CompleteProfileScreen.backButtonKey = "ButtonProfileBack";
 CompleteProfileScreen.nameFieldKey = "TextFormFieldProfileName";
+CompleteProfileScreen.rejectedFieldKey = "TextFormFieldProfileRejected";
 CompleteProfileScreen.roleKey = (role: string) => `OptionProfileRole-${role}`;
 CompleteProfileScreen.detailKey = (key: string) => `FieldProfileDetail-${key}`;
 CompleteProfileScreen.semesterKey = (n: number) => `OptionProfileSemester-${n}`;
@@ -436,6 +521,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   counter: AppTypography.small,
   body: { flex: 1, paddingTop: AppTokens.gapL, paddingBottom: AppTokens.gapXl },
+  error: { ...AppTypography.bodySmall, color: AppColors.orange, marginTop: AppTokens.gapS },
   options: { gap: AppTokens.gapM },
   fields: { gap: AppTokens.gapL },
   group: { gap: AppTokens.gapS },
