@@ -3,8 +3,9 @@ import { RobleApiAuthException, RobleApiHttpException, RobleApiNetworkException 
 import { DummyData } from "@/src/core/data/dummyData";
 import { errorMessage } from "@/src/core/roble/errorMessage";
 import { Row } from "@/src/core/roble/guard";
-import { AuthDataSource } from "@/src/features/auth/data/datasources/AuthDataSource";
+import { AuthDataSource, SignedUpWithoutSession } from "@/src/features/auth/data/datasources/AuthDataSource";
 import { AuthInMemoryDataSource, robleAcceptsPassword } from "@/src/features/auth/data/datasources/AuthInMemoryDataSource";
+import { signUpThenEnter } from "@/src/features/auth/data/datasources/signUpThenEnter";
 import { AuthRepositoryImpl } from "@/src/features/auth/data/repositories/AuthRepositoryImpl";
 import { AuthFailure } from "@/src/features/auth/domain/AuthFailure";
 import { fake } from "@/__tests__/support/fake";
@@ -91,11 +92,74 @@ describe("AuthRepository con una fuente falsa", () => {
   });
 });
 
+describe("los fallos del registro", () => {
+  beforeEach(() => {
+    jest.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const failing = (e: unknown) =>
+    new AuthRepositoryImpl(
+      fake<AuthDataSource>({
+        register: async () => {
+          throw e;
+        },
+      }),
+    );
+
+  it("un 429 dice que hay que esperar y no culpa a ningún dato", async () => {
+    await expect(failing(new RobleApiHttpException(429, "ThrottlerException")).signUp(signUp)).rejects.toMatchObject({
+      message: "Hiciste demasiados intentos de registro. Espera cerca de una hora y vuelve a intentarlo.",
+      field: null,
+    });
+  });
+
+  it("si la cuenta se creó y falló la entrada, lo dice", async () => {
+    const e = new SignedUpWithoutSession(new RobleApiHttpException(429, "x"));
+    await expect(failing(e).signUp(signUp)).rejects.toMatchObject({ field: "session" });
+  });
+
+  it("el aviso de desarrollo no lleva la contraseña", async () => {
+    await expect(failing(new RobleApiHttpException(429, "x")).signUp(signUp)).rejects.toBeInstanceOf(AuthFailure);
+    expect(console.warn).toHaveBeenCalledWith("Registro (creación): 429", "x");
+  });
+});
+
+describe("signUpThenEnter", () => {
+  const tooMany = async () => {
+    throw new RobleApiHttpException(429, "x");
+  };
+
+  it("crea la cuenta y después entra", async () => {
+    const calls: string[] = [];
+    const user = await signUpThenEnter(
+      async () => calls.push("crear"),
+      async () => {
+        calls.push("entrar");
+        return { userId: "u1" };
+      },
+    );
+    expect(calls).toEqual(["crear", "entrar"]);
+    expect(user).toEqual({ userId: "u1" });
+  });
+
+  it("si falla la entrada, avisa que la cuenta ya existe", async () => {
+    await expect(signUpThenEnter(async () => ({}), tooMany)).rejects.toBeInstanceOf(SignedUpWithoutSession);
+  });
+
+  it("si falla la creación, no intenta entrar", async () => {
+    const enter = jest.fn();
+    await expect(signUpThenEnter(tooMany, enter)).rejects.toMatchObject({ statusCode: 429 });
+    expect(enter).not.toHaveBeenCalled();
+  });
+});
+
 describe("errorMessage", () => {
   it("traduce cada excepcion con los textos de Flutter", () => {
     expect(errorMessage(new RobleApiNetworkException("x"))).toBe("No hay conexion. Revisa tu internet e intentalo de nuevo.");
     expect(errorMessage(new RobleApiAuthException("x"))).toBe("Tu sesion expiro. Vuelve a entrar.");
     expect(errorMessage(new RobleApiHttpException(409, "x"))).toBe("Ese correo ya esta registrado. Entra con el o usa otro.");
+    expect(errorMessage(new RobleApiHttpException(429, "x"))).toContain("demasiados intentos");
     expect(errorMessage(new RobleApiHttpException(503, "x"))).toBe("El servidor tuvo un problema. Intentalo mas tarde.");
     expect(errorMessage(new RobleApiHttpException(418, "x"))).toBe("No se pudo completar la operacion. Intentalo de nuevo.");
     expect(errorMessage(new Error("x"))).toBe("Ocurrio un error inesperado. Intentalo de nuevo.");

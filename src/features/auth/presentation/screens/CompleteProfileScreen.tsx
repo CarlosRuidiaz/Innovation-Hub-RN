@@ -89,7 +89,7 @@ export default function CompleteProfileScreen() {
   // se sabe al crearla). Se corrige aqui, sin perder los pasos ya llenos.
   const [email, setEmail] = useState(params.email);
   const [password, setPassword] = useState(params.password);
-  const [rejected, setRejected] = useState<{ field: AuthField; value: string; message: string } | null>(null);
+  const [rejected, setRejected] = useState<{ field: Exclude<AuthField, "session">; value: string; message: string } | null>(null);
 
   const setDetail = (key: string, value: string) => setDetails((d) => ({ ...d, [key]: value }));
 
@@ -169,7 +169,10 @@ export default function CompleteProfileScreen() {
     // Si se creo, la puerta de sesion abre la app en «¡Todo listo!».
     if (created) return;
     const field = session.lastErrorField();
-    if (field) setRejected({ field, value: field === "email" ? email : password, message: session.lastError() });
+    if (field === "session") {
+      snackbar(session.lastError(), { title: "Cuenta creada" });
+      navigation.navigate("Login");
+    } else if (field) setRejected({ field, value: field === "email" ? email : password, message: session.lastError() });
     else snackbar(session.lastError(), { title: "Crear cuenta" });
   };
 

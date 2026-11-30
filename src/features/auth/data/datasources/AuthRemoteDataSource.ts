@@ -1,6 +1,7 @@
 import { Row } from "@/src/core/roble/guard";
 import { RobleClient } from "@/src/core/roble/RobleClient";
 import { AuthDataSource } from "./AuthDataSource";
+import { signUpThenEnter } from "./signUpThenEnter";
 
 // Habla con Roble sobre cuentas (`roble_authentication_source.dart`). No decide
 // nada y deja subir las excepciones. El paquete guarda y renueva los tokens.
@@ -24,8 +25,13 @@ export class AuthRemoteDataSource implements AuthDataSource {
   }
 
   // Activacion directa: no se pide codigo por correo, y la sesion queda abierta.
+  // Se entra aparte, y no con `autoLogin`, para saber cual de las dos fallo.
   register(params: { email: string; password: string; name: string; extra: Row }) {
-    return this.client.db.register({ ...params, autoLogin: true });
+    const { email, password } = params;
+    return signUpThenEnter(
+      () => this.client.db.register(params),
+      () => this.client.db.login({ email, password }),
+    );
   }
 
   async forgotPassword(email: string) {
