@@ -8,6 +8,8 @@ import { BoardRepository } from "@/src/features/board/domain/repositories/BoardR
 import { pickFiles, playAudio, recordVideo } from "@/src/features/board/presentation/boardPickers";
 import { openFile } from "@/src/features/board/presentation/openFile";
 import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepository";
+import { pickImages } from "@/src/core/media/pickImages";
+import { ImageViewer } from "@/src/features/board/presentation/components/ImageViewer";
 import { KoraPenSheet } from "@/src/features/board/presentation/components/KoraPenSheet";
 import { AudioRecorderSheet } from "@/src/features/board/presentation/components/AudioRecorderSheet";
 import { NoteSheet } from "@/src/features/board/presentation/components/NoteSheet";
@@ -235,6 +237,25 @@ describe("tablero del equipo", () => {
     await waitFor(() => expect(openFile).toHaveBeenCalledWith("file:///1.pdf"));
     fireEvent.press(item);
     expect(await screen.findByText(/No pudimos abrirlo/)).toBeTruthy();
+  });
+
+  it("tocar una imagen la abre completa en la app y se puede cerrar", async () => {
+    (pickImages as jest.Mock).mockResolvedValueOnce(["file:///foto.jpg"]);
+    (openFile as jest.Mock).mockClear();
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.imageToolKey));
+    const item = await screen.findByTestId("BoardItem-1");
+    fireEvent.press(item);
+    expect(await screen.findByTestId(ImageViewer.key)).toBeTruthy();
+    expect(openFile).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId(ImageViewer.closeKey));
+    await waitFor(() => expect(screen.queryByTestId(ImageViewer.key)).toBeNull());
+
+    // Si el archivo ya no esta, lo dice.
+    fireEvent.press(item);
+    fireEvent(await screen.findByTestId(ImageViewer.imageKey), "error", { nativeEvent: { error: "x" }, error: "x" });
+    expect(await screen.findByText(/No pudimos abrir la imagen/)).toBeTruthy();
   });
 
   it("al terminar el audio, el botón vuelve a «Reproducir»", async () => {

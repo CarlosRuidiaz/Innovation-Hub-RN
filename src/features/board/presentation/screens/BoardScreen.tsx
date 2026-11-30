@@ -17,6 +17,7 @@ import { pickFiles, recordVideo } from "../boardPickers";
 import { openFile } from "../openFile";
 import { AudioRecorderSheet } from "../components/AudioRecorderSheet";
 import { BoardItemView } from "../components/BoardItemView";
+import { ImageViewer } from "../components/ImageViewer";
 import { KoraPenSheet } from "../components/KoraPenSheet";
 import { NoteSheet } from "../components/NoteSheet";
 import { useBoardViewModel } from "../viewmodels/useBoardViewModel";
@@ -41,6 +42,7 @@ export default function BoardScreen() {
   const [noteSheet, setNoteSheet] = useState<"text" | "note" | null>(null);
   const [audioSheet, setAudioSheet] = useState(false);
   const [toRemove, setToRemove] = useState<BoardItem | null>(null);
+  const [viewing, setViewing] = useState<BoardItem | null>(null);
   const [zoom, setZoom] = useState(1);
 
   const soon = (what: string) => () => snackbar(`${what} estará disponible pronto.`);
@@ -77,6 +79,10 @@ export default function BoardScreen() {
   }
 
   async function openItem(item: BoardItem) {
+    if (item.kind === "image") {
+      setViewing(item);
+      return;
+    }
     try {
       await openFile(item.uri);
     } catch {
@@ -256,6 +262,7 @@ export default function BoardScreen() {
         </ScrollView>
       )}
 
+      {viewing ? <ImageViewer uri={viewing.uri} title={viewing.title} onClose={() => setViewing(null)} /> : null}
       <NoteSheet
         visible={noteSheet != null}
         withBody={noteSheet === "note"}
