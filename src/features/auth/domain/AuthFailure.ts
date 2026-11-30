@@ -2,7 +2,8 @@
 // El mensaje ya es el de `error_message.dart`.
 //
 // `field` dice que dato del registro rechazo, si se sabe, para señalarlo.
-export type AuthField = "email" | "password";
+// `session`: la cuenta quedo creada y lo que fallo fue entrar.
+export type AuthField = "email" | "password" | "session";
 
 export class AuthFailure extends Error {
   constructor(

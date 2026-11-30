@@ -8,6 +8,7 @@ import { AuthFailure } from "@/src/features/auth/domain/AuthFailure";
 import { SignUpData } from "@/src/features/auth/domain/entities/AppUser";
 import { AuthRepository } from "@/src/features/auth/domain/repositories/AuthRepository";
 import CompleteProfileScreen from "@/src/features/auth/presentation/screens/CompleteProfileScreen";
+import LoginScreen from "@/src/features/auth/presentation/screens/LoginScreen";
 import SignupScreen from "@/src/features/auth/presentation/screens/SignupScreen";
 import { fake } from "@/__tests__/support/fake";
 import { renderScreen } from "@/__tests__/support/renderScreen";
@@ -32,7 +33,7 @@ function renderSignup(firstFailure?: Error) {
     },
   });
   const container = createLocalContainer(new DummyData({ latencyMs: 0 })).register(TOKENS.AuthRepo, repo);
-  renderScreen(SignupScreen, container, { routes: { CompleteProfile: CompleteProfileScreen } });
+  renderScreen(SignupScreen, container, { routes: { CompleteProfile: CompleteProfileScreen, Login: LoginScreen } });
   return { signedUp };
 }
 
@@ -150,6 +151,15 @@ describe("registro por pasos", () => {
     fireEvent.press(screen.getByTestId(CompleteProfileScreen.submitButtonKey));
     await waitFor(() => expect(signedUp).toHaveLength(1));
     expect(signedUp[0]).toMatchObject({ [field]: fixed, name: "Ana García", semester: 4 });
+  });
+
+  it("si la cuenta se creó pero no se pudo entrar, lleva a iniciar sesión", async () => {
+    renderSignup(new AuthFailure("Tu cuenta quedó creada", "session"));
+    await goToProfile();
+    await fillStudentProfile();
+    fireEvent.press(screen.getByTestId(CompleteProfileScreen.skipPhotoKey));
+    expect(await screen.findByTestId(LoginScreen.key)).toBeTruthy();
+    expect(screen.getByText("Tu cuenta quedó creada")).toBeTruthy();
   });
 
   it("cada paso pide lo suyo antes de dejar seguir", async () => {

@@ -36,6 +36,8 @@ export function errorMessage(error: unknown, fallback?: string): string {
         return "No encontramos lo que buscabas.";
       case 409:
         return "Ese correo ya esta registrado. Entra con el o usa otro.";
+      case 429:
+        return "Hiciste demasiados intentos. Espera un momento y vuelve a intentarlo.";
       default:
         return error.statusCode >= 500
           ? "El servidor tuvo un problema. Intentalo mas tarde."

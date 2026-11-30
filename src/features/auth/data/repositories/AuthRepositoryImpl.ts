@@ -7,7 +7,7 @@ import { isOfflineError, Row } from "@/src/core/roble/guard";
 import { AuthFailure, AuthField } from "../../domain/AuthFailure";
 import { AppUser, SignUpData } from "../../domain/entities/AppUser";
 import { AuthRepository } from "../../domain/repositories/AuthRepository";
-import { AuthDataSource } from "../datasources/AuthDataSource";
+import { AuthDataSource, SignedUpWithoutSession } from "../datasources/AuthDataSource";
 import { AccountMapper } from "../mappers/AccountMapper";
 
 // Que dato rechazo el servidor al crear la cuenta: un 409 es el correo
@@ -20,7 +20,25 @@ function rejectedField(e: unknown): AuthField | null {
   return /correo|e-?mail/i.test(e.message) ? "email" : null;
 }
 
+// Solo en desarrollo: el paso, el codigo y el mensaje, nunca los datos enviados.
+function logSignUpError(e: unknown) {
+  if (!__DEV__) return;
+  const reason = e instanceof SignedUpWithoutSession ? e.reason : e;
+  const status = reason instanceof RobleApiHttpException ? reason.statusCode : "sin código";
+  console.warn(
+    `Registro (${e instanceof SignedUpWithoutSession ? "entrada" : "creación"}): ${status}`,
+    reason instanceof Error ? reason.message : "",
+  );
+}
+
 function signUpFailure(e: unknown): AuthFailure {
+  logSignUpError(e);
+  if (e instanceof SignedUpWithoutSession) {
+    return new AuthFailure("Tu cuenta quedó creada, pero no pudimos entrar. Inicia sesión con tu correo y contraseña.", "session");
+  }
+  if (e instanceof RobleApiHttpException && e.statusCode === 429) {
+    return new AuthFailure("Hiciste demasiados intentos de registro. Espera cerca de una hora y vuelve a intentarlo.");
+  }
   const field = rejectedField(e);
   if (e instanceof RobleApiHttpException && e.statusCode === 400) {
     if (field === "password") return new AuthFailure("El servidor no aceptó esta contraseña. Prueba con otra.", field);
