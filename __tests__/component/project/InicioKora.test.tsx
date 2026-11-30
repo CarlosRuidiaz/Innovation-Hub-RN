@@ -52,6 +52,18 @@ describe("inicio KORA", () => {
     expect(screen.getAllByTestId(/^ProjectCard-/)).toHaveLength(data.projects.length - 1);
   });
 
+  it("«Para tus habilidades» no recomienda un proyecto con el equipo completo; Explorar sí lo muestra", async () => {
+    // El 4 tiene 5 de 5 y la demo no se postuló; se le pide Investigación,
+    // que la demo tiene.
+    const data = demo();
+    data.projects.find((p) => p._id === "4")!.skills_wanted = JSON.stringify(["Investigación"]);
+    renderScreen(CarteleraScreen, createLocalContainer(data));
+    await screen.findAllByTestId(/^ProjectCard-/);
+    expect(screen.queryByTestId(ProjectCard.keyFor({ id: "4" } as never))).toBeNull();
+    await openExplore();
+    expect(screen.getByTestId(ProjectCard.keyFor({ id: "4" } as never))).toBeTruthy();
+  });
+
   it("los filtros ofrecen las 14 habilidades y Ordenar por", async () => {
     renderScreen(ProjectFiltersScreen, createLocalContainer(demo()));
     const group = await screen.findByTestId("grupo-habilidades");

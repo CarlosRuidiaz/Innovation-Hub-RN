@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { KeyboardTypeOptions, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { noFocusOutline } from "./noFocusOutline";
 
 // El campo de texto de KORA (guia de estilo, secciones 2 a 4): la etiqueta
 // arriba en Sora SemiBold 13 y, debajo, una caja blanca con borde de tinta de
@@ -74,6 +75,9 @@ const styles = StyleSheet.create({
     color: AppColors.ink,
     backgroundColor: AppColors.surface,
     borderRadius: AppTokens.fieldRadius,
+    // En el navegador, sin el contorno del sistema: el foco ya lo dice el
+    // borde `primary` de 2.
+    ...noFocusOutline,
   },
   singleLine: { height: AppTokens.fieldHeight, paddingVertical: 0 },
   multiline: { minHeight: AppTokens.textAreaHeight, paddingVertical: AppTokens.gapM },

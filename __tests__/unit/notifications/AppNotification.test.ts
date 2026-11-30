@@ -150,7 +150,7 @@ describe("la tarea asignada", () => {
       sources({ teamTasks: [newProjectTask({ ...task, id: "t1", assigneeId: "yo", authorId: "u2", createdAt: at(9) })] }),
     );
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ kind: "task", actorName: "Claudia", at: at(9) });
+    expect(list[0]).toMatchObject({ kind: "task", actorName: "Claudia", at: at(9), detail: "Diseñar" });
   });
 
   it("no avisa de las propias, las de otros ni las de antes", () => {

@@ -28,6 +28,8 @@ export function TasksTab() {
   // La hoja del hito se vuelve a montar en cada apertura: arranca vacia y con
   // la fecha de hoy.
   const [milestoneSheet, setMilestoneSheet] = useState(0);
+  const pending = vm.tasks.filter((t) => !t.done);
+  const finished = vm.tasks.filter((t) => t.done);
 
   return (
     <>
@@ -65,16 +67,30 @@ export function TasksTab() {
             />
           ))
         )}
+        {/* Las terminadas van aparte: bajo «Tareas pendientes» no tenian sentido
+            (segunda prueba con dos cuentas, 2026-11-29). */}
         <Text style={[AppTypography.blockLabel, styles.tasksTitle]}>Tareas pendientes</Text>
         {vm.tasks.length === 0 ? (
           <Text style={[AppTypography.bodySmall, styles.emptyLine]}>
             Todavía no hay tareas. Añade la primera para repartir el trabajo.
           </Text>
+        ) : pending.length === 0 ? (
+          <Text style={[AppTypography.bodySmall, styles.emptyLine]}>No quedan tareas pendientes.</Text>
         ) : (
-          vm.tasks.map((t, i) => (
+          pending.map((t, i) => (
             <TaskRow key={t.id ?? `${i}`} task={t} onToggle={(done) => quietly(vm.setTaskDone(t.id ?? "", done))} />
           ))
         )}
+        {finished.length > 0 ? (
+          <>
+            <Text testID={TasksTab.finishedKey} style={[AppTypography.blockLabel, styles.tasksTitle]}>
+              Terminadas
+            </Text>
+            {finished.map((t, i) => (
+              <TaskRow key={t.id ?? `${i}`} task={t} onToggle={(done) => quietly(vm.setTaskDone(t.id ?? "", done))} />
+            ))}
+          </>
+        ) : null}
       </ScrollView>
       <FooterBar>
         <SecondaryButton testID={TasksTab.addTaskKey} label="Añadir tarea" onPress={() => setAddingTask(true)} />
@@ -87,7 +103,8 @@ export function TasksTab() {
 
 TasksTab.key = "workspace.tasks";
 TasksTab.addTaskKey = "workspace.tasks.addTask";
-TasksTab.addMilestoneKey = "workspace.tasks.addMilestone";
+TasksTab.finishedKey = "workspace.tasks.finished";
+TasksTab.addMilestoneKey ="workspace.tasks.addMilestone";
 TasksTab.milestoneKey = (id: string) => `workspace.tasks.milestone.${id}`;
 TasksTab.taskKey = (id: string) => `workspace.tasks.task.${id}`;
 
