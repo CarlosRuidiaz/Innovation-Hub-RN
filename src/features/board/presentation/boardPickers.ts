@@ -4,13 +4,21 @@ import { Platform } from "react-native";
 
 import { createAudioPlayer } from "expo-audio";
 
+import { keepFile } from "./keepFile";
+
 export type PickedFile = { name: string; uri: string };
 export type PickedVideo = { name: string; uri: string; durationSec: number };
 
 // «Subir archivos»: imagenes, PDF, DOCX y lo que sea. Vacio si se cancela.
 export async function pickFiles(): Promise<PickedFile[]> {
-  const result = await DocumentPicker.getDocumentAsync({ multiple: true, copyToCacheDirectory: true });
+  // En Android la copia del selector queda en la cache general de Expo Go, que
+  // la app no puede leer: se pide el original y se copia en la carpeta propia.
+  const android = Platform.OS === "android";
+  const result = await DocumentPicker.getDocumentAsync({ multiple: true, copyToCacheDirectory: !android });
   if (result.canceled) return [];
+  if (android) {
+    return Promise.all(result.assets.map(async (a) => ({ name: a.name, uri: await keepFile(a.uri, a.name) })));
+  }
   return result.assets.map((a) => ({ name: a.name, uri: a.uri }));
 }
 

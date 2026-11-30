@@ -79,13 +79,15 @@ export default function BoardScreen() {
   }
 
   async function openItem(item: BoardItem) {
-    if (item.kind === "image") {
+    // Una foto subida como archivo tambien se ve dentro de la app.
+    if (item.kind === "image" || (item.kind === "file" && /[.](jpe?g|png|gif|webp|bmp|heic)$/i.test(item.title))) {
       setViewing(item);
       return;
     }
     try {
       await openFile(item.uri);
-    } catch {
+    } catch (e) {
+      if (__DEV__) console.warn("Tablero, abrir archivo:", e instanceof Error ? e.message : "");
       snackbar("No pudimos abrirlo. Puede que ya no esté en este dispositivo o que no haya una app para verlo.");
     }
   }
@@ -434,8 +436,9 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.lavender,
   },
   editingLabel: AppTypography.small,
-  canvasBox: { flexGrow: 1, flexShrink: 0, flexBasis: AppTokens.boardCanvasHeight, marginTop: AppTokens.gapM },
-  canvas: { flex: 1 },
+  canvasBox: { flexGrow: 1, minHeight: AppTokens.boardCanvasHeight, marginTop: AppTokens.gapM },
+  // Absoluto: si no, en el telefono el lienzo crece con lo que lleva adentro.
+  canvas: StyleSheet.absoluteFill,
   // El hueco de abajo deja leer lo ultimo por encima de los controles.
   canvasContent: { paddingBottom: AppTokens.fieldHeight },
   controls: {

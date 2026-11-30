@@ -258,6 +258,15 @@ describe("tablero del equipo", () => {
     expect(await screen.findByText(/No pudimos abrir la imagen/)).toBeTruthy();
   });
 
+  it("una foto subida como archivo se ve dentro de la app", async () => {
+    (pickFiles as jest.Mock).mockResolvedValue([{ name: "IMG-1.JPEG", uri: "file:///1.jpeg" }]);
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    fireEvent.press(screen.getByTestId(BoardScreen.filesKey));
+    fireEvent.press(await screen.findByTestId("BoardItem-1"));
+    expect(await screen.findByTestId(ImageViewer.key)).toBeTruthy();
+  });
+
   it("al terminar el audio, el botón vuelve a «Reproducir»", async () => {
     mockRecorder.start.mockResolvedValue(true);
     mockRecorder.stop.mockResolvedValue("file:///audio.m4a");
