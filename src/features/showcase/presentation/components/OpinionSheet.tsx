@@ -7,6 +7,7 @@ import { PrimaryButton } from "@/src/core/components/Buttons";
 import { HardShadow } from "@/src/core/components/HardShadow";
 import { SelectableChip } from "@/src/core/components/Pill";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { noFocusOutline } from "@/src/core/components/noFocusOutline";
 import { COMMENT_KINDS, CommentKind } from "../../domain/entities/ProjectComment";
 
 export const COMMENT_KIND_LABELS: Record<CommentKind, string> = { suggestion: "Sugerencia", question: "Duda" };
@@ -129,6 +130,6 @@ const styles = StyleSheet.create({
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.fieldRadius,
   },
-  input: { ...AppTypography.bodyMedium, flex: 1, textAlignVertical: "top", outlineColor: AppColors.transparent },
+  input: { ...AppTypography.bodyMedium, flex: 1, textAlignVertical: "top", ...noFocusOutline },
   counter: { ...AppTypography.small, textAlign: "right" },
 });

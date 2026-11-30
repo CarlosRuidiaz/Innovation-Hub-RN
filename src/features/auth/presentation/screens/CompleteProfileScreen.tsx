@@ -22,6 +22,7 @@ import {
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { RootStackParamList } from "@/src/navigation/types";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { noFocusOutline } from "@/src/core/components/noFocusOutline";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthScaffold, TextLink } from "../components/AuthScaffold";
 import { OptionButton } from "../components/OptionButton";
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: "row", gap: AppTokens.gapS },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: AppTokens.chipGap },
   bio: {
-    outlineColor: AppColors.transparent,
+    ...noFocusOutline,
     ...AppTypography.bodyLarge,
     minHeight: AppTokens.bioAreaHeight,
     padding: AppTokens.fieldPadding,

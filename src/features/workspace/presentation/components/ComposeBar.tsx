@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { noFocusOutline } from "@/src/core/components/noFocusOutline";
 
 // El campo con el boton redondo de enviar, al pie del chat y de los
 // comentarios. Lo escrito solo se borra si se envio.
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
     paddingTop: AppTokens.gapM,
   },
   input: {
-    outlineColor: AppColors.transparent,
+    ...noFocusOutline,
     ...AppTypography.field,
     color: AppColors.ink,
     flex: 1,
