@@ -4,7 +4,7 @@ import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { AppColors, AppTokens } from "@/src/theme/tokens";
 
 // La sombra dura de KORA: un bloque de tinta corrido 3 · 3 detras de la caja,
-// sin difuminado (guia de estilo, seccion 3). No es `elevation` ni `shadow*`:
+// sin difuminado. No es `elevation` ni `shadow*`:
 // Android no deja desplazar una sombra sin difuminarla. Es una vista del color
 // de la sombra, del mismo radio que la caja, que se ve igual en Android, iOS y
 // el navegador.

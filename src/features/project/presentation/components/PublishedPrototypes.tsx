@@ -8,8 +8,7 @@ import { SectionTitle } from "@/src/core/components/SectionTitle";
 import { Prototype } from "@/src/features/showcase/domain/entities/Prototype";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// «Prototipos publicados» del detalle (Figma, EcoHogar; decisiones de
-// producto, seccion 2): solo lectura. Una fila de tarjetas con la primera
+// «Prototipos publicados» del detalle (Figma, EcoHogar): solo lectura. Una fila de tarjetas con la primera
 // captura, el nombre y la descripcion; tocar una lleva a la vitrina.
 export function PublishedPrototypes({ prototypes, onOpen }: { prototypes: Prototype[]; onOpen: () => void }) {
   if (prototypes.length === 0) return null;

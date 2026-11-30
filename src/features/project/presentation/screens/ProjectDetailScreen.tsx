@@ -26,8 +26,8 @@ import { useProjectCover } from "../viewmodels/useProjectCover";
 import { useProjectDetailViewModel } from "../viewmodels/useProjectDetailViewModel";
 import { usePublishedPrototypes } from "../viewmodels/usePublishedPrototypes";
 
-// El detalle de proyecto de KORA: una sola plantilla para todos los proyectos
-// (decisiones de producto, seccion 2). La cabecera con portada, las etiquetas,
+// El detalle de proyecto de KORA: una sola plantilla para todos los proyectos.
+// La cabecera con portada, las etiquetas,
 // los miembros, «Apoyar», «Sobre el proyecto», el problema, las habilidades que
 // buscan, el equipo, los prototipos publicados y «Comentar la idea». Al pie, fijo, lo que puede hacer
 // quien mira: el lider gestiona; los demas siguen y se postulan.

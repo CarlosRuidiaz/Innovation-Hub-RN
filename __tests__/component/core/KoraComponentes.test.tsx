@@ -15,7 +15,7 @@ import { TextField } from "@/src/core/components/TextField";
 import { AppColors, AppStageColors, AppTokens } from "@/src/theme/tokens";
 
 // Los componentes base en el estilo KORA (T03): que se dibujen con los tokens
-// de la guia de estilo y que respondan como dicen sus estados.
+// de KORA y que respondan como dicen sus estados.
 const styleOf = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID).props.style);
 
 describe("Botones", () => {

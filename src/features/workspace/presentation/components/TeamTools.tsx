@@ -7,8 +7,7 @@ import { documentsOfProject } from "@/src/features/kora/domain/entities/KoraDocu
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// «Herramientas del equipo»: lo que solo usan los integrantes (decisiones de
-// producto, seccion 3). El tablero es de T11, Kora Touch de T12 y publicar
+// «Herramientas del equipo»: lo que solo usan los integrantes. El tablero es de T11, Kora Touch de T12 y publicar
 // prototipo de T10.
 export function TeamTools({ project }: { project: Project }) {
   const navigation = useNavigation();

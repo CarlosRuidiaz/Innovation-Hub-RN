@@ -53,19 +53,19 @@ export class RobleClient {
   static readonly notificationReads = "notification_reads";
   // Las notas del tablero del equipo (T11; en Roble desde el 2026-11-29).
   static readonly boardItems = "board_items";
-  // El chat del equipo (docs/tablas-roble.md).
+  // El chat del equipo.
   static readonly teamMessages = "team_messages";
 
-  // Los apoyos a los proyectos, «Apoyar» del detalle (docs/tablas-roble.md).
+  // Los apoyos a los proyectos, «Apoyar» del detalle.
   static readonly projectSupports = "project_supports";
 
-  // El nombre de quien lidera cada proyecto (docs/tablas-roble.md).
+  // El nombre de quien lidera cada proyecto.
   static readonly projectLeaders = "project_leaders";
 
-  // Lo que cada quien edito de su perfil (docs/tablas-roble.md).
+  // Lo que cada quien edito de su perfil.
   static readonly profileEdits = "profile_edits";
 
-  // Lo publico del perfil de cada quien (docs/tablas-roble.md).
+  // Lo publico del perfil de cada quien.
   static readonly publicProfiles = "public_profiles";
 
   // El `userId` de la sesion, sacado del token sin ir al servidor.

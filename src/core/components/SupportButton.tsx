@@ -4,8 +4,7 @@ import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewSt
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// El boton «Apoyar» de KORA (guia de estilo, seccion 5; decisiones de
-// producto, seccion 2): un respaldo publico sin dinero, distinto de «Seguir».
+// El boton «Apoyar» de KORA: un respaldo publico sin dinero, distinto de «Seguir».
 // Es una pildora con corazon, mas chica que los botones y sin sombra, como en
 // Figma (T07): borde de tinta, 36 de alto.
 // - «Apoyar»: contorno, blanca con corazon vacio y texto de tinta;

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewSt
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { HardShadow } from "./HardShadow";
 
-// Los dos botones de la app en el estilo KORA (guia de estilo, seccion 3):
+// Los dos botones de la app en el estilo KORA:
 // - el principal es una pildora `primary` con texto blanco;
 // - el secundario es una pildora blanca con texto `primary`.
 // Los dos con borde de tinta de 1.5, 50 de alto y sombra dura 3 · 3. Apagados

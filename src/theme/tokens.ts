@@ -1,9 +1,9 @@
-// Diseño KORA (zona NEGRO de Figma, «Prototipo integrado 2»): los valores de
-// `docs/diseno/guia-de-estilo.md`. Este archivo es la ÚNICA fuente de color,
+// Diseño KORA (zona NEGRO de Figma, «Prototipo integrado 2»).
+// Este archivo es la ÚNICA fuente de color,
 // medida y tipografía: ninguna pantalla escribe un color o un tamaño suelto.
 
 export const AppColors = {
-  // ── Paleta KORA (guía de estilo, sección 1) ──
+  // ── Paleta KORA ──
   // Fondo de todas las pantallas (opción D de los ejemplos).
   background: "#FAF8FD",
   // Tarjetas, hojas, campos y botones secundarios.
@@ -60,7 +60,7 @@ export const AppColors = {
   paperMuted: "rgba(250, 248, 253, 0.85)", // → background al 85 %
 } as const;
 
-// Colores de las seis etapas de un proyecto (guía de estilo, sección 1). Viven
+// Colores de las seis etapas de un proyecto. Viven
 // en la UI: la entidad no sabe de colores.
 export const AppStageColors = {
   idea: "#A855F7",
@@ -72,7 +72,7 @@ export const AppStageColors = {
 } as const;
 
 // Medidas del sistema KORA: borde negro de 1.5 y sombra dura de 3 · 3 sin
-// difuminado (guía de estilo, secciones 3 y 4).
+// difuminado.
 export const AppTokens = {
   borderWidth: 1.5,
   shadowOffset: 3,
@@ -95,7 +95,7 @@ export const AppTokens = {
   dashLength: 4,
   dashGap: 3,
 
-  // Medidas KORA (sección 4): margen lateral, altos de botón, campo, área de
+  // Medidas KORA: margen lateral, altos de botón, campo, área de
   // texto y chip, relleno del chip, separaciones, ícono del título de sección,
   // alto de la portada del detalle y alto de la barra inferior.
   screenPadding: 24,
@@ -335,7 +335,7 @@ export const AppTokens = {
 } as const;
 
 // Las familias cargadas en `App.tsx`: Sora para todo el texto de la interfaz y
-// Fraunces Bold para los títulos (guía de estilo, sección 2). En React Native
+// Fraunces Bold para los títulos. En React Native
 // cada peso es una fuente distinta: `fontWeight` no elige el archivo, el
 // nombre de la familia sí.
 export const AppFonts = {
@@ -363,7 +363,7 @@ type TextStyleToken = {
   letterSpacing?: number;
 };
 
-// La tabla de tipografía KORA (guía de estilo, sección 2). Regla de Fraunces:
+// La tabla de tipografía KORA. Regla de Fraunces:
 // va en Fraunces todo texto de 20 o más, los títulos de tarjeta y los de
 // pantalla; botones, píldoras, pestañas, barra inferior y títulos de sección
 // se quedan en Sora.

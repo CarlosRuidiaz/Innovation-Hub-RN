@@ -190,7 +190,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
   // --- Listas derivadas (calculadas, no almacenadas) ---
 
   // KORA: tu propio proyecto no aparece en el inicio, porque no tiene sentido
-  // postularse a el (`decisiones-de-producto.md`). Se ve en Mis proyectos.
+  // postularse a el. Se ve en Mis proyectos.
   const othersProjects = useMemo(() => projects.filter((p) => !userId || p.leaderId !== userId), [projects, userId]);
 
   // Pestana "Para tus habilidades": los proyectos que piden alguna habilidad

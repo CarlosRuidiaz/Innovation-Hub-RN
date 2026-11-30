@@ -15,7 +15,7 @@ export const AppCatalogs = {
   skillMarketing: "Marketing",
   skillData: "Análisis de datos",
   skillManagement: "Gestión",
-  // Las diez que suma KORA (guía de estilo, sección 6).
+  // Las diez que suma KORA.
   skillProgramming: "Programación",
   skillDesign: "Diseño",
   skillTechnology: "Tecnología",
@@ -41,8 +41,8 @@ export const AppCatalogs = {
   programPsychology: "Psicología",
 } as const;
 
-// La lista única de habilidades de KORA, en el orden de la guía de estilo
-// (sección 6): el perfil, crear idea, los filtros y los proyectos usan esta.
+// La lista única de habilidades de KORA:
+// el perfil, crear idea, los filtros y los proyectos usan esta.
 // Eran 17; el 2026-11-29 se fundieron las casi repetidas y quedaron 14
 // (ver `legacySkills`).
 export const skills: readonly string[] = [

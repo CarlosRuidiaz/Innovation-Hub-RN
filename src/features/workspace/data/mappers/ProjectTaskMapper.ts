@@ -4,7 +4,7 @@ import { ProjectTask } from "../../domain/entities/ProjectTask";
 
 // La tabla `tasks`, como la leen y la escriben `ProjectTask.fromJson` y
 // `ProjectTask.toJsonNoId` de Flutter, mas las cuatro columnas del aviso de
-// tarea asignada (docs/tablas-roble.md).
+// tarea asignada.
 export const ProjectTaskMapper = {
   fromRow(row: Row): ProjectTask {
     return {

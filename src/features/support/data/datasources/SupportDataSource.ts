@@ -1,6 +1,6 @@
 import { Row } from "@/src/core/roble/guard";
 
-// Las filas de `project_supports` (docs/tablas-roble.md).
+// Las filas de `project_supports`.
 export interface SupportDataSource {
   readSupports(filters: Row): Promise<Row[]>;
   createSupport(row: Row): Promise<Row>;
