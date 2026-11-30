@@ -5,6 +5,7 @@ import { TOKENS } from "@/src/core/di/tokens";
 import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { Profile } from "../../domain/entities/Profile";
 import { ProfileRepository } from "../../domain/repositories/ProfileRepository";
+import { useSaveMyPublicProfile } from "../viewmodels/useSaveMyPublicProfile";
 
 export type ProfileViewModel = {
   // El perfil de quien tiene la sesion, o `null` sin sesion o mientras carga.
@@ -67,6 +68,9 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
 
   const current = userId != null && loaded?.userId === userId ? loaded : null;
   const isLoading = (userId != null && current == null) || refreshing;
+
+  // Lo publico del perfil queda a la vista del equipo (`public_profiles`).
+  useSaveMyPublicProfile(current?.profile ?? null);
 
   const value = useMemo<ProfileViewModel>(
     () => ({ profile: current?.profile ?? null, isLoading, refresh }),

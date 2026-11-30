@@ -46,6 +46,9 @@ export class DummyData {
   // Quien lidera cada proyecto (`project_leaders`).
   projectLeaders: Row[] = [];
 
+  // Lo publico del perfil de cada quien (`public_profiles`).
+  publicProfiles: Row[] = [];
+
   // T10: los prototipos publicados en la vitrina (tabla `prototypes`).
   prototypes: Row[] = [];
 
@@ -330,6 +333,33 @@ export class DummyData {
         leader_program: AppCatalogs.programPsychology,
       },
     );
+
+    // Lo publico del perfil de las cuentas sembradas y de la líder del
+    // proyecto 3. La de la demo no lleva fila: la app la guarda al abrir.
+    for (const u of this.users) {
+      const extra = (u.extra ?? {}) as Row;
+      if (u.userId === "1") continue;
+      this.publicProfiles.push({
+        _id: this.nextId("pp"),
+        user_id: u.userId,
+        full_name: u.name,
+        academic_program: extra.academicProgram ?? "",
+        semester: extra.semester ?? 0,
+        skills: list((extra.skills as string[] | undefined) ?? []),
+        bio: "",
+        role: "student",
+      });
+    }
+    this.publicProfiles.push({
+      _id: this.nextId("pp"),
+      user_id: "u5",
+      full_name: "Laura Torres",
+      academic_program: AppCatalogs.programSystems,
+      semester: 9,
+      skills: list([AppCatalogs.skillPython, AppCatalogs.skillData]),
+      bio: "Me interesan los sensores y el agua. Lidero el proyecto del laboratorio de ambiental.",
+      role: "student",
+    });
 
     // `local_follow_source.dart`.
     this.follows.push({ _id: "f1", project_id: "2", user_id: "u8", active: true });
