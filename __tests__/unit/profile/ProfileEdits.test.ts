@@ -9,13 +9,14 @@ const offline = () => Promise.reject(new RobleApiNetworkException("sin red"));
 const edits = { bio: "Hola", skills: ["Python"], semester: 9 };
 
 describe("lo editado del perfil", () => {
-  it("sin la tabla o sin red se usa lo último que se vio, de esa cuenta", async () => {
+  it("sin la tabla o sin red leer falla, y queda lo último que se vio de esa cuenta", async () => {
     const store = new ProfileEditsStore("prueba.edits.");
     const ok = fake<ProfileEditsDataSource>({ readEdits: async () => [], createEdits: async (r) => r });
     await new ProfileEditsRepositoryImpl(ok, store).save("u1", edits);
     const repo = new ProfileEditsRepositoryImpl(fake<ProfileEditsDataSource>({ readEdits: offline }), store);
-    expect(await repo.get("u1")).toEqual(edits);
-    expect(await repo.get("u2")).toBeNull();
+    await expect(repo.get("u1")).rejects.toBeInstanceOf(ProfileFailure);
+    expect(await repo.getSaved("u1")).toEqual(edits);
+    expect(await repo.getSaved("u2")).toBeNull();
   });
 
   it("si no puede leer, guardar falla y no crea otra fila", async () => {

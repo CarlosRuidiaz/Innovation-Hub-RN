@@ -20,14 +20,12 @@ export class ProfileEditsRepositoryImpl implements ProfileEditsRepository {
     return row ? ProfileEditsMapper.fromRow(row) : null;
   }
 
-  async get(userId: string) {
-    try {
+  get(userId: string) {
+    return guardRoble(async () => {
       const row = await this.latest(userId);
       await this.store?.save(userId, row);
       return row ? ProfileEditsMapper.fromRow(row) : null;
-    } catch {
-      return this.getSaved(userId);
-    }
+    }, failure);
   }
 
   // Se lee antes de escribir: una sola fila por persona. Si la lectura falla no

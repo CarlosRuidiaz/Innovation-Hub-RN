@@ -18,6 +18,7 @@ import KoraDocumentScreen from "../features/kora/presentation/screens/KoraDocume
 import KoraPenScreen from "../features/kora/presentation/screens/KoraPenScreen";
 import KoraTouchScreen from "../features/kora/presentation/screens/KoraTouchScreen";
 import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
+import MemberProfileScreen from "../features/profile/presentation/screens/MemberProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
@@ -137,6 +138,7 @@ export default function RootNavigator() {
           <Stack.Screen name="ProjectComments" component={ProjectCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
           <Stack.Screen name="ReplyComment" component={ReplyCommentScreen} options={{ title: "Responder", headerShown: false }} />
           <Stack.Screen name="ApplicantProfile" component={ApplicantProfileScreen} options={{ title: "Solicitante", headerShown: false }} />
+          <Stack.Screen name="MemberProfile" component={MemberProfileScreen} options={{ title: "Perfil", headerShown: false }} />
           <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />

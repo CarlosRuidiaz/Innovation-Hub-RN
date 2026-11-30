@@ -58,6 +58,8 @@ export type RootStackParamList = {
   ReplyComment: { project: Project; comment: ProjectComment };
   // Se abren desde la gestion de postulantes.
   ApplicantProfile: { project: Project; application: Application };
+  // El perfil publico de alguien del equipo, desde «Miembros del equipo».
+  MemberProfile: { userId: string; name: string; academicProgram: string; isLeader?: boolean };
   MemberJoined: { project: Project; application: Application };
   // Pantalla 28.
   Showcase: undefined;

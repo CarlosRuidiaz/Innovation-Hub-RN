@@ -10,6 +10,7 @@ import { ProjectRepository } from "@/src/features/project/domain/repositories/Pr
 import CarteleraScreen from "@/src/features/project/presentation/screens/CarteleraScreen";
 import ProjectDetailScreen from "@/src/features/project/presentation/screens/ProjectDetailScreen";
 import { ProfileFailure } from "@/src/features/profile/domain/ProfileFailure";
+import { PublicProfileRepository } from "@/src/features/profile/domain/repositories/PublicProfileRepository";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import EditProfileScreen from "@/src/features/profile/presentation/screens/EditProfileScreen";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
@@ -149,5 +150,45 @@ describe("editar perfil", () => {
     fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));
     fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
     expect(await screen.findByText("No pudimos guardar los cambios. Tu cuenta no puede hacer esto.")).toBeTruthy();
+  });
+});
+
+describe("lo que ve el equipo (public_profiles)", () => {
+  const mine = (data: DummyData) => data.publicProfiles.filter((r) => r.user_id === "1");
+
+  it("al editar se actualiza la misma fila, con lo editado", async () => {
+    const { data } = await open();
+    await waitFor(() => expect(mine(data)).toHaveLength(1));
+    for (const bio of ["uno", "dos"]) {
+      if (bio !== "uno") fireEvent.press(screen.getByTestId(ProfileScreen.editKey));
+      fireEvent.changeText(await screen.findByTestId(EditProfileScreen.bioKey), bio);
+      fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+      await waitFor(() => expect(mine(data)).toEqual([expect.objectContaining({ bio })]));
+      await waitFor(() => expect(screen.queryByTestId(EditProfileScreen.key)).toBeNull());
+    }
+  });
+
+  it("al abrir la app se publica lo editado, nunca lo del registro", async () => {
+    const data = new DummyData({ latencyMs: 0 });
+    data.session = data.users.find((u) => u.email === DummyData.demoEmail)!;
+    data.profileEdits.push({ _id: "pe1", user_id: "1", bio: "Editada", skills: '["Python"]', semester: 9, updated_at: "2026-11-29T10:00:00.000" });
+    const container = createLocalContainer(data);
+    const saveMine = jest.spyOn(container.resolve<PublicProfileRepository>(TOKENS.PublicProfileRepo), "saveMine");
+    renderScreen(ProfileScreen, container);
+    await waitFor(() => expect(mine(data)).toEqual([expect.objectContaining({ bio: "Editada", semester: 9 })]));
+    expect(saveMine.mock.calls.map(([p]) => p.semester)).toEqual([9]);
+  });
+
+  it("si no se pudo leer lo editado, no publica nada", async () => {
+    const data = new DummyData({ latencyMs: 0 });
+    data.session = data.users.find((u) => u.email === DummyData.demoEmail)!;
+    const container = createLocalContainer(data);
+    const edits = container.resolve<{ get: () => Promise<unknown> }>(TOKENS.ProfileEditsRepo);
+    const get = jest.fn(() => Promise.reject(new ProfileFailure("sin red")));
+    edits.get = get;
+    renderScreen(ProfileScreen, container);
+    await screen.findByTestId(ProfileScreen.nameKey);
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(mine(data)).toEqual([]);
   });
 });

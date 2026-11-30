@@ -4,8 +4,8 @@ export interface ProfileEditsRepository {
   // Lo ultimo que se vio en este dispositivo, sin ir al servidor. No falla.
   getSaved(userId: string): Promise<ProfileEdits | null>;
 
-  // Lo guardado. `null` si nunca ha editado. No falla: sin red (o sin la tabla)
-  // es lo ultimo que se vio, y el perfil se muestra igual.
+  // Lo guardado en Roble. `null` si nunca ha editado. Lanza si no se pudo leer:
+  // «no se sabe» no es «no ha editado».
   get(userId: string): Promise<ProfileEdits | null>;
 
   // Lanza `ProfileFailure` si no se pudo guardar.
