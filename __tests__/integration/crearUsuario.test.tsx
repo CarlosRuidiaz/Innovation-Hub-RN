@@ -72,7 +72,7 @@ describe("flujo: crear una cuenta", () => {
       semester: 4,
       skills: [AppCatalogs.skillWeb, AppCatalogs.skillPython],
       bio: "Me interesa la movilidad sostenible.",
-      role: "student",
+      profileRole: "student",
     });
     expect(data.session?.userId).toBe(account.userId);
   });

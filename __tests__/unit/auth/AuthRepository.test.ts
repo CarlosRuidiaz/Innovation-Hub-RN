@@ -184,6 +184,12 @@ describe("AuthRepository en memoria", () => {
     expect(await repo.restoreSession()).toBeNull();
   });
 
+  it.each(["student", "teacher", "worker", "organization", "graduate"])("crea la cuenta de %s sin mandar `role`", async (role) => {
+    await repo.signUp({ ...signUp, role, roleDetails: { position: "Analista" } });
+    expect(data.session?.extra).toMatchObject({ profileRole: role, roleDetails: { position: "Analista" } });
+    expect(data.session?.extra).not.toHaveProperty("role");
+  });
+
   it("una contraseña mala es un 401", async () => {
     await expect(repo.login(DummyData.demoEmail, "Otra!Clave9")).rejects.toEqual(new AuthFailure("Correo o contrasena incorrectos."));
   });

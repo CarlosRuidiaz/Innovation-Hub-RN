@@ -20,7 +20,8 @@ export const AccountMapper = {
   // recortada y solo si tiene algo.
   //
   // Con KORA se suman, solo si tienen algo, el rol y sus detalles: Flutter no
-  // los lee y los ignora. La foto no va: se guarda en el dispositivo
+  // los lee y los ignora. El rol va como `profileRole`: Roble rechaza el
+  // registro si el `extra` trae `role`, que es el de la cuenta. La foto no va: se guarda en el dispositivo
   // (`ProfilePhotoStore`).
   toExtra(data: Pick<SignUpData, "academicProgram" | "semester" | "skills" | "bio" | "role" | "roleDetails" | "photoUri">): Row {
     const bio = data.bio?.trim();
@@ -34,7 +35,7 @@ export const AccountMapper = {
       semester: data.semester,
       skills: [...data.skills],
       ...(bio ? { bio } : {}),
-      ...(data.role ? { role: data.role } : {}),
+      ...(data.role ? { profileRole: data.role } : {}),
       ...(Object.keys(details).length > 0 ? { roleDetails: details } : {}),
     };
   },
