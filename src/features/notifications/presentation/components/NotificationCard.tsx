@@ -41,7 +41,10 @@ function leadOf(n: AppNotification): string {
     case "feedback":
       return `${n.actorName ?? "Alguien"} calificó el prototipo de `;
     case "task":
-      return `${n.actorName ?? "Alguien"} te asignó una tarea en `;
+      // Con el titulo, para saber cual sin abrir el espacio de trabajo.
+      return n.detail
+        ? `${n.actorName ?? "Alguien"} te asignó «${n.detail}» en `
+        : `${n.actorName ?? "Alguien"} te asignó una tarea en `;
   }
 }
 

@@ -40,13 +40,26 @@ export function BoardItemView({ item, onLongPress, onOpen, testID }: Props) {
       ) : (
         <FileRow item={item} />
       )}
-      {pending ? <Text style={styles.pendingLabel}>Sin guardar</Text> : null}
+      {pending ? (
+        <Text style={styles.pendingLabel}>Sin guardar</Text>
+      ) : item.authorName ? (
+        // Las notas las ve todo el equipo: se dice quien agrego cada cosa.
+        <Text style={styles.author}>{item.authorName}</Text>
+      ) : null}
     </Pressable>
   );
 }
 
+// Quien escribe una lista con «-», «*» o «•» no debe ver dos viñetas.
+export function noteLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((l) => l.trim().replace(/^[-*•]\s*/, ""))
+    .filter((l) => l.length > 0);
+}
+
 function Note({ item }: { item: BoardItem }) {
-  const lines = item.text.split("\n").filter((l) => l.trim().length > 0);
+  const lines = noteLines(item.text);
   return (
     <View style={styles.note}>
       <View style={styles.noteTitle}>
@@ -54,7 +67,7 @@ function Note({ item }: { item: BoardItem }) {
       </View>
       {lines.map((line, i) => (
         <Text key={i} style={styles.noteLine}>
-          • {line.trim()}
+          • {line}
         </Text>
       ))}
     </View>
@@ -122,6 +135,7 @@ const styles = StyleSheet.create({
   item: { marginBottom: AppTokens.gapM },
   pending: { opacity: 0.85 },
   pendingLabel: { ...AppTypography.small, color: AppColors.orange, marginTop: AppTokens.gapXs },
+  author: { ...AppTypography.small, color: AppColors.muted, marginTop: AppTokens.gapXs },
   note: { gap: AppTokens.gapXs },
   noteTitle: {
     alignSelf: "flex-start",

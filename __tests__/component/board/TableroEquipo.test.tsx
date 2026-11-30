@@ -11,6 +11,7 @@ import { KoraRepository } from "@/src/features/kora/domain/repositories/KoraRepo
 import { KoraPenSheet } from "@/src/features/board/presentation/components/KoraPenSheet";
 import { AudioRecorderSheet } from "@/src/features/board/presentation/components/AudioRecorderSheet";
 import { NoteSheet } from "@/src/features/board/presentation/components/NoteSheet";
+import { noteLines } from "@/src/features/board/presentation/components/BoardItemView";
 import BoardScreen from "@/src/features/board/presentation/screens/BoardScreen";
 import { Project } from "@/src/features/project/domain/entities/Project";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
@@ -62,6 +63,16 @@ describe("tablero del equipo", () => {
       expect(within(screen.getByTestId(BoardScreen.toolbarKey)).getByText(label)).toBeTruthy();
     }
     for (const label of ["Subir archivos", "Grabar audio", "Grabar video"]) expect(screen.getByText(label)).toBeTruthy();
+  });
+
+  it("cada nota guardada dice quién la agregó", async () => {
+    await open();
+    await screen.findByText("Ideas para el sensor");
+    expect(screen.getByText("Ana Pérez")).toBeTruthy();
+  });
+
+  it("las líneas que empiezan con «-», «*» o «•» no salen con dos viñetas", () => {
+    expect(noteLines("- Pedir el kit\n* Medir\n• Anotar\n\n  Revisar  ")).toEqual(["Pedir el kit", "Medir", "Anotar", "Revisar"]);
   });
 
   it("quien no es del equipo no ve el tablero", async () => {

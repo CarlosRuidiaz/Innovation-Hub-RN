@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useProjects } from "@/src/features/project/presentation/context/ProjectsContext";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
+import { noFocusOutline } from "@/src/core/components/noFocusOutline";
 
 // La fila de "Explorar proyectos" (Figma, «Inicio · Explorar proyectos»): el
 // campo de búsqueda y el botón «Filtros» con un círculo naranja que dice
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
   },
   // Sin el contorno de foco del navegador: el campo ya tiene su borde, y el
   // contorno naranja parecia un error.
-  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink, outlineWidth: 0 },
+  input: { flex: 1, height: "100%", ...AppTypography.field, color: AppColors.ink, ...noFocusOutline },
   filters: {
     height: AppTokens.fieldHeight,
     flexDirection: "row",

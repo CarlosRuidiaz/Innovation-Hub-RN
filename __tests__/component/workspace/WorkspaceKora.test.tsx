@@ -299,3 +299,22 @@ describe("Galería", () => {
     expect(await fotos()).toMatchObject([{ uri: "file:///mapa.jpg", updateId: "", title: "Mapa de rutas" }]);
   });
 });
+
+describe("Tareas", () => {
+  it("las terminadas van aparte, bajo «Terminadas»", async () => {
+    const data = new DummyData({ latencyMs: 0 });
+    data.session = data.users[0];
+    const c = createLocalContainer(data).register(
+      TOKENS.ProfileRepo,
+      fake<ProfileRepository>({
+        getCurrentProfile: async () => ({ id: "1", fullName: "Carlos Ruidíaz", academicProgram: "", semester: 8, skills: [], bio: null }),
+      }),
+    );
+    const p = (await c.resolve<ProjectRepository>(TOKENS.ProjectRepo).getProjects()).find((x) => x.id === "3")!;
+    renderScreen(WorkspaceScreen, c, { params: { project: p, tab: "tasks" } });
+    // «Calibrar el sensor de pH» esta hecha en los datos sembrados.
+    expect(await screen.findByText("Tareas pendientes")).toBeTruthy();
+    expect(screen.getByTestId("workspace.tasks.finished")).toBeTruthy();
+    expect(screen.getByText("Calibrar el sensor de pH")).toBeTruthy();
+  });
+});
