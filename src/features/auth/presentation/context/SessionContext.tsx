@@ -4,7 +4,7 @@ import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { errorMessage } from "@/src/core/roble/errorMessage";
-import { AuthFailure } from "../../domain/AuthFailure";
+import { AuthFailure, AuthField } from "../../domain/AuthFailure";
 import { AppUser, INSTITUTIONAL_DOMAIN, isInstitutionalEmail } from "../../domain/entities/AppUser";
 import { AuthRepository } from "../../domain/repositories/AuthRepository";
 
@@ -32,6 +32,8 @@ export type SessionViewModel = {
   // El error de ahora mismo, no el del ultimo render: la pantalla lo lee justo
   // despues de un `login` que fallo, para el aviso.
   lastError: () => string;
+  // El dato del registro que el servidor rechazó, si se sabe.
+  lastErrorField: () => AuthField | null;
   clearError: () => void;
   login: (email: string, password: string) => Promise<boolean>;
   signUp: (email: string, password: string, profile: SignUpProfile) => Promise<boolean>;
@@ -69,12 +71,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // viejo entre renders.
   const userRef = useRef<AppUser | null>(null);
   const errorRef = useRef("");
+  const errorFieldRef = useRef<AuthField | null>(null);
   const setUser = useCallback((u: AppUser | null) => {
     userRef.current = u;
     setUserState(u);
   }, []);
   const setError = useCallback((message: string) => {
     errorRef.current = message;
+    errorFieldRef.current = null;
     setErrorState(message);
   }, []);
 
@@ -120,6 +124,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         return true;
       } catch (e) {
         setError(e instanceof AuthFailure ? e.message : errorMessage(e));
+        errorFieldRef.current = e instanceof AuthFailure ? e.field : null;
         return false;
       } finally {
         setLoading(false);
@@ -226,6 +231,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       isLoading,
       error,
       lastError: () => errorRef.current,
+      lastErrorField: () => errorFieldRef.current,
       clearError,
       login,
       signUp,
