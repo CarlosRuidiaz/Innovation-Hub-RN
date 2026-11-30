@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 
 import { DetailHeader } from "@/src/core/components/DetailHeader";
 import { SupportButton } from "@/src/core/components/SupportButton";
@@ -198,6 +198,43 @@ describe("el pie según quién mira", () => {
     expect(screen.getByText("Mi postulación")).toBeTruthy();
     expect(screen.queryByTestId(SupportButton.key)).toBeNull();
     expect(screen.queryByTestId("ButtonFollow")).toBeNull();
+  });
+
+  // Antes salía un momento y desaparecía al llegar la postulación.
+  it.each([
+    ["3", false],
+    ["5", true],
+  ])("proyecto %s: «Apoyar» no se dibuja hasta saber si quien mira es del equipo", async (id, shown) => {
+    const { container } = signedIn();
+    const real = container.resolve<ApplicationRepository>(TOKENS.ApplicationRepo);
+    const waiting: (() => void)[] = [];
+    let held = true;
+    container.register<ApplicationRepository>(
+      TOKENS.ApplicationRepo,
+      new Proxy(real, {
+        get: (target, prop, receiver) =>
+          prop === "getMyApplications"
+            ? async (userId: string) => {
+                if (held) await new Promise<void>((resolve) => waiting.push(resolve));
+                return target.getMyApplications(userId);
+              }
+            : Reflect.get(target, prop, receiver),
+      }),
+    );
+    await openDetail(container, id);
+    await screen.findByText("Equipo");
+    await waitFor(() => expect(waiting.length).toBeGreaterThan(0));
+    // El perfil ya cargo: lo unico que falta es la postulacion.
+    await waitFor(() => expect(screen.queryByTestId("ButtonFollow")).toBeTruthy());
+    expect(screen.queryByTestId(SupportButton.key)).toBeNull();
+
+    held = false;
+    await act(async () => waiting.forEach((release) => release()));
+    if (shown) expect(await screen.findByTestId(SupportButton.key)).toBeTruthy();
+    else {
+      await screen.findByText("Mi postulación");
+      expect(screen.queryByTestId(SupportButton.key)).toBeNull();
+    }
   });
 
   it("el líder no ve «Apoyar» en su propio proyecto", async () => {

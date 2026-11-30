@@ -10,6 +10,9 @@ export type MyApplication = {
   // La postulacion viva del estudiante en ese proyecto, o `null`.
   application: Application | null;
   loading: boolean;
+  // Ya se sabe si hay postulacion: antes, `null` no quiere decir que no la haya.
+  // Recargar no lo apaga.
+  ready: boolean;
   refresh: () => Promise<void>;
 };
 
@@ -29,10 +32,14 @@ export function useMyApplication(projectId: string): MyApplication {
 
   const [application, setApplication] = useState<Application | null>(null);
   const [loading, setLoading] = useState(false);
+  // De quien y de que proyecto es lo que se sabe.
+  const key = `${userId ?? ""}|${projectId}`;
+  const [readyKey, setReadyKey] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!userId) {
       setApplication(null);
+      setReadyKey(key);
       return;
     }
     setLoading(true);
@@ -46,14 +53,17 @@ export function useMyApplication(projectId: string): MyApplication {
       setApplication(null);
     } finally {
       setLoading(false);
+      setReadyKey(key);
     }
-  }, [repository, userId, projectId]);
+  }, [repository, userId, projectId, key]);
 
   useEffect(() => {
     let active = true;
     if (!userId) {
       Promise.resolve().then(() => {
-        if (active) setApplication(null);
+        if (!active) return;
+        setApplication(null);
+        setReadyKey(key);
       });
       return;
     }
@@ -64,18 +74,20 @@ export function useMyApplication(projectId: string): MyApplication {
             (a) => a.projectId === projectId && LIVE_STATUSES.includes(a.status),
           );
           setApplication(found ?? null);
+          setReadyKey(key);
         }
       },
       () => {
         if (active) {
           setApplication(null);
+          setReadyKey(key);
         }
       },
     );
     return () => {
       active = false;
     };
-  }, [repository, userId, projectId]);
+  }, [repository, userId, projectId, key]);
 
-  return { application, loading, refresh };
+  return { application, loading, ready: readyKey === key, refresh };
 }

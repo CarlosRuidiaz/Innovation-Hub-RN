@@ -36,7 +36,7 @@ export default function ProjectDetailScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const { project, myId, isLeader, team, reload } = useProjectDetailViewModel(route.params.project);
-  const { application, refresh } = useMyApplication(project.id ?? "");
+  const { application, ready, refresh } = useMyApplication(project.id ?? "");
   const cover = useProjectCover(project);
   const prototypes = usePublishedPrototypes(project.id);
   // Quien ya es del equipo no se postula, no sigue ni «apoya» su propio
@@ -73,8 +73,10 @@ export default function ProjectDetailScreen() {
             </Text>
           </View>
 
-          {/* Sin sesion no se sabe quien apoya; el equipo no apoya lo suyo. */}
-          {myId != null && !isTeam ? <Support projectId={project.id} /> : null}
+          {/* Sin sesion no se sabe quien apoya; el equipo no apoya lo suyo.
+              Hasta saber si quien mira es del equipo no se dibuja: no aparece y
+              desaparece. */}
+          {myId != null && ready && !isTeam ? <Support projectId={project.id} /> : null}
 
           <View style={styles.section}>
             <SectionTitle icon="description" title="Sobre el proyecto" />
