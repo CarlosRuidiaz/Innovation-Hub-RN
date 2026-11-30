@@ -2,7 +2,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import React, { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackButton } from "@/src/core/components/BackButton";
 import { BottomSheet } from "@/src/core/components/BottomSheet";
@@ -36,6 +36,7 @@ export default function BoardScreen() {
   const snackbar = useSnackbar();
   const navigation = useNavigation();
   const pen = useKoraPenImport();
+  const insets = useSafeAreaInsets();
 
   const [noteSheet, setNoteSheet] = useState<"text" | "note" | null>(null);
   const [audioSheet, setAudioSheet] = useState(false);
@@ -124,7 +125,7 @@ export default function BoardScreen() {
       {vm.access !== "allowed" ? (
         <AccessGate access={vm.access} onRetry={vm.retryAccess} />
       ) : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: AppTokens.gapL + insets.bottom }]}>
           <View style={styles.board}>
             <View style={styles.boardHeader}>
               <Text style={styles.boardTitle}>Tablero colaborativo</Text>
@@ -135,32 +136,57 @@ export default function BoardScreen() {
               </View>
             </View>
 
-            <ScrollView style={styles.canvas} contentContainerStyle={styles.canvasContent} nestedScrollEnabled>
-              {vm.loading ? (
-                <ActivityIndicator color={AppColors.primary} />
-              ) : vm.error != null && vm.items.length === 0 ? (
-                <View style={styles.empty}>
-                  <Text style={styles.emptyText}>No pudimos abrir el tablero.</Text>
-                  <SecondaryButton label="Reintentar" onPress={vm.reload} />
-                </View>
-              ) : vm.items.length === 0 ? (
-                <Text testID={BoardScreen.emptyKey} style={styles.emptyText}>
-                  El tablero está vacío. Agrega una nota, una imagen, un archivo, un audio o un video.
-                </Text>
-              ) : (
-                <View style={{ transform: [{ scale: zoom }], transformOrigin: "top left" }}>
-                  {vm.items.map((item, i) => (
-                    <BoardItemView
-                      key={item.id ?? `pendiente-${i}`}
-                      testID={`BoardItem-${i}`}
-                      item={item}
-                      onLongPress={() => askRemove(item)}
-                      onOpen={() => openItem(item)}
-                    />
-                  ))}
-                </View>
-              )}
-            </ScrollView>
+            <View style={styles.canvasBox}>
+              <ScrollView style={styles.canvas} contentContainerStyle={[styles.canvasContent, vm.items.length === 0 ? styles.canvasEmpty : null]} nestedScrollEnabled>
+                {vm.loading ? (
+                  <ActivityIndicator color={AppColors.primary} />
+                ) : vm.error != null && vm.items.length === 0 ? (
+                  <View style={styles.empty}>
+                    <Text style={styles.emptyText}>No pudimos abrir el tablero.</Text>
+                    <SecondaryButton label="Reintentar" onPress={vm.reload} />
+                  </View>
+                ) : vm.items.length === 0 ? (
+                  <Text testID={BoardScreen.emptyKey} style={styles.emptyText}>
+                    El tablero está vacío. Agrega una nota, una imagen, un archivo, un audio o un video.
+                  </Text>
+                ) : (
+                  <View style={{ transform: [{ scale: zoom }], transformOrigin: "top left" }}>
+                    {vm.items.map((item, i) => (
+                      <BoardItemView
+                        key={item.id ?? `pendiente-${i}`}
+                        testID={`BoardItem-${i}`}
+                        item={item}
+                        onLongPress={() => askRemove(item)}
+                        onOpen={() => openItem(item)}
+                      />
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
+              {/* Deshacer y zoom flotan sobre el lienzo, para no gastar otra fila. */}
+              <View style={styles.controls}>
+                <IconButton
+                  icon="undo"
+                  label="Deshacer"
+                  testID={BoardScreen.undoKey}
+                  disabled={vm.pending.length === 0}
+                  onPress={vm.undo}
+                />
+                <IconButton
+                  icon="zoom-out"
+                  label="Alejar"
+                  disabled={zoomIndex <= 0}
+                  onPress={() => setZoom(ZOOMS[Math.max(zoomIndex - 1, 0)])}
+                />
+                <Text style={styles.zoom}>{Math.round(zoom * 100)}%</Text>
+                <IconButton
+                  icon="zoom-in"
+                  label="Acercar"
+                  disabled={zoomIndex >= ZOOMS.length - 1}
+                  onPress={() => setZoom(ZOOMS[Math.min(zoomIndex + 1, ZOOMS.length - 1)])}
+                />
+              </View>
+            </View>
 
             <View style={styles.toolbar} testID={BoardScreen.toolbarKey}>
               <Tool icon="text-fields" label="Texto" testID={BoardScreen.textToolKey} onPress={() => setNoteSheet("text")} />
@@ -169,27 +195,6 @@ export default function BoardScreen() {
               <Tool icon="edit" label="Dibujo" onPress={soon("El dibujo a mano")} />
               <Tool icon="sticky-note-2" label="Nota" testID={BoardScreen.noteToolKey} onPress={() => setNoteSheet("note")} />
               <Tool icon="draw" label="Kora Pen" testID={BoardScreen.penToolKey} onPress={pen.open} />
-              <View style={styles.toolDivider} />
-              <IconButton
-                icon="undo"
-                label="Deshacer"
-                testID={BoardScreen.undoKey}
-                disabled={vm.pending.length === 0}
-                onPress={vm.undo}
-              />
-              <IconButton
-                icon="zoom-out"
-                label="Alejar"
-                disabled={zoomIndex <= 0}
-                onPress={() => setZoom(ZOOMS[Math.max(zoomIndex - 1, 0)])}
-              />
-              <Text style={styles.zoom}>{Math.round(zoom * 100)}%</Text>
-              <IconButton
-                icon="zoom-in"
-                label="Acercar"
-                disabled={zoomIndex >= ZOOMS.length - 1}
-                onPress={() => setZoom(ZOOMS[Math.min(zoomIndex + 1, ZOOMS.length - 1)])}
-              />
             </View>
           </View>
 
@@ -392,7 +397,7 @@ BoardScreen.saveKey = "ButtonBoardSave";
 BoardScreen.confirmRemoveKey = "ButtonBoardConfirmRemove";
 
 const styles = StyleSheet.create({
-  storageNote: { ...AppTypography.small, color: AppColors.muted },
+  storageNote: { ...AppTypography.small, color: AppColors.muted, marginTop: AppTokens.gapS },
   screen: { flex: 1, backgroundColor: AppColors.background },
   header: {
     flexDirection: "row",
@@ -402,8 +407,11 @@ const styles = StyleSheet.create({
   },
   headerSide: { width: AppTokens.coverButtonSize },
   title: { ...AppTypography.titleLarge, flex: 1, textAlign: "center" },
-  scroll: { paddingHorizontal: AppTokens.screenPadding, paddingBottom: AppTokens.gapXl },
+  // El contenido llena la pantalla y el alto que sobra es del lienzo. Si no
+  // cabe, el lienzo se queda en su minimo y la pantalla se desplaza.
+  scroll: { flexGrow: 1, paddingHorizontal: AppTokens.screenPadding },
   board: {
+    flexGrow: 1,
     backgroundColor: AppColors.surface,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
@@ -419,31 +427,40 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.lavender,
   },
   editingLabel: AppTypography.small,
-  canvas: { height: AppTokens.boardCanvasHeight, marginTop: AppTokens.gapM },
-  canvasContent: { paddingBottom: AppTokens.gapM },
+  canvasBox: { flexGrow: 1, flexShrink: 0, flexBasis: AppTokens.boardCanvasHeight, marginTop: AppTokens.gapM },
+  canvas: { flex: 1 },
+  // El hueco de abajo deja leer lo ultimo por encima de los controles.
+  canvasContent: { paddingBottom: AppTokens.fieldHeight },
+  controls: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: AppTokens.gapXs,
+    backgroundColor: AppColors.lavender,
+    borderRadius: AppTokens.pillRadius,
+  },
+  canvasEmpty: { flexGrow: 1, justifyContent: "center" },
   empty: { gap: AppTokens.gapM },
-  emptyText: { ...AppTypography.bodySmall, textAlign: "center", marginTop: AppTokens.gapXl },
+  emptyText: { ...AppTypography.bodySmall, textAlign: "center" },
   toolbar: {
     flexDirection: "row",
     alignItems: "center",
-    flexWrap: "wrap",
     marginTop: AppTokens.gapS,
     paddingVertical: AppTokens.gapXs,
-    paddingHorizontal: AppTokens.gapS,
     borderColor: AppColors.ink,
     borderWidth: AppTokens.borderWidth,
     borderRadius: AppTokens.fieldRadius,
   },
-  tool: { alignItems: "center", paddingHorizontal: AppTokens.gapXs, minWidth: AppTokens.boardToolWidth },
+  tool: { flexGrow: 1, alignItems: "center", minWidth: AppTokens.boardToolWidth },
   toolLabel: AppTypography.navLabel,
-  toolDivider: { flex: 1 },
   iconButton: { padding: AppTokens.gapXs },
   zoom: AppTypography.counter,
-  sectionTitle: { ...AppTypography.labelLarge, marginTop: AppTokens.gapXl, marginBottom: AppTokens.gapM },
+  sectionTitle: { ...AppTypography.labelLarge, marginTop: AppTokens.gapM, marginBottom: AppTokens.gapS },
   cards: { flexDirection: "row", gap: AppTokens.gapS },
   card: {
     flex: 1,
-    minHeight: AppTokens.boardCardHeight,
     alignItems: "center",
     gap: AppTokens.gapXs,
     padding: AppTokens.gapS,
@@ -452,8 +469,8 @@ const styles = StyleSheet.create({
     borderRadius: AppTokens.dashedRadius,
   },
   cardIcon: {
-    width: AppTokens.iconSize + AppTokens.gapM,
-    height: AppTokens.iconSize + AppTokens.gapM,
+    width: AppTokens.iconSize + AppTokens.gapS,
+    height: AppTokens.iconSize + AppTokens.gapS,
     borderRadius: AppTokens.pillRadius,
     alignItems: "center",
     justifyContent: "center",
@@ -462,5 +479,5 @@ const styles = StyleSheet.create({
   cardSubtitle: { ...AppTypography.small, textAlign: "center" },
   uploaded: { flexDirection: "row", alignItems: "center", gap: AppTokens.gapS, marginTop: AppTokens.gapM },
   uploadedText: { ...AppTypography.labelLarge, flex: 1, textDecorationLine: "underline" },
-  save: { marginTop: AppTokens.gapXl, paddingRight: AppTokens.shadowOffset },
+  save: { marginTop: AppTokens.gapM, paddingRight: AppTokens.shadowOffset },
 });
