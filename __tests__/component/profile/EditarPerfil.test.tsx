@@ -37,10 +37,10 @@ describe("lo editado en el resto de la app", () => {
   }
 
   it("«Para tus habilidades» recomienda con las habilidades editadas", async () => {
-    // Ana se registró con Desarrollo web; el proyecto 6 pide Diseño UX.
-    const { container } = signedIn({ skills: '["Diseño UX"]' });
+    // Ana se registró con Desarrollo web; el proyecto 3 pide Python y busca equipo.
+    const { container } = signedIn({ skills: '["Python"]' });
     renderScreen(CarteleraScreen, container);
-    expect(await screen.findByTestId("ProjectCard-6")).toBeTruthy();
+    expect(await screen.findByTestId("ProjectCard-3")).toBeTruthy();
   });
 
   it("una postulación nueva lleva las habilidades y el semestre editados", async () => {
