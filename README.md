@@ -13,6 +13,8 @@ Hecho en React Native con Expo y TypeScript, siguiendo una arquitectura limpia p
 
 **Video, comparación entre Flutter y React Native:** https://www.youtube.com/watch?v=0EvIemVGBMw
 
+**Trabajo en equipo:** el estado del proyecto, el tablero de tareas y el protocolo están en [`CONTEXTO.md`](CONTEXTO.md). La arquitectura está en [`docs/arquitectura.md`](docs/arquitectura.md) y el diseño, en [`docs/diseno/`](docs/diseno/).
+
 ---
 
 ## Qué hace
@@ -123,9 +125,9 @@ Las dependencias se registran en un contenedor que `DIProvider` entrega a la apl
 
 El diseño sigue el prototipo KORA: fondo lavanda casi blanco, morados como color principal, títulos en Fraunces y texto en Sora, bordes oscuros, sombra dura sin difuminado y un color por cada etapa de un proyecto. Los valores están centralizados en `src/theme/tokens.ts`.
 
-### Datos compartidos con Flutter
+### Datos en Roble
 
-Las versiones de React Native y Flutter usan el mismo proyecto de Roble. Por eso se conservan las tablas, las columnas y los formatos existentes, y las funcionalidades nuevas se apoyan en tablas o columnas adicionales.
+La aplicación usa el mismo proyecto de Roble que tenía la versión en Flutter. Las tablas, las columnas y los formatos existentes se conservan, y lo nuevo va en tablas o columnas adicionales, descritas en [`docs/tablas-roble.md`](docs/tablas-roble.md). La versión en Flutter ya no se mantiene: si vuelve a usarse, se adapta a esas tablas.
 
 ---
 
