@@ -12,7 +12,7 @@ type Props = {
   item: BoardItem;
   // Mantener presionado ofrece quitarlo.
   onLongPress: () => void;
-  // Tocar un archivo o un video lo abre.
+  // Tocar una imagen, un archivo o un video lo abre.
   onOpen?: () => void;
   testID?: string;
 };
@@ -22,7 +22,7 @@ type Props = {
 // archivo, el audio (con su boton de reproducir) o el video.
 export function BoardItemView({ item, onLongPress, onOpen, testID }: Props) {
   const pending = item.id == null;
-  const opens = item.kind === "file" || item.kind === "video";
+  const opens = item.kind === "file" || item.kind === "video" || item.kind === "image";
   return (
     <Pressable
       testID={testID}
