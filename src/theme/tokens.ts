@@ -280,7 +280,6 @@ export const AppTokens = {
   // de las tarjetas de «Agregar contenido».
   boardCanvasHeight: 300,
   boardToolWidth: 40,
-  boardCardHeight: 120,
   addPhotoHeight: 33,
   chatBubbleRadius: 14,
   chatBubbleCorner: 2,
