@@ -69,18 +69,20 @@ async function fillIdea() {
   await screen.findByText("5 de 6 campos obligatorios");
 }
 
-const publishDisabled = () => screen.getByTestId(CreateIdeaScreen.publishButtonKey).props.accessibilityState?.disabled;
-
 describe("crear idea con tipo de innovacion", () => {
   it("no deja publicar sin tipo, y con tipo escribe su fila en project_types", async () => {
     const data = signedIn();
     renderScreen(CreateIdeaScreen, createLocalContainer(data), { routes: { IdeaPublished: IdeaPublishedScreen } });
     await fillIdea();
-    expect(publishDisabled()).toBe(true);
+    const before = data.projects.length;
+    fireEvent.press(screen.getByTestId(CreateIdeaScreen.publishButtonKey));
+    expect(screen.getByText("Elige el tipo de innovación")).toBeTruthy();
+    expect(screen.getByText("Para publicar te falta: tipo de innovación")).toBeTruthy();
+    expect(data.projects).toHaveLength(before);
 
     fireEvent.press(screen.getByTestId(InnovationTypeChip.keyFor("ChipIdeaType", "ambiental")));
     expect(await screen.findByText("6 de 6 campos obligatorios")).toBeTruthy();
-    expect(publishDisabled()).toBe(false);
+    expect(screen.queryByTestId(CreateIdeaScreen.missingKey)).toBeNull();
     fireEvent.press(screen.getByTestId(CreateIdeaScreen.publishButtonKey));
 
     expect(await screen.findByTestId(IdeaPublishedScreen.key)).toBeTruthy();

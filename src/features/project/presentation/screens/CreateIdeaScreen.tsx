@@ -1,8 +1,8 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomSheet } from "@/src/core/components/BottomSheet";
@@ -30,6 +30,16 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 // Los campos que llena quien publica. El programa sale del perfil y no cuenta:
 // con el formulario vacio decia «1 de 7» (pruebas contra Roble, 2026-11-29).
 const REQUIRED_FIELDS = 6;
+type RequiredField = "title" | "type" | "problem" | "description" | "skills" | "stage";
+// En el orden de la pantalla: el nombre para el resumen y el mensaje del campo.
+const MISSING: readonly { key: RequiredField; name: string; message: string }[] = [
+  { key: "title", name: "título", message: "Escribe el título del proyecto" },
+  { key: "type", name: "tipo de innovación", message: "Elige el tipo de innovación" },
+  { key: "problem", name: "problema", message: "Escribe el problema a resolver" },
+  { key: "description", name: "descripción", message: "Escribe la descripción" },
+  { key: "skills", name: "habilidades", message: "Agrega al menos una habilidad" },
+  { key: "stage", name: "etapa", message: "Elige la etapa actual" },
+];
 // El lider ya es uno: el equipo minimo es de dos.
 const MIN_MEMBERS = 2;
 
@@ -85,16 +95,33 @@ export default function CreateIdeaScreen() {
     };
   }, [draft]);
 
-  const completed =
-    (title.trim() ? 1 : 0) +
-    (innovationType != null ? 1 : 0) +
-    (problem.trim() ? 1 : 0) +
-    (description.trim() ? 1 : 0) +
-    (selectedStage != null ? 1 : 0) +
-    (skillsWanted.length > 0 ? 1 : 0);
-  // Sin un id de perfil la idea naceria sin lider.
-  const hasValidLeader = !!profile?.id && profile.academicProgram != null;
-  const canPublish = completed === REQUIRED_FIELDS && hasValidLeader;
+  const filled: Record<RequiredField, boolean> = {
+    title: !!title.trim(),
+    type: innovationType != null,
+    problem: !!problem.trim(),
+    description: !!description.trim(),
+    skills: skillsWanted.length > 0,
+    stage: selectedStage != null,
+  };
+  const missing = MISSING.filter((f) => !filled[f.key]);
+  const completed = REQUIRED_FIELDS - missing.length;
+  // Los errores salen al intentar publicar, y cada uno se va al llenar su campo.
+  const [attempted, setAttempted] = useState(false);
+  const errorOf = (key: RequiredField) => (attempted ? missing.find((f) => f.key === key)?.message : undefined);
+
+  // La altura de cada campo, para llevar la vista al primero que falta. Los de
+  // «Lo esencial» se miden dentro de su grupo.
+  const scroll = useRef<ScrollView>(null);
+  const essentialsY = useRef(0);
+  const fieldY = useRef<Partial<Record<RequiredField, number>>>({});
+  function measure(key: RequiredField, e: LayoutChangeEvent) {
+    fieldY.current[key] = e.nativeEvent.layout.y;
+  }
+  function scrollTo(key: RequiredField) {
+    const base = key === "skills" || key === "stage" ? 0 : essentialsY.current;
+    const y = base + (fieldY.current[key] ?? 0) - AppTokens.gapM;
+    scroll.current?.scrollTo({ y: Math.max(0, y), animated: true });
+  }
 
   const toggle = (setList: React.Dispatch<React.SetStateAction<string[]>>, value: string) =>
     setList((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
@@ -136,7 +163,13 @@ export default function CreateIdeaScreen() {
   }
 
   async function publish() {
-    if (!canPublish || publishing || selectedStage == null || innovationType == null) return;
+    if (publishing) return;
+    if (missing.length > 0 || selectedStage == null || innovationType == null) {
+      setAttempted(true);
+      if (missing[0]) scrollTo(missing[0].key);
+      return;
+    }
+    // Sin un id de perfil la idea naceria sin lider.
     if (!profile?.id) {
       notify("No encontramos tu perfil. Vuelve a entrar e inténtalo de nuevo.");
       return;
@@ -188,17 +221,25 @@ export default function CreateIdeaScreen() {
         <IdeaProgress completed={completed} />
       </ScreenHeader>
 
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroll} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <NumberedSection number="01" title="Lo esencial" />
-        <View style={styles.fields}>
-          <TextField
-            testID={CreateIdeaScreen.titleFieldKey}
-            label="Título del proyecto"
-            placeholder="Ej: App de movilidad sostenible"
-            value={title}
-            onChangeText={setTitle}
-          />
-          <View testID={CreateIdeaScreen.typeFieldKey}>
+        <View
+          style={styles.fields}
+          onLayout={(e) => {
+            essentialsY.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <View onLayout={(e) => measure("title", e)}>
+            <TextField
+              testID={CreateIdeaScreen.titleFieldKey}
+              label="Título del proyecto"
+              placeholder="Ej: App de movilidad sostenible"
+              value={title}
+              onChangeText={setTitle}
+              error={errorOf("title")}
+            />
+          </View>
+          <View testID={CreateIdeaScreen.typeFieldKey} onLayout={(e) => measure("type", e)}>
             <Text style={styles.label}>Tipo de innovación</Text>
             <Text style={styles.help}>Le da el ícono a la tarjeta de tu idea.</Text>
             <View style={styles.chips}>
@@ -212,25 +253,32 @@ export default function CreateIdeaScreen() {
                 />
               ))}
             </View>
+            <FieldError message={errorOf("type")} />
           </View>
-          <TextField
-            testID={CreateIdeaScreen.problemFieldKey}
-            label="Problema a resolver"
-            placeholder="¿Qué situación quieres mejorar o resolver?"
-            value={problem}
-            onChangeText={setProblem}
-            multiline
-            numberOfLines={3}
-          />
-          <TextField
-            testID={CreateIdeaScreen.descriptionFieldKey}
-            label="Descripción"
-            placeholder="Cuenta cómo funcionaría y qué ya tienes hecho."
-            value={description}
-            onChangeText={setDescription}
-            multiline
-            numberOfLines={3}
-          />
+          <View onLayout={(e) => measure("problem", e)}>
+            <TextField
+              testID={CreateIdeaScreen.problemFieldKey}
+              label="Problema a resolver"
+              placeholder="¿Qué situación quieres mejorar o resolver?"
+              value={problem}
+              onChangeText={setProblem}
+              multiline
+              numberOfLines={3}
+              error={errorOf("problem")}
+            />
+          </View>
+          <View onLayout={(e) => measure("description", e)}>
+            <TextField
+              testID={CreateIdeaScreen.descriptionFieldKey}
+              label="Descripción"
+              placeholder="Cuenta cómo funcionaría y qué ya tienes hecho."
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              numberOfLines={3}
+              error={errorOf("description")}
+            />
+          </View>
           {/* La pone el sistema al publicar: solo se muestra. */}
           <TextField
             testID={CreateIdeaScreen.dateFieldKey}
@@ -242,7 +290,7 @@ export default function CreateIdeaScreen() {
         </View>
 
         <NumberedSection number="02" title="El equipo que buscas" />
-        <View style={styles.group}>
+        <View style={styles.group} onLayout={(e) => measure("skills", e)}>
           <Text style={styles.label}>Habilidades requeridas</Text>
           <View style={styles.chips}>
             {skillsWanted.map((skill) => (
@@ -263,6 +311,7 @@ export default function CreateIdeaScreen() {
               <Text style={styles.addSkillLabel}>+ Agregar habilidad</Text>
             </Pressable>
           </View>
+          <FieldError message={errorOf("skills")} />
         </View>
 
         <View style={styles.group}>
@@ -297,7 +346,7 @@ export default function CreateIdeaScreen() {
         </View>
 
         {/* Seleccion unica: tocar otra reemplaza la marcada. */}
-        <View style={styles.group}>
+        <View style={styles.group} onLayout={(e) => measure("stage", e)}>
           <Text style={styles.label}>Etapa actual</Text>
           <View style={styles.chips}>
             {PROJECT_STAGES.map((stage) => (
@@ -310,6 +359,7 @@ export default function CreateIdeaScreen() {
               />
             ))}
           </View>
+          <FieldError message={errorOf("stage")} />
         </View>
 
         <NumberedSection number="03" title="Dale contexto" optional />
@@ -339,6 +389,13 @@ export default function CreateIdeaScreen() {
         </View>
       </ScrollView>
 
+      {attempted && missing.length > 0 ? (
+        <View style={styles.missing} accessibilityLiveRegion="polite">
+          <Text testID={CreateIdeaScreen.missingKey} style={styles.missingText}>
+            Para publicar te falta: {missing.map((f) => f.name).join(", ")}
+          </Text>
+        </View>
+      ) : null}
       <View style={[styles.footer, { paddingBottom: AppTokens.gapL + insets.bottom }]}>
         <View style={styles.flex}>
           <SecondaryButton testID={CreateIdeaScreen.draftButtonKey} label="Guardar borrador" onPress={saveDraft} />
@@ -347,7 +404,7 @@ export default function CreateIdeaScreen() {
           <PrimaryButton
             testID={CreateIdeaScreen.publishButtonKey}
             label={publishing ? "Publicando..." : "Publicar"}
-            onPress={canPublish && !publishing ? publish : undefined}
+            onPress={publishing ? undefined : publish}
           />
         </View>
       </View>
@@ -369,6 +426,10 @@ export default function CreateIdeaScreen() {
       </BottomSheet>
     </View>
   );
+}
+
+function FieldError({ message }: { message?: string }) {
+  return message ? <Text style={styles.error}>{message}</Text> : null;
 }
 
 // La barra de avance de la cabecera: naranja sobre blanco con una marca por
@@ -423,6 +484,7 @@ CreateIdeaScreen.addSkillKey = "ButtonIdeaAddSkill";
 CreateIdeaScreen.skillsDoneKey = "ButtonIdeaSkillsDone";
 CreateIdeaScreen.photosKey = "ButtonIdeaPhotos";
 CreateIdeaScreen.progressKey = "IdeaProgress";
+CreateIdeaScreen.missingKey = "IdeaMissing";
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: AppColors.background },
@@ -518,6 +580,15 @@ const styles = StyleSheet.create({
     borderRadius: AppTokens.dashedRadius,
   },
   dropzoneText: { ...AppTypography.bodySmall, textAlign: "center" },
+  error: { ...AppTypography.bodySmall, color: AppColors.orange, marginTop: AppTokens.gapS },
+  missing: {
+    paddingHorizontal: AppTokens.screenPadding,
+    paddingTop: AppTokens.gapM,
+    backgroundColor: AppColors.surface,
+    borderTopWidth: AppTokens.hairline,
+    borderTopColor: AppColors.divider,
+  },
+  missingText: { ...AppTypography.bodySmall, color: AppColors.orange },
   footer: {
     flexDirection: "row",
     gap: AppTokens.gapM,
