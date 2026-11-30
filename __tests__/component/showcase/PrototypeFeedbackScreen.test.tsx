@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Share } from "react-native";
 
 import { DummyData } from "@/src/core/data/dummyData";
+import { timeAgoLabel } from "@/src/core/format/timeAgo";
 import { TOKENS } from "@/src/core/di/tokens";
 import { createLocalContainer } from "@/src/core/di/localContainer";
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
@@ -50,6 +51,13 @@ describe("PrototypeFeedbackScreen", () => {
     expect(screen.getByText("Dispositivo IoT para monitoreo de agua")).toBeTruthy();
     expect(screen.queryByText("Publicado")).toBeNull();
     expect(screen.queryByTestId(PrototypeDetails.key)).toBeNull();
+  });
+
+  it("cada comentario y respuesta dice cuándo se escribió", async () => {
+    const data = await openAs("ana.perez@uninorte.edu.co");
+    const mariana = data.comments.find((c) => c.author_name === "Mariana Pérez" && !c.parent_id)!;
+    const expected = timeAgoLabel(new Date(mariana.created_at as string));
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
   });
 
   it("los chips separan sugerencias y dudas", async () => {
