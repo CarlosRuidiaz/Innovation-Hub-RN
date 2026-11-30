@@ -14,6 +14,7 @@ import { TextField } from "@/src/core/components/TextField";
 import { useSnackbar } from "@/src/core/feedback/SnackbarProvider";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { isStudent, Profile } from "../../domain/entities/Profile";
+import { ProfileFailure } from "../../domain/ProfileFailure";
 import { ProfileEdits } from "../../domain/entities/ProfileEdits";
 import { useProfile } from "../context/ProfileContext";
 
@@ -76,8 +77,9 @@ function Form({ initial, onSave }: { initial: Profile; onSave: (edits: ProfileEd
       await onSave({ bio: bio.trim(), skills, semester: student ? semester : null });
       snackbar("Guardamos los cambios de tu perfil.");
       setSaved(true);
-    } catch {
-      snackbar("No pudimos guardar los cambios. Inténtalo de nuevo.");
+    } catch (e) {
+      // El motivo que dio Roble («Tu cuenta no puede hacer esto.»), si lo hay.
+      snackbar(`No pudimos guardar los cambios. ${e instanceof ProfileFailure ? e.message : "Inténtalo de nuevo."}`);
     } finally {
       setSaving(false);
     }

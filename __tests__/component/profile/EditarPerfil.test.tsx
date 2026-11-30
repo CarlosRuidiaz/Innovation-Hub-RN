@@ -9,6 +9,7 @@ import ApplicationStatusScreen from "@/src/features/application/presentation/scr
 import { ProjectRepository } from "@/src/features/project/domain/repositories/ProjectRepository";
 import CarteleraScreen from "@/src/features/project/presentation/screens/CarteleraScreen";
 import ProjectDetailScreen from "@/src/features/project/presentation/screens/ProjectDetailScreen";
+import { ProfileFailure } from "@/src/features/profile/domain/ProfileFailure";
 import { ProfileRepository } from "@/src/features/profile/domain/repositories/ProfileRepository";
 import EditProfileScreen from "@/src/features/profile/presentation/screens/EditProfileScreen";
 import ProfileScreen from "@/src/features/profile/presentation/screens/ProfileScreen";
@@ -127,5 +128,26 @@ describe("editar perfil", () => {
       d.session = { ...d.session!, extra: { ...d.session!.extra, role: "teacher", semester: 0 } };
     });
     expect(screen.queryByText("Semestre")).toBeNull();
+  });
+
+  it("se puede editar las veces que se quiera, siempre en la misma fila", async () => {
+    const { data } = await open();
+    for (const bio of ["uno", "dos", "tres"]) {
+      if (bio !== "uno") fireEvent.press(screen.getByTestId(ProfileScreen.editKey));
+      fireEvent.changeText(await screen.findByTestId(EditProfileScreen.bioKey), bio);
+      fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+      await waitFor(() => expect(screen.queryByTestId(EditProfileScreen.key)).toBeNull());
+      expect(screen.getByTestId(ProfileScreen.bioKey)).toHaveTextContent(bio);
+    }
+    expect(data.profileEdits).toEqual([expect.objectContaining({ bio: "tres" })]);
+  });
+
+  it("si Roble no deja actualizar, dice el motivo", async () => {
+    const { container } = await open();
+    const repo = container.resolve<{ save: () => Promise<void> }>(TOKENS.ProfileEditsRepo);
+    repo.save = () => Promise.reject(new ProfileFailure("Tu cuenta no puede hacer esto."));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.semesterKey(9)));
+    fireEvent.press(screen.getByTestId(EditProfileScreen.saveKey));
+    expect(await screen.findByText("No pudimos guardar los cambios. Tu cuenta no puede hacer esto.")).toBeTruthy();
   });
 });
