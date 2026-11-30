@@ -136,3 +136,27 @@ Probado contra Roble el 2026-11-29: una nota guardada desde el tablero queda en 
 | `created_at` | texto (`varchar`) | sí | cuándo se creó, en hora local sin zona |
 
 Los permisos de la tabla no cambian. Las tareas de antes las tienen nulas y no dan aviso.
+
+## `public_profiles` · perfil que ve el equipo (creada el 2026-11-29)
+
+El perfil de cada quien viaja en su cuenta de Roble, que nadie más puede leer. Al abrir la app (y cada vez que el perfil cambia), cada persona deja aquí su parte pública, una fila por usuario, para que su equipo la vea al tocarla en «Miembros del equipo». Se creó con la consola SQL; sus permisos se crearon a mano en Configuración → Permisos y se asignaron al rol `user`.
+
+| Columna | Tipo | Nulo | Contenido |
+| --- | --- | --- | --- |
+| `_id` | el que genera Roble | no | identificador, automático |
+| `user_id` | texto (`varchar`) | no | `userId` de la persona |
+| `full_name` | texto (`varchar`) | no | su nombre completo |
+| `academic_program` | texto (`varchar`) | sí | programa (o departamento, empresa u organización, según el rol) |
+| `semester` | entero (`int4`) | sí | semestre; 0 si no es estudiante |
+| `skills` | texto (`text`) | sí | habilidades, lista JSON |
+| `bio` | texto (`text`) | sí | la información adicional del registro |
+| `role` | texto (`varchar`) | sí | `student`, `teacher`, `worker`, `organization` o `graduate` |
+
+| Rol | `read` | `create` | `update` | `delete` |
+| --- | --- | --- | --- | --- |
+| `user` (quien se registra) | sí | sí | sí | no |
+
+- Propiedad de las filas: **Actualizar** y **Eliminar sólo lo propio** encendidos; la lectura no se limita (el equipo ve el perfil de todos). La app además ignora una fila cuyo `_owner` no sea el mismo `user_id`.
+- La foto no va: se guarda solo en el teléfono de cada quien.
+
+Probado contra Roble el 2026-11-29: al abrir la app, las cuentas de Carlos y Claudia dejaron su fila, y el perfil del líder se abre desde «Miembros del equipo».
