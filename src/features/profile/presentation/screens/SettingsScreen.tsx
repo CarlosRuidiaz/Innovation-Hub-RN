@@ -26,8 +26,7 @@ const GROUPS: readonly (readonly Row[])[] = [
   ],
 ];
 
-// «Ajustes y dispositivos», detras del engranaje de Mi Perfil (decisiones de
-// producto, seccion 4). Pinta su propia cabecera, como en Figma: el boton
+// «Ajustes y dispositivos», detras del engranaje de Mi Perfil. Pinta su propia cabecera, como en Figma: el boton
 // redondo de volver y el titulo en Fraunces.
 //
 // Favoritos, Cámara, Carpetas y Ajustes (la segunda tarjeta de Figma) salieron

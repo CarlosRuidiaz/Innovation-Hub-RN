@@ -4,7 +4,7 @@ import { KeyboardTypeOptions, StyleSheet, Text, TextInput, TextInputProps, View 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { noFocusOutline } from "./noFocusOutline";
 
-// El campo de texto de KORA (guia de estilo, secciones 2 a 4): la etiqueta
+// El campo de texto de KORA: la etiqueta
 // arriba en Sora SemiBold 13 y, debajo, una caja blanca con borde de tinta de
 // 1.5, radio 15, 44 de alto (90 si es un area de texto) y sin sombra. Con el
 // foco el borde pasa a `primary` de 2; con error, el borde y el mensaje van en

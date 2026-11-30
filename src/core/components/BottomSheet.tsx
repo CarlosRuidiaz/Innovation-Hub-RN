@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 // La hoja que sube desde abajo, como el `showModalBottomSheet` de Flutter. En
-// KORA (guia de estilo, seccion 3): fondo blanco, borde de tinta de 1.5 solo
+// KORA: fondo blanco, borde de tinta de 1.5 solo
 // arriba, radio 24 solo arriba, sin sombra y con el velo detras. La usan
 // las confirmaciones (cerrar sesion, retirar una postulacion, salir del
 // proyecto, remover a un miembro) y las hojas con formulario (feedback, hitos,

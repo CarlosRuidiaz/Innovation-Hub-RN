@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
-// La casilla de KORA (guia de estilo, seccion 5): las tareas del workspace, la
+// La casilla de KORA: las tareas del workspace, la
 // retroalimentacion que busca un prototipo y aceptar los terminos. Sin marcar
 // es un cuadro blanco con borde de tinta; marcada, relleno `primary` con la
 // marca blanca. Toda la fila (cuadro y texto) responde al toque.

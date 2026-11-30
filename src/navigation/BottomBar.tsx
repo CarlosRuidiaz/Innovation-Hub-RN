@@ -22,7 +22,7 @@ export const HomeTabKeys = {
   unreadBadge: "NavNotificacionesSinLeer",
 } as const;
 
-// Las cinco pestañas de KORA (decisiones de producto, seccion 4) con sus iconos
+// Las cinco pestañas de KORA con sus iconos
 // de contorno, como en Figma. Son de `MaterialCommunityIcons` porque
 // `MaterialIcons` no trae la casa ni el marcador en contorno.
 const ITEMS: Record<keyof TabParamList, { key: string; label: string; icon: IconName }> = {
@@ -33,7 +33,7 @@ const ITEMS: Record<keyof TabParamList, { key: string; label: string; icon: Icon
   Profile: { key: HomeTabKeys.profile, label: "Mi Perfil", icon: "account-outline" },
 };
 
-// La barra inferior de KORA (guia de estilo, secciones 4 y 5): blanca, con una
+// La barra inferior de KORA: blanca, con una
 // raya de tinta arriba, 69 de alto y cinco pestañas. La activa va en `primary`
 // (icono y etiqueta en negrita); las demas, en tinta. «Crear» no es una
 // pestaña: abre la pantalla de nueva idea encima.

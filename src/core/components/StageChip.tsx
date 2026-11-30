@@ -11,7 +11,7 @@ import { Pill } from "./Pill";
 // Traducir la etapa y darle color es trabajo de la interfaz: la entidad no sabe
 // de idiomas ni de colores.
 //
-// En KORA (guia de estilo, seccion 1) la etapa es texto del color de la etapa
+// En KORA la etapa es texto del color de la etapa
 // sobre una pildora blanca con borde de tinta. `filled` la pinta rellena del
 // color de la etapa, con texto blanco o de tinta segun el brillo, para cuando
 // va sobre la portada o necesita destacar.

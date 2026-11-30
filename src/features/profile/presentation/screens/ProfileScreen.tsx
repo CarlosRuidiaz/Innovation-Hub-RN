@@ -24,8 +24,8 @@ function getInitials(name: string): string {
 }
 
 // Mi Perfil en KORA (Figma, «Perfil de estudiante»): la pestaña abre el perfil
-// y el engranaje de arriba a la derecha lleva a «Ajustes y dispositivos»
-// (decisiones de producto, seccion 4). «Cerrar sesión» se mudo alla.
+// y el engranaje de arriba a la derecha lleva a «Ajustes y dispositivos».
+// «Cerrar sesión» se mudo alla.
 export default function ProfileScreen() {
   const navigation = useNavigation();
   const { profile, isLoading: isProfileLoading, refresh: refreshProfile } = useProfile();

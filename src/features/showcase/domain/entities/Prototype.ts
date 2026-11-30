@@ -1,6 +1,6 @@
 // Un prototipo publicado en la vitrina (T10, «Publicar prototipo»). Lo publica
 // el equipo desde su workspace; la vitrina es el unico lugar publico donde la
-// comunidad lo comenta y lo califica (decisiones de producto, seccion 3).
+// comunidad lo comenta y lo califica.
 //
 // Va aparte del proyecto: un proyecto puede tener prototipos y la vitrina
 // muestra el mas reciente. Los comentarios y la retroalimentacion siguen siendo

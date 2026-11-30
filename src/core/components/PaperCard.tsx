@@ -4,7 +4,7 @@ import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native"
 import { AppColors, AppTokens } from "@/src/theme/tokens";
 import { HardShadow } from "./HardShadow";
 
-// La tarjeta de KORA (guia de estilo, seccion 3): fondo blanco, borde de tinta
+// La tarjeta de KORA: fondo blanco, borde de tinta
 // de 1.5, radio 20 y sombra dura 3 · 3 sin difuminado. Reemplaza a
 // `lib/core/widgets/paper_card.dart`; conserva el nombre para no tocar las
 // pantallas que la usan.

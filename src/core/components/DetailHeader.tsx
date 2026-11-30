@@ -9,8 +9,7 @@ import { ProjectStage } from "@/src/features/project/domain/entities/ProjectStag
 import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 import { StageChip } from "./StageChip";
 
-// La cabecera de detalle de KORA (guia de estilo, seccion 5; decisiones de
-// producto, seccion 2), la misma para todos los proyectos: una tarjeta blanca
+// La cabecera de detalle de KORA, la misma para todos los proyectos: una tarjeta blanca
 // recta arriba y con radio 24 abajo, sin borde ni sombra dura. Arriba va la
 // portada de 182 de alto: la foto del proyecto si la tiene (y se puede abrir:
 // vive en el dispositivo y el sistema la puede borrar) o, si no, el

@@ -8,8 +8,7 @@ import { useSupports } from "@/src/features/support/presentation/context/Support
 
 // Los dos contadores de las tarjetas (Kora): los miembros del equipo y los
 // apoyos (♡) del proyecto. Van debajo del icono del tipo. Hasta T07 el ♡
-// contaba seguidores; ahora cuenta «Apoyar», como dicen las decisiones de
-// producto.
+// contaba seguidores; ahora cuenta «Apoyar».
 export function ProjectCounters({ project }: { project: Project }) {
   const { supportersOf } = useSupports();
   const supporters = supportersOf(project.id);

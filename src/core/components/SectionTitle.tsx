@@ -6,7 +6,7 @@ import { AppColors, AppTokens, AppTypography } from "@/src/theme/tokens";
 
 type IconName = React.ComponentProps<typeof MaterialIcons>["name"];
 
-// El titulo de seccion de KORA (guia de estilo, secciones 2 y 5): un icono de
+// El titulo de seccion de KORA: un icono de
 // 22 en `accent` y el texto en Sora Bold 18 («Sobre el proyecto», «Equipo»,
 // «Detalles del prototipo»). A la derecha puede llevar un enlace de texto en
 // `accent`, como «Ver más».

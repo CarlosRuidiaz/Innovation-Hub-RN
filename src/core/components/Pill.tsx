@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppColors, AppTokens, AppTypography, textColorOn } from "@/src/theme/tokens";
 
-// La pildora de KORA (guia de estilo, secciones 3 y 4): 28 de alto, relleno
+// La pildora de KORA: 28 de alto, relleno
 // 11 · 6, borde de tinta de 1 y sin sombra. Reemplaza a
 // `lib/core/widgets/pill.dart`. Generica a proposito: no sabe de proyectos ni
 // de etapas, quien la usa le pasa el texto y el color.

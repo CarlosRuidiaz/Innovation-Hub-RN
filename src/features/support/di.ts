@@ -9,7 +9,7 @@ import { SupportRepositoryImpl } from "./data/repositories/SupportRepositoryImpl
 // Registra el repositorio de los apoyos. `appContainer.ts` y
 // `localContainer.ts` solo llaman a estas dos funciones.
 
-// Contra Roble: la tabla `project_supports` (docs/tablas-roble.md).
+// Contra Roble: la tabla `project_supports`.
 export function registerSupport(c: Container, client: RobleClient) {
   c.register(TOKENS.SupportRepo, new SupportRepositoryImpl(new SupportRemoteDataSource(client)));
 }
