@@ -130,7 +130,9 @@ describe("los comentarios de la idea", () => {
     expect(await screen.findByTestId(IdeaCommentsScreen.emptyKey)).toBeTruthy();
     expect(screen.getByText("Inicia la conversación")).toBeTruthy();
 
-    fireEvent.changeText(screen.getByTestId(`${IdeaCommentsScreen.composeKey}.field`), "  Me gustaría ayudar con el diseño  ");
+    // El campo sale cuando carga el perfil, que puede llegar despues de la lista.
+    const field = await screen.findByTestId(`${IdeaCommentsScreen.composeKey}.field`);
+    fireEvent.changeText(field, "  Me gustaría ayudar con el diseño  ");
     fireEvent.press(screen.getByTestId(`${IdeaCommentsScreen.composeKey}.send`));
     expect(await screen.findByText("Me gustaría ayudar con el diseño")).toBeTruthy();
     const saved = data.comments.find((r) => r.project_id === "5");
