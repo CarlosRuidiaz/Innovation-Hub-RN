@@ -51,6 +51,11 @@ describe("ProfileMapper", () => {
     expect(ProfileMapper.fromRow({ ...user, extra: { ...user.extra, semester: "7" } }).semester).toBe(7);
   });
 
+  it("lee el rol de `profileRole`, y de `role` en las cuentas de antes", () => {
+    expect(ProfileMapper.fromRow({ ...user, extra: { ...user.extra, profileRole: "teacher" } }).role).toBe("teacher");
+    expect(ProfileMapper.fromRow({ ...user, extra: { ...user.extra, role: "worker" } }).role).toBe("worker");
+  });
+
   it("role en null no es un error", () => {
     expect(ProfileMapper.fromRow({ ...user, role: null }).fullName).toBe("Ana Pérez");
   });

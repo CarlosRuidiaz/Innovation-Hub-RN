@@ -50,6 +50,10 @@ export class AuthInMemoryDataSource implements AuthDataSource {
     if (!robleAcceptsPassword(params.password)) {
       throw new RobleApiHttpException(400, "La contraseña no cumple la política");
     }
+    // Roble no deja poner el rol de la cuenta por el `extra`.
+    if ("role" in params.extra) {
+      throw new RobleApiHttpException(400, "El campo extra 'role' no está permitido.");
+    }
     if (this.find(email)) throw new RobleApiHttpException(409, "El correo ya está registrado");
     const user: Row = { userId: this.data.nextId("u"), email, name: params.name, role: "user", extra: params.extra };
     this.data.users.push(user);

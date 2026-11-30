@@ -9,6 +9,8 @@ import { Profile } from "../../domain/entities/Profile";
 export const ProfileMapper = {
   fromRow(user: Row): Profile {
     const extra: Row = user.extra != null && typeof user.extra === "object" ? user.extra : {};
+    // Las cuentas de antes lo traen como `role`.
+    const role = extra.profileRole ?? extra.role;
     const bio = typeof extra.bio === "string" ? extra.bio.trim() : "";
     return {
       // `userId` y nunca `id`: `id` es la fila del perfil.
@@ -20,7 +22,7 @@ export const ProfileMapper = {
       skills: Array.isArray(extra.skills) ? canonicalSkills(extra.skills.map((s: unknown) => String(s))) : [],
       // Vacia y ausente son lo mismo: no hay biografia que mostrar.
       bio: bio ? bio : null,
-      role: typeof extra.role === "string" ? extra.role : null,
+      role: typeof role === "string" ? role : null,
       photoUri: typeof extra.photoUri === "string" && extra.photoUri ? extra.photoUri : null,
     };
   },
