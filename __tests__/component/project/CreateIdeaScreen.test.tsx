@@ -22,11 +22,35 @@ describe("CreateIdeaScreen", () => {
     await waitFor(() => getByTestId("CreateIdeaPage"));
   });
 
-  it("el boton Publicar esta deshabilitado al entrar", async () => {
-    const { getByTestId } = setup();
-    await waitFor(() => getByTestId("ButtonIdeaPublish"));
-    const btn = getByTestId("ButtonIdeaPublish");
-    expect(btn.props.accessibilityState?.disabled).toBe(true);
+  const messages = [
+    "Escribe el título del proyecto",
+    "Elige el tipo de innovación",
+    "Escribe el problema a resolver",
+    "Escribe la descripción",
+    "Agrega al menos una habilidad",
+    "Elige la etapa actual",
+  ];
+
+  it("al entrar no hay errores, y publicar vacio dice que falta en cada campo", async () => {
+    const { getByTestId, getByText, queryByText } = setup();
+    const publish = await waitFor(() => getByTestId(CreateIdeaScreen.publishButtonKey));
+    for (const m of messages) expect(queryByText(m)).toBeNull();
+    fireEvent.press(publish);
+    for (const m of messages) expect(getByText(m)).toBeTruthy();
+    getByText("Para publicar te falta: título, tipo de innovación, problema, descripción, habilidades, etapa");
+  });
+
+  it("al llenar un campo su error se va y los demas siguen", async () => {
+    const { getByTestId, getByText, queryByText } = setup();
+    fireEvent.press(await waitFor(() => getByTestId(CreateIdeaScreen.publishButtonKey)));
+    // Los espacios no cuentan.
+    fireEvent.changeText(getByTestId(CreateIdeaScreen.titleFieldKey), "   ");
+    getByText(messages[0]);
+    fireEvent.changeText(getByTestId(CreateIdeaScreen.titleFieldKey), "Huerta");
+    fireEvent.press(getByTestId("ChipIdeaStage-idea"));
+    expect(queryByText(messages[0])).toBeNull();
+    expect(queryByText(messages[5])).toBeNull();
+    getByText("Para publicar te falta: tipo de innovación, problema, descripción, habilidades");
   });
 
   it("muestra las tres secciones del formulario", async () => {
