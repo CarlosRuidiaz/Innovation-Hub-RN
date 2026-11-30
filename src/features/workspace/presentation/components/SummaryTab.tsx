@@ -61,14 +61,30 @@ export function SummaryTab() {
         <View>
           {vm.members.map((member, i) => (
             <View key={`${member.id}-${i}`} style={styles.memberRow}>
-              <MemberAvatar name={member.name} />
-              <View style={styles.memberText}>
-                <Text style={AppTypography.itemTitle}>{member.isLeader ? withLeaderMark(member.name) : member.name}</Text>
-                <Text style={AppTypography.bodySmall}>
-                  {/* El rol ya va junto al nombre del lider: «Líder» salia dos veces. */}
-                  {member.academicProgram.length === 0 ? roleOf(member) : member.academicProgram}
-                </Text>
-              </View>
+              {/* Tocar a alguien abre su perfil publico. */}
+              <Pressable
+                testID={SummaryTab.memberKey(member.id)}
+                accessibilityRole="button"
+                accessibilityHint="Abre su perfil"
+                style={styles.memberTap}
+                onPress={() =>
+                  navigation.navigate("MemberProfile", {
+                    userId: member.id,
+                    name: member.name,
+                    academicProgram: member.academicProgram,
+                    isLeader: member.isLeader,
+                  })
+                }
+              >
+                <MemberAvatar name={member.name} />
+                <View style={styles.memberText}>
+                  <Text style={AppTypography.itemTitle}>{member.isLeader ? withLeaderMark(member.name) : member.name}</Text>
+                  <Text style={AppTypography.bodySmall}>
+                    {/* El rol ya va junto al nombre del lider: «Líder» salia dos veces. */}
+                    {member.academicProgram.length === 0 ? roleOf(member) : member.academicProgram}
+                  </Text>
+                </View>
+              </Pressable>
               {vm.isLeader && !member.isLeader ? (
                 <Pressable
                   testID={SummaryTab.removeKey(member.id)}
@@ -112,6 +128,7 @@ SummaryTab.key = "workspace.summary";
 SummaryTab.commentsKey = "workspace.summary.comments";
 SummaryTab.applicantsKey = "workspace.summary.applicants";
 SummaryTab.leaveKey = "workspace.summary.leave";
+SummaryTab.memberKey = (memberId: string) => `workspace.summary.member.${memberId}`;
 SummaryTab.removeKey = (memberId: string) => `workspace.summary.remove.${memberId}`;
 
 const styles = StyleSheet.create({
@@ -131,6 +148,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: AppTokens.hairline,
     borderBottomColor: AppColors.divider,
   },
+  memberTap: { flex: 1, flexDirection: "row", alignItems: "center", gap: AppTokens.gapM },
   memberText: { flex: 1 },
   remove: { ...AppTypography.small, color: AppColors.orange },
   leave: { marginTop: AppTokens.gapM },

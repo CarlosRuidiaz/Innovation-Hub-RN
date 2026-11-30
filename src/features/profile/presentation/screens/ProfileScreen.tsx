@@ -110,6 +110,16 @@ export default function ProfileScreen() {
               {isStudent(profile) ? `${profile.academicProgram} · ${profile.semester}.º semestre` : profile.academicProgram}
             </Text>
           </View>
+          <Pressable
+            testID={ProfileScreen.editKey}
+            accessibilityRole="button"
+            accessibilityLabel="Editar perfil"
+            hitSlop={AppTokens.gapS}
+            onPress={() => navigation.navigate("EditProfile")}
+            style={styles.settingsButton}
+          >
+            <MaterialIcons name="edit" size={AppTokens.iconSizeSmall} color={AppColors.primary} />
+          </Pressable>
         </View>
 
         {profile.bio ? (
@@ -167,6 +177,7 @@ ProfileScreen.nameKey = "ProfileName";
 ProfileScreen.programKey = "ProfileProgram";
 ProfileScreen.bioKey = "ProfileBio";
 ProfileScreen.settingsKey = "ButtonSettings";
+ProfileScreen.editKey = "ButtonEditProfile";
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: AppColors.background },

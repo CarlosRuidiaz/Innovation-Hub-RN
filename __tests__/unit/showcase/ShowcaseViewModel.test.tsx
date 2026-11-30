@@ -97,6 +97,7 @@ function setup({ startAs = "student_1", projects = [prototypeProject, ideaProjec
 
   const container = new Container()
     .register(TOKENS.AuthRepo, auth)
+    .register(TOKENS.ProfileEditsRepo, { getSaved: async () => null, get: async () => null })
     .register(TOKENS.ProfileRepo, profileRepo)
     .register(TOKENS.ProjectRepo, projectRepo)
     .register(TOKENS.ApplicationRepo, applicationRepo)

@@ -62,6 +62,12 @@ export class RobleClient {
   // El nombre de quien lidera cada proyecto (docs/tablas-roble.md).
   static readonly projectLeaders = "project_leaders";
 
+  // Lo que cada quien edito de su perfil (docs/tablas-roble.md).
+  static readonly profileEdits = "profile_edits";
+
+  // Lo publico del perfil de cada quien (docs/tablas-roble.md).
+  static readonly publicProfiles = "public_profiles";
+
   // El `userId` de la sesion, sacado del token sin ir al servidor.
   get currentUserId(): string | null {
     return this.db.currentUserId();

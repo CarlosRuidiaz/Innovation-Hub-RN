@@ -7,6 +7,7 @@ export const TOKENS = {
   RobleClient: Symbol("RobleClient"),
   AuthRepo: Symbol("AuthRepo"),
   ProfileRepo: Symbol("ProfileRepo"),
+  ProfileEditsRepo: Symbol("ProfileEditsRepo"),
   ProjectRepo: Symbol("ProjectRepo"),
   LeaderRepo: Symbol("LeaderRepo"),
   ApplicationRepo: Symbol("ApplicationRepo"),
@@ -21,4 +22,6 @@ export const TOKENS = {
   BoardRepo: Symbol("BoardRepo"),
   // T13: hasta cuando leyo cada usuario sus notificaciones.
   NotificationReadRepo: Symbol("NotificationReadRepo"),
+  // Lo publico del perfil de cada quien, para que su equipo lo vea.
+  PublicProfileRepo: Symbol("PublicProfileRepo"),
 } as const;

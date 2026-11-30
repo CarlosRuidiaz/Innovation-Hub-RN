@@ -18,6 +18,7 @@ import KoraDocumentScreen from "../features/kora/presentation/screens/KoraDocume
 import KoraPenScreen from "../features/kora/presentation/screens/KoraPenScreen";
 import KoraTouchScreen from "../features/kora/presentation/screens/KoraTouchScreen";
 import ApplicantProfileScreen from "../features/management/presentation/screens/ApplicantProfileScreen";
+import MemberProfileScreen from "../features/profile/presentation/screens/MemberProfileScreen";
 import ApplicantsScreen from "../features/management/presentation/screens/ApplicantsScreen";
 import MemberJoinedScreen from "../features/management/presentation/screens/MemberJoinedScreen";
 import MyProjectsScreen from "../features/myProjects/presentation/screens/MyProjectsScreen";
@@ -26,6 +27,7 @@ import NotificationsScreen from "../features/notifications/presentation/screens/
 import CreatePollScreen from "../features/poll/presentation/screens/CreatePollScreen";
 import PollResultsScreen from "../features/poll/presentation/screens/PollResultsScreen";
 import RespondPollScreen from "../features/poll/presentation/screens/RespondPollScreen";
+import EditProfileScreen from "../features/profile/presentation/screens/EditProfileScreen";
 import ProfileScreen from "../features/profile/presentation/screens/ProfileScreen";
 import SettingsScreen from "../features/profile/presentation/screens/SettingsScreen";
 import CarteleraScreen from "../features/project/presentation/screens/CarteleraScreen";
@@ -136,6 +138,7 @@ export default function RootNavigator() {
           <Stack.Screen name="ProjectComments" component={ProjectCommentsScreen} options={{ title: "Comentarios", headerShown: false }} />
           <Stack.Screen name="ReplyComment" component={ReplyCommentScreen} options={{ title: "Responder", headerShown: false }} />
           <Stack.Screen name="ApplicantProfile" component={ApplicantProfileScreen} options={{ title: "Solicitante", headerShown: false }} />
+          <Stack.Screen name="MemberProfile" component={MemberProfileScreen} options={{ title: "Perfil", headerShown: false }} />
           <Stack.Screen name="MemberJoined" component={MemberJoinedScreen} options={{ title: "¡Se ha unido!", headerShown: false }} />
           <Stack.Screen name="Showcase" component={ShowcaseScreen} options={{ headerShown: false }} />
           <Stack.Screen name="PrototypeDetail" component={PrototypeFeedbackScreen} options={{ headerShown: false }} />
@@ -147,6 +150,7 @@ export default function RootNavigator() {
           <Stack.Screen name="KoraPen" component={KoraPenScreen} options={{ title: "Kora Pen", headerShown: false }} />
           <Stack.Screen name="KoraDocuments" component={DocumentsScreen} options={{ title: "Documentos", headerShown: false }} />
           <Stack.Screen name="KoraDocument" component={KoraDocumentScreen} options={{ title: "Proyectar documento", headerShown: false }} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: "Editar perfil", headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "Ajustes y dispositivos", headerShown: false }} />
         </>
       ) : (

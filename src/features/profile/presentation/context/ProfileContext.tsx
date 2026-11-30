@@ -4,19 +4,29 @@ import { useInject } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { useSession } from "@/src/features/auth/presentation/context/SessionContext";
 import { Profile } from "../../domain/entities/Profile";
+import { applyEdits, ProfileEdits } from "../../domain/entities/ProfileEdits";
+import { ProfileEditsRepository } from "../../domain/repositories/ProfileEditsRepository";
 import { ProfileRepository } from "../../domain/repositories/ProfileRepository";
+import { useSaveMyPublicProfile } from "../viewmodels/useSaveMyPublicProfile";
 
 export type ProfileViewModel = {
-  // El perfil de quien tiene la sesion, o `null` sin sesion o mientras carga.
+  // El perfil de quien tiene la sesion, con lo editado encima, o `null` sin
+  // sesion o mientras carga.
   profile: Profile | null;
   isLoading: boolean;
+  // Ya contesto Roble sobre lo editado. Antes se muestra lo guardado en el
+  // dispositivo, sin esperar.
+  isFresh: boolean;
   refresh: () => Promise<void>;
+  // «Editar perfil». Lanza `ProfileFailure` si no se pudo guardar.
+  saveEdits: (edits: ProfileEdits) => Promise<void>;
 };
 
 const ProfileContext = createContext<ProfileViewModel | undefined>(undefined);
 
-// Lo ultimo que se cargo, y para quien.
-type Loaded = { userId: string; profile: Profile | null };
+// Lo ultimo que se cargo, y para quien: la cuenta y lo editado.
+// `confirmed`: lo editado lo dijo Roble, no es lo guardado en el dispositivo.
+type Loaded = { userId: string; account: Profile | null; edits: ProfileEdits | null; fresh: boolean; confirmed: boolean };
 
 // El perfil de la sesion, compartido por toda la app: el `ProfileController`
 // de Flutter. Su `id` es el `userId` de la sesion.
@@ -26,6 +36,7 @@ type Loaded = { userId: string; profile: Profile | null };
 // cargado para otra cuenta no se muestra nunca.
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const repository = useInject<ProfileRepository>(TOKENS.ProfileRepo);
+  const editsRepository = useInject<ProfileEditsRepository>(TOKENS.ProfileEditsRepo);
   const { user } = useSession();
   const userId = user?.userId ?? null;
 
@@ -38,17 +49,32 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const load = useCallback(
     async (forUser: string) => {
       const request = ++requestRef.current;
-      let profile: Profile | null;
+      let account: Profile | null;
       try {
-        profile = await repository.getCurrentProfile();
+        account = await repository.getCurrentProfile();
       } catch {
         // Sin sesion no hay perfil, y eso no es un fallo que deba reventar una
         // pantalla: se deja vacio y quien lo pinte decide que mostrar.
-        profile = null;
+        account = null;
       }
-      if (request === requestRef.current) setLoaded({ userId: forUser, profile });
+      const id = account?.id;
+      if (id == null) {
+        if (request === requestRef.current) setLoaded({ userId: forUser, account, edits: null, fresh: true, confirmed: false });
+        return;
+      }
+      const saved = await editsRepository.getSaved(id);
+      if (request === requestRef.current) setLoaded({ userId: forUser, account, edits: saved, fresh: false, confirmed: false });
+      let edits = saved;
+      let confirmed = false;
+      try {
+        edits = await editsRepository.get(id);
+        confirmed = true;
+      } catch {
+        // Sin red o sin la tabla, se queda con lo guardado en el dispositivo.
+      }
+      if (request === requestRef.current) setLoaded({ userId: forUser, account, edits, fresh: true, confirmed });
     },
-    [repository],
+    [repository, editsRepository],
   );
 
   useEffect(() => {
@@ -65,12 +91,36 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     }
   }, [userId, load]);
 
+  const saveEdits = useCallback(
+    async (edits: ProfileEdits) => {
+      if (userId == null) return;
+      await editsRepository.save(userId, edits);
+      // Una lectura en camino trae lo de antes: ya no vale.
+      requestRef.current += 1;
+      setLoaded((prev) => (prev?.userId === userId ? { ...prev, edits, fresh: true, confirmed: true } : prev));
+    },
+    [editsRepository, userId],
+  );
+
   const current = userId != null && loaded?.userId === userId ? loaded : null;
   const isLoading = (userId != null && current == null) || refreshing;
 
+  const profile = useMemo(() => (current?.account ? applyEdits(current.account, current.edits) : null), [current]);
+
+  // Lo publico del perfil, con lo editado, queda a la vista del equipo
+  // (`public_profiles`). Solo cuando Roble ya dijo que hay editado: antes se
+  // publicaria lo del registro encima de lo nuevo.
+  useSaveMyPublicProfile(current?.confirmed ? profile : null);
+
   const value = useMemo<ProfileViewModel>(
-    () => ({ profile: current?.profile ?? null, isLoading, refresh }),
-    [current, isLoading, refresh],
+    () => ({
+      profile,
+      isLoading,
+      isFresh: current?.fresh === true,
+      refresh,
+      saveEdits,
+    }),
+    [profile, current, isLoading, refresh, saveEdits],
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
